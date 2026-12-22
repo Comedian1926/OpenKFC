@@ -128,21 +128,70 @@ export function streetStand({homes,materials,obstacle,structures}){
   for(const s of sides){
     const u=s*3.118,v=-2.935
     const bottom=s<0?3.951:4.088
-    m.box(u,(4.45+bottom)/2,v,2.052,4.45-bottom,.032,0xc6a168,'reed')
-    for(let j=0;j<8;j++){
-      m.box(u,bottom+(j+.5)*(4.45-bottom)/8,v-.019,2.048,.011,.009,0x895729,'detail:wood')
+    // Keep the original low points of the reeds and the bindings.
+    const top=4.45,radius=.12,cy=bottom+.03,width=2.095
+    const drop=top-cy,exposed=drop-radius
+    m.box(u,cy+drop/2,v,2.052,drop,.032,0xe3c18b,'reed')
+    const rows=Math.round(exposed/.06)
+    for(let j=0;j<rows;j++){
+      const y=cy+radius+j*exposed/rows
+      m.box(u,y,v-.019,2.048,j===0 ? .036 : .012,.009,
+        j===0 ? 0x693e26 : 0x956535,'detail:wood')
     }
+    for(const t of sides)m.box(u+t*.99,cy+drop/2,v-.022,.052,drop,.042,green)
+    m.box(u,cy,v,2.18,.067,.067,elm)
+
+    // Put the texture seam at the top, inside the hanging sheet.
+    const ring=(x,a,r=radius)=>[x,cy-r*Math.cos(a),v+r*Math.sin(a)]
+    function cap(p,q){
+      const c=[p[0],cy,v]
+      m.quad('reed',0xc58c50,p,q,c,c,
+        [.5+p[2]-v,.5+p[1]-cy,.5+q[2]-v,.5+q[1]-cy,.5,.5,.5,.5])
+    }
+    const left=u-width/2,right=u+width/2
+    const facets=24,step=2*Math.PI/facets
+    for(let j=0;j<facets;j++){
+      const a=j*step-Math.PI,b=(j+1)*step-Math.PI,mid=(a+b)/2
+      const l0=ring(left,a),r0=ring(right,a),l1=ring(left,b),r1=ring(right,b)
+      // Warm exposed reeds and a darker underside within the eaves' shade.
+      const crest=Math.max(0,.94*Math.abs(Math.sin(mid))-.34*Math.cos(mid))
+      m.quad('reed',0xffedbc,l0,r0,r1,l1,
+        [0,j*step*radius,width*.48,(j+1)*step*radius],.24+.76*crest*crest)
+      cap(l0,l1)
+      cap(r1,r0)
+    }
+
+    // Tangent straps run from the beam around the underside and back up.
+    // The raised linen centre has two folded red selvages.
+    const inside=radius-.002,anchor=.04
+    const shoulder=Math.PI/2+Math.asin(inside/Math.hypot(drop,anchor))-Math.atan2(anchor,drop)
+    const profile=[[-.064,0],[-.04,.029],[.04,.029],[.064,0]]
+    const across=[0]
+    for(const [i,[dx,h]] of profile.entries()){
+      const [nextX,nextH]=profile[(i+1)%profile.length]
+      across.push(across[i]+Math.hypot(nextX-dx,nextH-h))
+    }
+    const steps=8
     for(const t of sides){
-      m.box(u+t*.99,(4.45+bottom)/2,v-.022,.052,4.45-bottom,.042,green)
-      for(const d of sides)m.box(u+t*.686,(bottom+4.355)/2,v+d*.086,.047,4.56-bottom,.026,red)
-      m.box(u+t*.686,bottom-.098,v,.063,.038,.219,red)
+      const x=u+t*.686
+      let prev,run=0
+      for(let j=-steps-1;j<=steps+1;j++){
+        const row=profile.map(([dx,h])=>Math.abs(j)>steps
+          ? [x+dx,top,v+Math.sign(j)*(anchor+h)]
+          : ring(x+dx,j*shoulder/steps,inside+h))
+        if(prev){
+          const next=run+Math.hypot(row[1][1]-prev[1][1],row[1][2]-prev[1][2])
+          const shade=1-.48*Math.max(0,Math.cos((j-.5)*shoulder/steps))
+          for(let k=0;k<profile.length;k++){
+            const n=(k+1)%profile.length
+            m.quad('loom',k===1?0xfff1d2:red,prev[k],prev[n],row[n],row[k],
+              [across[k],run,across[k+1],next],shade)
+          }
+          run=next
+        }
+        prev=row
+      }
     }
-    for(let j=0;j<8;j++){
-      const a=Math.PI*j/4
-      m.box(u,bottom+Math.sin(a)*.064,v+Math.cos(a)*.064,2.095,.052,.052,
-        j%2?0xbb8b50:0xcdac76,'reed')
-    }
-    m.box(u,bottom,v,2.18,.067,.067,elm)
   }
   // Visible soffit with stepped framing over the central bay.
   m.box(0,5.158,0,8.84,.104,6.06,elm)
