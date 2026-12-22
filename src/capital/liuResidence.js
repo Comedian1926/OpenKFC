@@ -730,8 +730,19 @@ export function liuResidence({homes,materials,obstacle,structures}){
       m.box(s*1.55,1.46,-.41,.145,2.92,1.59,oak)
       block(s*2.09,0,1.25,2.37,3.7)
       for(let j=0;j<4;j++)m.box(s*1.47,.41+j*.68,-.41,.047,.085,1.59,dark)
-      m.lathe(s*2.09,2.18,1.55,[[.12,0],[.246,.162],[.246,.569],[.12,.726]],0xad5734,'lantern',12)
-      m.box(s*2.09,3.146,1.55,.054,.522,.054,dark)
+      // Hang the pair outboard of the posts, clear of the carved lintel.
+      const lampX=s*2.51,lampZ=1.59
+      const copper=0xd5a25a, edging=0xe2ba75
+      m.box(lampX,3.396,1.365,.103,.094,.604,oak)
+      m.box(lampX,3.396,lampZ,.124,.112,.098,copper,'stone')
+      m.box(lampX,3.157,lampZ,.043,.396,.043,copper,'stone')
+      m.lathe(lampX,2.906,lampZ,[[.153,0],[.153,.029],[.093,.064],[.048,.078],[0,.078]],copper,'stone',12)
+      m.lathe(lampX,2.18,lampZ,[[.12,0],[.246,.162],[.246,.569],[.12,.726]],0xffdfb4,'lantern',12)
+      m.lathe(lampX,2.18,lampZ,[[0,-.061],[.079,-.061],[.145,-.031],[.153,-.012],[.153,.012]],copper,'stone',12)
+      for(const h of [2.18,2.906]){
+        m.lathe(lampX,h,lampZ,[[.154,-.012],[.157,0],[.154,.012]],edging,'stone',12)
+      }
+      m.lathe(lampX,2.119,lampZ,[[0,-.085],[.036,-.085],[.025,-.031],[.042,0]],0xa84428,'wood',8)
     }
     m.box(0,3.362,0,5.47,.684,2.33,red)
     block(0,0,5.47,2.33,5.15,3.02)
