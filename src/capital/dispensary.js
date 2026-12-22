@@ -92,18 +92,53 @@ function balance(m,y){
     for(const a of [0,2.094,4.189])m.beam([u+.178*Math.sin(a),y+.272,v+.178*Math.cos(a)],[u,y+.72,v],.009,.009,walnut,'wood',true)
   }
 }
+function counterPanel(m,x,z,w){
+  // Follow the mitred frame from the case to the lip and down into the rebate.
+  const loop=(inset,depth)=>{
+    const l=x-w/2+inset,r=x+w/2-inset,b=.388+inset,t=1.028-inset,f=z+depth
+    return [[l,b,f],[r,b,f],[r,t,f],[l,t,f]]
+  }
+  let outer=loop(0,.335),v=0
+  // Each course has separate timber tones for the sill, stiles and head.
+  for(const [inset,depth,sill,stile,head] of [
+    [.014,.399,0x5b3021,0x814028,0xb97444],
+    [.084,.399,0xc38150,0xcb8a55,0xbc7548],
+    [.126,.358,0xdfaa70,0x965134,0x603221],
+    [.148,.352,walnut,walnut,walnut]
+  ]){
+    const inner=loop(inset,depth)
+    const end=v+Math.hypot(inner[0][0]-outer[0][0],inner[0][2]-outer[0][2])
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,a=outer[i],b=outer[j],c=inner[j],d=inner[i]
+      const u=p=>i%2?p[1]*.46+x+i*.17:p[0]*.48+i*.17
+      m.quad('wood',i===0?sill:i===2?head:stile,a,b,c,d,
+        [u(a),v,u(b),v,u(c),end,u(d),end])
+    }
+    outer=inner
+    v=end
+  }
+  const [a,b,c,d]=outer
+  m.quad('wood',0x934e32,a,b,c,d,[a[0]*.48,a[1]+x*.17,c[0]*.48,c[1]+x*.17])
+}
 function counter(m,x,w,z,block){
   const h=1.191
   m.box(x,.658,z,w,.916,.683,walnut)
-  m.box(x,h-.058,z,w+.116,.116,.827,oak)
-  m.box(x,.29,z,w+.038,.126,.739,oak)
-  const n=Math.round(w/.97)
+  // Recut only the streetmost 60 mm of the slab, keeping its original bounds.
+  m.box(x,h-.058,z-.03,w+.116,.116,.767,oak)
+  m.box(x,h-.018,z+.3835,w+.116,.036,.06,0xdda96b)
+  m.box(x,h-.063,z+.3775,w+.1,.054,.048,0xbf7a49)
+  m.box(x,h-.103,z+.3675,w+.08,.026,.028,oak)
+  const n=Math.round(w/.97),pitch=w/n
   for(let i=0;i<n;i++){
-    const u=x-w/2+w/n*(i+.5)
-    m.box(u,.706,z+.35,w/n-.086,.638,.041,red)
-    m.box(u,.707,z+.378,w/n-.186,.53,.018,0x673829)
-    for(const s of sides)m.box(u,.706+s*.217,z+.392,w/n-.24,.029,.024,oak)
+    const u=x-w/2+pitch*(i+.5)
+    counterPanel(m,u,z,pitch-.052)
   }
+  // Preserve the rear moulding and expose the recessed case between the feet.
+  m.box(x,.29,z-.025,w+.038,.126,.689,oak)
+  m.box(x,.33,z+.358,w+.056,.08,.088,0xc18752)
+  const foot=u=>m.box(u,.245,z+.354,.184,.09,.08,0xb16d40)
+  for(const s of sides)foot(x+s*(w/2-.112))
+  for(let i=2;i<n;i+=2)foot(x-w/2+i*pitch)
   block(x,z,w+.116,.827,h)
   return h
 }
