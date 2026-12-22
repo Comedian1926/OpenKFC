@@ -8,8 +8,8 @@ import {maxAttempts,reviewDecision,sha} from './iteration.mjs'
 import {verifyWorld} from './worldReplay.mjs'
 import {verifyView} from './viewReplay.mjs'
 
-export function worldDecision(report,review,attempt){
-  assert.ok(Number.isInteger(attempt)&&attempt>=1&&attempt<=maxAttempts,'无效的开发次数')
+// The same replay invariants apply to an automatic pass and a human decision.
+export function worldEvidence(report){
   assert.equal(report.plan.kind,'world')
   assert.ok(report.status==='review'||(report.status==='unverified'&&report.error),'回放尚未结束')
   const failures=[]
@@ -28,15 +28,22 @@ export function worldDecision(report,review,attempt){
       for(const {step,failed:field} of failed)failures.push({path,step,field})
     }
   }
-  assert.ok(review?.screenshots===true&&review.extra?.trim(),'须先完成截图复核和独立试玩')
   if(report.status==='review'){
     if(!visual)verifyWorld(report)
-    assert.ok(report.patch&&review.patch===report.patch,'补丁复核对象不匹配')
+    assert.ok(report.patch,'缺少补丁摘要')
   }else{
     // Build errors, crashes and invalid comparisons are not gameplay feedback.
     assert.ok(failures.length,'没有可复核的操作差异')
-    assert.equal(review.verdict,'reject','未通过回放，不能批准')
   }
+  return failures
+}
+
+export function worldDecision(report,review,attempt){
+  assert.ok(Number.isInteger(attempt)&&attempt>=1&&attempt<=maxAttempts,'无效的开发次数')
+  const failures=worldEvidence(report)
+  assert.ok(review?.screenshots===true&&review.extra?.trim(),'须先完成截图复核和独立试玩')
+  if(report.status==='review')assert.equal(review.patch,report.patch,'补丁复核对象不匹配')
+  else assert.equal(review.verdict,'reject','未通过回放，不能批准')
   const status=reviewDecision(review,report.candidate,attempt)
   return {status,attempt,candidate:report.candidate,patch:report.patch??null,failures,reason:review.reason,extra:review.extra}
 }

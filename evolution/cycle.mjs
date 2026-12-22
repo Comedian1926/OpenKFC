@@ -9,6 +9,7 @@ import {chooseLesson,save} from './model.mjs'
 import {gamePath} from './worldPlan.mjs'
 import {originals,source} from './worldCandidate.mjs'
 import {checkRequest} from './requests.mjs'
+import {checkApproval} from './reviewPolicy.mjs'
 import {candidateFile,patchFiles} from './playPlan.mjs'
 
 const week=7*86400000
@@ -85,10 +86,8 @@ export function closeRound(rows,path,accept=false,audit,publish){
   assert.ok(row&&!row.closed&&!existsSync(join(row.out,'closed.json')),'找不到待处理的本地轮次')
   if(audit)assert.ok(audit.patch===row.data.patch&&audit.verdict===(accept?'approve':'reject'),'审核结论与候选不符')
   const checked=(accept||audit)&&inspectRound(row)
-  if(accept&&checked.report.request){
-    assert.ok(publish&&audit?.requestMet===true,'外部需求必须经过授权核对和独立审核')
-    assert.deepEqual(audit.request,checked.report.request)
-  }
+  if(accept&&checked.report.request)assert.ok(publish&&audit,'外部需求必须经过授权核对和独立审核')
+  if(accept&&audit)checkApproval(checked,audit)
   if(publish)assert.ok(accept&&audit?.verdict==='approve','只有独立审核批准的补丁可以推送')
   const commit=publish?.(checked)
   if(accept&&!publish)checked.apply()
@@ -97,7 +96,8 @@ export function closeRound(rows,path,accept=false,audit,publish){
 
 export function recordDecision(row,accept,audit,commit){
   save(row.out,'closed.json',{at:Date.now(),accepted:accept,outcome:row.data.outcome,patch:row.data.patch,
-    by:audit?'agent':'human',reason:audit?.reason,request:row.data.request,commit})
+    by:audit?.method??(audit?'agent':'human'),risk:audit?.risk,retries:audit?.retries,
+    reason:audit?.reason,request:row.data.request,commit})
 }
 
 const failures=['unobserved','unverified','rejected','stopped','failed']

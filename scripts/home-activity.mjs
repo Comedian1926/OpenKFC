@@ -71,13 +71,15 @@ async function scan(dir,kind,now) {
       if(/^(city|start|progress|won|lost|narrow|landscape)\.png$/.test(name))
         add(name,'试玩','已记录'+({city:'入城',start:'开局',progress:'操作',won:'获胜',lost:'失败',narrow:'窄屏',landscape:'横屏'})[name.slice(0,-4)]+'画面',true)
     }
-    for(const name of ['report.json','review.json','decision.json','agent-review.json','closed.json']){
+    for(const name of ['report.json','review.json','decision.json','review-retries.json','agent-review.json','closed.json']){
       if(!files.has(name)) continue
       const value=await metadata(dir,name)
       if(name==='closed.json'){
         if(value?.accepted===false) add(name,'验收','已归档')
         if(value?.accepted===true) add(name,'验收',/^[0-9a-f]{40}$/.test(value.commit)?'已合入 main':'已合入本地游戏')
-      }else if(value?.verdict==='approve'||value?.verdict==='reject') add(name,'验收',value.verdict==='approve'?'独立复核通过':'独立复核未通过')
+      }else if(name==='review-retries.json') add(name,'验收','高风险，等待补测')
+      else if(value?.method==='checks'&&value.verdict==='approve') add(name,'验收','自动验收通过')
+      else if(value?.verdict==='approve'||value?.verdict==='reject') add(name,'验收',value.verdict==='approve'?'独立复核通过':'独立复核未通过')
       else if(Object.hasOwn(tasks,value?.status)) add(name,'验收',tasks[value.status])
       else if(value?.error) add(name,'测试','本轮中断，等待检查')
     }

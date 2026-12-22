@@ -9,6 +9,7 @@ import {lookup} from './catalog.mjs'
 import {closeRound,learn,lockCycle,queueState,repairCooldown,rounds,weeklyState} from './cycle.mjs'
 import {nextRequest} from './requests.mjs'
 import {patchFiles} from './playPlan.mjs'
+import {maxReviewRetries,retryState} from './reviewPolicy.mjs'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const root=fileURLToPath(new URL('.',import.meta.url))
@@ -71,9 +72,14 @@ if(!resume&&review&&!dry){
 const {pending,failed,pause}=queueState(rows)
 // A queued change reserves its own files, not the entire city.
 const reserved=blocked()
+const reviewRetries=[]
 for(const row of rows.filter(r=>pending.includes(r.id))){
   const report=JSON.parse(readFileSync(join(row.out,'report.json'),'utf8'))
   for(const path of patchFiles(report))reserved.add(path)
+  if(dry){
+    const {attempts,history}=retryState(row,report)
+    if(history.length)reviewRetries.push({id:row.id,issue:row.data.request?.number,attempts,remaining:maxReviewRetries-attempts})
+  }
 }
 const available=resume?[]:scan.choices.filter(c=>!reserved.has(lookup(c.id).file))
 const cooldown=repair?new Set():repairCooldown(rows)
@@ -83,7 +89,7 @@ if(dry){
   const {id,batch,done,end,next}=weeklyState(root,rows,now)
   const collecting=rows.filter(r=>r.data.recordedAt>=end&&r.data.recordedAt<=now).length
   console.log(JSON.stringify({scheduled:!!scheduled,review,publishMain:!!publisher,scan:scan.scan?.status,choices:choices.map(c=>c.id),
-    cooldown:available.filter(c=>cooldown.has(c.id)).map(c=>c.id),blocked:scan.blocked,reserved:[...reserved],pending,failed,pause,
+    cooldown:available.filter(c=>cooldown.has(c.id)).map(c=>c.id),blocked:scan.blocked,reserved:[...reserved],pending,reviewRetries,failed,pause,
     requests:publisher?scan.requests?.map(({number,comment,paused})=>({number,comment,paused}))??null:undefined,
     nextRequest:pause?undefined:request?.number,week:id,records:batch.length,done,collecting,next:new Date(next)},null,2))
   process.exit(0)

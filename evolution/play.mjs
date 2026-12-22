@@ -20,15 +20,18 @@ import {copyGame,gameChecks} from './verification.mjs'
 import {gamePath} from './worldPlan.mjs'
 import {applyWorld,originals,source,worldChanges,worldPatch,worldPrompt} from './worldCandidate.mjs'
 import {worldReplay} from './worldReplay.mjs'
+import {replay as replaySession} from './replay.mjs'
 import {captureView,cityViews,verifyView} from './viewReplay.mjs'
 import {resumePlay,replayBuild,routeDigest} from './playRun.mjs'
 
 const {values}=parseArgs({args:modelArgs,options:{resume:{type:'string'},proposal:{type:'string'},candidate:{type:'string'},
-  generate:{type:'boolean'},request:{type:'boolean'},findings:{type:'boolean'},recheck:{type:'boolean'},exclude:{type:'string',multiple:true,default:[]}}})
+  generate:{type:'boolean'},request:{type:'boolean'},findings:{type:'boolean'},recheck:{type:'boolean'},
+  supplement:{type:'boolean'},exclude:{type:'string',multiple:true,default:[]}}})
 const fresh=values.generate&&!values.resume&&!values.proposal&&!values.recheck
 assert.ok(!values.request||fresh,'外部需求只能用于新一轮开发')
 assert.ok(!values.findings||fresh&&!values.request,'巡检建议只用于自主选题')
 assert.ok(!values.recheck||values.candidate,'独立复验需要现成候选')
+assert.ok(!values.supplement||values.recheck,'补测只用于复验')
 assert.ok(values.exclude.every(gamePath),'保留范围无效')
 if(values.resume)assert.ok(!values.proposal&&!values.candidate,'恢复时沿用原目标与候选')
 else if(values.generate)assert.ok(!values.candidate,'生成候选时不能同时传入 --candidate')
@@ -257,6 +260,10 @@ try{
     if(!saved)writeFileSync(join(out,'goal.json'),JSON.stringify(plan,null,2)+'\n')
     if(plan.kind==='world')await world(plan,input.candidate)
     else await playActivity(plan,input.candidate)
+    if(values.supplement){
+      console.log('高风险补测，核对交付、结算、存档恢复与跨日等待')
+      report.supplement=await replaySession(web,out)
+    }
     report.status='review'
   }
 }catch(error){

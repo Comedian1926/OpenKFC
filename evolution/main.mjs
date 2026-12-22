@@ -8,7 +8,7 @@ import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {parseArgs} from 'node:util'
 import {digest} from './learning.mjs'
-import {reviewDecision} from './iteration.mjs'
+import {checkApproval} from './reviewPolicy.mjs'
 import {save} from './model.mjs'
 import {gamePath} from './worldPlan.mjs'
 import {lockCycle} from './cycle.mjs'
@@ -46,10 +46,10 @@ export function mainPublisher(cwd=process.cwd()){
   }
 
   function publish(row,base,audit,{report,input,files}){
-    assert.equal(reviewDecision(audit,report.candidate,1),'ready','缺少批准')
+    checkApproval({report,input,files},audit)
     assert.equal(audit.base,base,'审核基线不匹配')
     assert.deepEqual(parse(row,'agent-review.json'),audit,'审核记录已改变')
-    assert.ok(audit.extra?.trim()&&audit.patch===row.data.patch&&digest(input)===audit.patch,'补丁与审核记录不符')
+    assert.ok(audit.patch===row.data.patch&&digest(input)===audit.patch,'补丁与审核记录不符')
     assert.equal(pin(),base,'审核期间本地 main 已改变')
     const next=tree(base,input,files)
     const title=(report.plan?.title??report.scenario?.title??'汴京').replace(/[^\p{L}\p{N} ·_-]/gu,'').slice(0,60)
@@ -80,7 +80,7 @@ export function mainPublisher(cwd=process.cwd()){
     const input=read(row,'review.patch'),audit=parse(row,'agent-review.json')
     assert.equal(review,digest(read(row,'agent-review.json')))
     assert.ok(patch===row.data.patch&&patch===digest(input)&&patch===audit.patch,'提交补丁摘要不符')
-    assert.equal(reviewDecision(audit,parse(row,'report.json').candidate,1),'ready')
+    checkApproval({report:parse(row,'report.json'),input,files},audit)
     assert.equal(git('show','-s','--format=%P',commit),base)
     assert.equal(git('rev-parse',commit+'^{tree}'),tree(base,input,files))
     return {commit,audit}

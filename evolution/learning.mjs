@@ -92,7 +92,7 @@ function lastGameReview(row){
     return
   }
   const {by,accepted,reason,patch}=data
-  if(by==='agent'&&patch===row.data.patch&&typeof reason==='string')
+  if(['agent','checks'].includes(by)&&patch===row.data.patch&&typeof reason==='string')
     return {run:row.id,accepted,reason:reason.slice(0,1500)}
 }
 
