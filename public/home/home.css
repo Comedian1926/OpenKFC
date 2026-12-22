@@ -1,0 +1,117 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0c1018}
+.app{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:white}
+.app [hidden]{display:none!important}
+.app :is(h1,h2,h3,p,ol){margin:0}
+.app :is(button,input,textarea){border:none;background:none;color:inherit;font:inherit;padding:0}
+.app button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:opacity .16s}
+.app button:hover{opacity:.75}
+.app :focus-visible{outline:2px solid #98b6ff;outline-offset:3px}
+.app svg:not(.defs){width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.defs{position:absolute}
+.game{--pad:clamp(25px,5vw,140px);position:relative;isolation:isolate;height:100dvh;min-height:375px;background:#090d13;overflow:hidden}
+.stage,.stream,.stream img,.stream::after,.game iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stream{z-index:-1;pointer-events:none}
+.stream img{object-fit:cover;object-position:center}
+.stream::after{content:"";background:linear-gradient(#0a0c158f,transparent 23%,transparent 54%,#090d183b 66%,#040912d4 100%)}
+.stream .scene{object-position:50% 12%}
+#frame{background:#0c1018;object-position:50% 57%}
+.app :is(header,.identity,.menu,.heading,.composer,.filters,.meta){display:flex;align-items:center}
+.app header{justify-content:space-between;padding:calc(clamp(24px,3vw,52px) + env(safe-area-inset-top)) var(--pad)}
+
+#mode{color:#fffe;border-left:1px solid #fff6;font-size:13px;margin-left:16px;padding-left:16px;line-height:1.2}
+.menu{gap:28px;font-size:15px}
+.app .start{background:white;color:#101116;padding:11px 21px;border-radius:40px;font-weight:550}
+.app .start svg{width:15px;height:15px}
+.app .caption{position:absolute;bottom:calc(6.5% + env(safe-area-inset-bottom));left:var(--pad);right:var(--pad);text-shadow:0 2px 12px #0006}
+.heading{gap:18px}
+.app h1{font-size:clamp(23px,2.05vw,36px);font-weight:600;letter-spacing:-.025em;line-height:1.32;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:inherit}
+#history{font-size:13px;gap:3px;white-space:nowrap;opacity:.85}
+#history svg{width:16px}
+#toggle{height:34px;width:26px}
+.app ol{list-style:none;padding:0}
+.app li{display:flex;align-items:baseline;gap:16px;line-height:1.6}
+.app li time{color:inherit;opacity:.9;font:normal 13px/1.55 ui-monospace,monospace;letter-spacing:.02em}
+.app li b{white-space:nowrap;font-size:.93em;font-weight:540}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+.composer{width:100%;background:#ffffff18;border:1px solid #ffffff38;backdrop-filter:blur(20px);border-radius:42px;padding:8px 9px 8px 23px;gap:8px}
+.app .composer input{min-width:0;flex:1;color:#fff;outline:none;font-size:16px}
+.composer:focus-within{border-color:#fff9}
+.composer input::placeholder{color:#fffc}
+.app .composer button{height:40px;width:40px;border-radius:50%;background:#fff;color:#101115}
+.app .exit{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:7px 14px;background:#121522bf;border-radius:25px;font-size:13px}
+.running .stage{visibility:hidden}
+.app dialog{position:fixed;margin:auto;width:min(460px,92%);max-height:85dvh;overflow:auto;padding:28px;background:#fafafa;color:#17171a;border:0;border-radius:20px;box-shadow:0 24px 100px #0e172330}
+.app dialog::backdrop{background:#11182b70;backdrop-filter:blur(5px)}
+.app dialog h2{font-size:21px;padding-right:32px;overflow-wrap:anywhere}
+.app dialog :is(h3,p,label,ol){margin-top:16px;display:block}
+.app dialog p,.app dialog ol{font-size:14px;line-height:1.75;color:#47474c;overflow-wrap:anywhere;white-space:pre-wrap}
+.app dialog li{margin:12px 0;gap:9px}
+.app dialog li time{font-size:12px}
+.app dialog .primary{width:100%;margin-top:22px;background:#171719;color:white;border-radius:30px;padding:11px}
+.app dialog .link{color:#27272c;display:block;margin-top:12px}
+.app dialog small{display:block;margin-top:12px;color:#737377;font-size:12px}
+.app dialog :is(input,textarea){display:block;width:100%;font-size:16px;padding:10px 12px;background:white;border:1px solid #ddd;margin-top:8px;resize:vertical;border-radius:10px}
+.app dialog .close{position:absolute;top:20px;right:20px;width:30px;height:30px;border-radius:50%;background:#ebebee}
+.filters{gap:20px;color:#737377;font-size:14px;margin:18px 0 6px}
+.filters button[aria-pressed=true]{color:#181819;font-weight:600}
+.filters .account{margin-left:auto}
+.item{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:16px 0;border-top:1px solid #dedee2}
+.app .summary{display:grid;justify-items:start;text-align:left;gap:5px;min-width:0;overflow-wrap:anywhere}
+.summary strong{font-weight:550}
+.meta,.status{color:#737377;font-size:12px;gap:5px}
+.app .vote{background:#ececf0;border-radius:11px;font-size:13px;flex-direction:column;gap:0;min-width:45px;padding:5px}
+.app .vote[aria-pressed=true]{background:#16161a;color:white}
+
+.app .brand{width:clamp(134px,12.5vw,240px);aspect-ratio:4.05;position:relative;overflow:hidden;filter:drop-shadow(0 2px 6px #0002)}
+.brand img{position:absolute;top:50%;left:0;width:108%;max-width:none;transform:translateY(-50%);filter:brightness(0) invert(1)}
+.about-title{display:block;margin:auto;width:80%;max-width:330px;color-scheme:light}
+#recent{display:flex;align-items:baseline;gap:12px;line-height:1.6;color:#ffffffed;margin-top:10px;font-size:clamp(15px,1.16vw,20px)}
+#recent b{font-weight:500;color:#fffc;white-space:nowrap;line-height:1.1}
+#recent b::after{content:"";display:inline-block;margin-left:12px;height:.8em;border-left:1px solid #fff6}
+#recent span{animation:appear .32s ease-out;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media(min-width:691px){
+  .app .caption{display:grid;grid-template-columns:minmax(0,1fr) clamp(286px,36vw,640px);column-gap:4vw;align-items:center}
+  .composer{grid-area:1/2/3/3;align-self:center}
+}
+@media(min-aspect-ratio:2/1){
+  .stream .scene{object-position:50% 7%}
+  .app header{padding-block:4.5dvh}
+}
+@media(max-width:690px){
+  .app h1{margin-right:auto}
+  #recent{margin:8px 0 18px;font-size:14px}
+  .stream::after{background:linear-gradient(#070b1390,transparent 25%,transparent 39%,#03081055 55%,#050914ba 83%,#050912e3)}
+}
+@media(max-width:930px){
+  .game{--pad:4.4%}
+  .app header{padding-block:24px}
+  #recent{font-size:14px}
+
+  .app .start{padding:9px 16px}
+  .menu{font-size:13px;gap:19px}
+  .app .caption{bottom:5.5%}
+  .heading{gap:15px}
+      .app li time{font-size:12px}
+  .app .composer{padding:7px 8px 7px 19px}
+  .app .composer button{width:36px;height:36px}
+}
+@media(max-width:540px){
+  .game{min-height:500px}
+  .app .brand{width:clamp(94px,28vw,132px)}
+  #recent{gap:9px;font-size:13px}
+  #recent b::after{margin-left:9px}
+  .app header{padding-block:calc(18px + env(safe-area-inset-top))}
+
+  #mode{font-size:11px;margin-left:9px;padding-left:9px}
+  .menu{font-size:12px;gap:12px}
+  .app .start{padding:8px 12px}
+  .app h1{font-size:20px}
+  #history{font-size:12px}
+  .heading{gap:10px}
+      .app .caption{bottom:calc(4% + env(safe-area-inset-bottom))}
+  #frame{height:80%;mask-image:linear-gradient(black 82%,transparent)}
+  .app .composer input{font-size:14px}
+}
+@media(max-width:355px){.app .start svg{display:none}.menu{gap:9px}.app .start{padding-inline:9px}}
+@media(prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}

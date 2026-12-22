@@ -1,0 +1,18 @@
+[
+ {"place":8,"title":"说书楼","feet":[-3.3,6.12,64.8],"yaw":-0.98,"pitch":0.088,"zoom":1.16,"phase":1,"flight":true,"note":"三元楼挑起的翼角、分节脊瓦与两端的鸱尾。"},
+ {"place":8,"title":"汤饼铺","feet":[-10.8,6.8,32.6],"yaw":-2.844,"pitch":-0.062,"zoom":1.17,"phase":1,"flight":true,"note":"看五味斋的山尖垂饰、弧形封檐板和铜钉。"},
+ {"place":8,"title":"客栈绸庄","feet":[-1.4,9.12,62.2],"yaw":1.006,"pitch":-0.163,"zoom":1.13,"phase":2,"flight":true,"note":"看客栈的木百叶通风阁与绸庄两端抬起的长脊。"},
+ {"place":8,"title":"酒楼与酒坊","feet":[-12.33,9.25,64.45],"yaw":-2.984,"pitch":-0.566,"zoom":1.11,"phase":1,"flight":true,"note":"丰乐楼与后方孙羊正店的屋面错落。"},
+ {"place":8,"title":"街尾回望","feet":[11.38,8.97,98.4],"yaw":0.26,"pitch":-0.44,"zoom":1.18,"phase":0,"flight":true,"note":"从梨香斋上方看晨雾中的东侧屋顶。"},
+ {"title":"银杏迎光","feet":[-3.1,0,44],"yaw":-0.83,"pitch":0.58,"phase":1,"note":"看侧枝间展开的小叶簇与冠缘的透光。","place":8,"weather":"clear"},
+ {"title":"老槐分枝","feet":[-21.48,0,81.64],"yaw":-2.3,"pitch":0.77,"phase":1,"note":"内膛有较暗的细枝，外缘还能看到天空。","place":8,"weather":"clear"},
+ {"title":"满院秋色","feet":[-19.8,0,79.4],"yaw":-2.15,"pitch":0.18,"phase":1,"note":"近处是槐，井台外侧是银杏。","place":8,"weather":"clear"},
+ {"title":"岸上秋梢","feet":[-4.94,0,19.04],"yaw":-0.67,"pitch":0.34,"phase":1,"note":"隔着枝梢看汴河上的日光。","place":8,"weather":"clear"},
+ {"title":"东望城郭","feet":[12,16,89],"yaw":1.12,"pitch":0.055,"phase":1,"note":"从街区上方看东面的城墙和塔影。","place":8,"flight":true},
+ {"title":"南城暮色","feet":[-16,13,65],"yaw":2.7,"pitch":0.06,"phase":2,"note":"从屋顶望向南城门外。","place":8,"flight":true},
+ {"title":"隔河远眺","feet":[-50,10,7],"yaw":-1.36,"pitch":0.1,"phase":1,"note":"沿汴河眺望西边水门。","place":8,"flight":true},
+ {"place":8,"title":"重檐远塔","feet":[50,17,92],"yaw":3.118,"pitch":0.089,"phase":1,"flight":true,"zoom":2.1,"note":"从南街外侧看八角塔、塔刹与外城里坊。"},
+ {"place":8,"title":"万家灯火","feet":[10,16,92],"yaw":2.73,"pitch":-0.035,"phase":3,"flight":true,"zoom":1.5,"note":"近处的檐口与外郭灯火分层。"},
+ {"place":8,"title":"河岸垂柳","feet":[-26,0,15.8],"yaw":-1.22,"pitch":0.32,"phase":1,"note":"看临水枝条、垂叶与树隙。"},
+ {"place":8,"title":"雪中屋脊","feet":[-7.6,9.1,51],"yaw":-1.74,"pitch":-0.185,"phase":1,"weather":"snow","flight":true,"note":"初雪后，山墙和屋脊留下不同的轮廓。"}
+]

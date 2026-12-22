@@ -1,0 +1,181 @@
+/* The atlas covers the viewport. */
+#blade:root #travel[open]{
+  --margin:max(3vw,20px,env(safe-area-inset-left));
+  --top:max(3.4dvh,18px,env(safe-area-inset-top));
+  --bottom:max(3.2dvh,16px,env(safe-area-inset-bottom));
+  --side:max(3vw,20px,env(safe-area-inset-right));
+  padding:0;width:100%;height:100dvh;overflow:hidden;background:#112b30;
+}
+#blade:root #travel[open] .survey{
+  position:absolute;inset:0;overflow:hidden;padding:0;animation:none
+}
+.chartHeader{
+  position:absolute;left:var(--margin);top:var(--top);z-index:2;
+  display:flex;align-items:center;gap:clamp(14px,2vw,32px);max-width:calc(100% - var(--margin) - var(--side) - 48px)
+}
+#blade:root #travel #atlasTitle{
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  padding:0;letter-spacing:.14em;font-size:clamp(24px,4.4vh,46px)
+}
+#blade #travel #mapAction button:is(:hover,[aria-pressed=true]){color:#ffe2a8}
+#map{
+  position:absolute;inset:0;isolation:isolate;overflow:clip;
+  cursor:grab;touch-action:none;outline:none;user-select:none
+}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#041014f5,#081619b3 8%,transparent 23%,transparent 74%,#041115ac 90%,#040f12fa),
+    radial-gradient(ellipse at 50% 48%,transparent 44%,#020a0fa1 105%)
+}
+#mapInk{opacity:.83}
+#map .spot{
+  position:absolute;transform:translate(-50%,-50%);z-index:1;
+  color:var(--hue);min-width:42px;min-height:42px;
+  font-size:16px;line-height:1.35;transition:color .16s;isolation:isolate;touch-action:none
+}
+#map .spot>*{pointer-events:none}
+#map .spot::before{
+  content:"";position:absolute;z-index:-1;inset:-20% -42%;
+  background:radial-gradient(ellipse,#091b1bef 8%,#0b1b1dc9 36%,transparent 71%);pointer-events:none
+}
+#map .spot svg{
+  width:51px;height:auto;stroke-width:1.65;
+  filter:drop-shadow(0 1px 1px #030c0c) drop-shadow(0 0 5px #071316)
+}
+#map .spot span{
+  color:#fff0ca;text-shadow:0 1px 2px #010606,0 0 5px #020d0d,0 0 12px #001213;
+  white-space:nowrap;letter-spacing:.09em
+}
+#map .spot:is(:hover,:focus-visible){color:var(--hue);filter:brightness(1.24);z-index:3}
+#map .spot:is(:hover,:focus-visible)::before{
+  background:radial-gradient(ellipse,#956132e6,#1c2923bd 46%,transparent 72%)
+}
+#map .spot:is(:hover,:focus-visible) span{color:#fff7bb}
+#map.dragging,#map.dragging .spot{cursor:grabbing}
+#pin{
+  position:absolute;z-index:2;width:32px;aspect-ratio:1;
+  border:1px solid #adfff3aa;border-radius:50%;background:#0e413fab;
+  pointer-events:none;box-shadow:0 0 0 4px #8df9db18,0 0 12px #44eeca85
+}
+#pin::after{
+  content:"";position:absolute;inset:3% 11% 10%;background:#afffef;
+  clip-path:polygon(50% 0,96% 100%,50% 74%,4% 100%)
+}
+.chartCompass{
+  position:absolute;right:var(--side);top:13%;display:grid;justify-items:center;
+  color:#ebd09b;font-size:16px;pointer-events:none
+}
+.chartCompass svg{width:72px;height:auto;stroke-width:1.2}
+.chartControls{
+  position:absolute;right:var(--side);top:50%;transform:translateY(-42%);
+  display:grid;justify-items:center;gap:9px;width:72px
+}
+#blade #travel .chartControls button{
+  color:#e7d2a7;position:relative;width:44px;height:44px;
+  font:28px Georgia,serif;line-height:1;background:radial-gradient(closest-side,#0e2022,#11232388,transparent)
+}
+.chartControls button::before{
+  content:"";position:absolute;inset:6px;rotate:45deg;border:1px solid #ccab7275;
+  background:#06161992;z-index:-1
+}
+.chartControls button:is(:focus-visible,:hover)::before{border-color:#ffd98d;background:#90682b70}
+.chartControls button:disabled{opacity:.36}
+.chartControls button svg{width:24px;height:24px}
+#mapHome{margin-top:10px}
+#mapScale{
+  position:absolute;right:var(--side);bottom:calc(var(--bottom) + 9px);
+  border-bottom:1px solid #dec38f;text-align:center;color:var(--gold);font-size:13px;
+  padding-bottom:4px;white-space:nowrap;line-height:1.45;pointer-events:none
+}
+#mapScale::before,#mapScale::after{content:"";position:absolute;bottom:-3px;width:1px;height:7px;background:currentColor}
+#mapScale::before{left:0}
+#mapScale::after{right:0}
+#blade #travel .mapTools{
+  position:absolute;left:var(--margin);bottom:var(--bottom);display:flex;gap:24px;align-items:center
+}
+#blade:root #travel .mapTools select{
+  width:13em;font-size:1em;cursor:pointer;padding-left:0;border-color:#cfb78166
+}
+#mapAction{display:flex;gap:1.4em}
+#mapAction button{
+  min-height:40px;color:var(--mute);font-size:1.08em;letter-spacing:.07em;display:flex;gap:.5em;white-space:nowrap
+}
+#mapAction button::before{
+  content:"";width:.6em;height:.6em;border:1px solid currentColor;rotate:45deg
+}
+#mapAction button[aria-pressed=true]::before{background:#ffd993;box-shadow:inset 0 0 0 2px #1d2723}
+#mapReadout{
+  position:absolute;right:calc(var(--side) + 144px);bottom:calc(var(--bottom) + 9px);
+  color:var(--mute);font-size:.94em;letter-spacing:.06em;pointer-events:none
+}
+@media(max-width:900px){
+  #mapReadout{left:var(--margin);bottom:calc(var(--bottom) + 46px);font-size:12px}
+}
+@media(max-width:650px),(max-height:500px){
+  #blade:root #travel[open]{--margin:max(14px,env(safe-area-inset-left));--side:max(11px,env(safe-area-inset-right));--top:12px;--bottom:max(11px,env(safe-area-inset-bottom))}
+  #blade:root #travel #atlasTitle{font-size:20px;gap:7px;letter-spacing:.04em}
+  #blade:root #travel[open] .close{top:5px;right:var(--side)}
+  #map .spot{font-size:13px}
+  #map .spot svg{width:36px}
+  .chartControls,.chartCompass,.chartCompass svg{width:44px}
+  .chartControls{gap:2px}
+  .chartCompass{font-size:12px;top:10%}
+  #pin{width:25px}
+  #blade #travel .mapTools{gap:12px}
+  #blade #mapAction{gap:12px}
+  #blade #mapAction button{gap:5px;font-size:14px}
+  #blade:root #travel .mapTools select{width:10em;font-size:13px}
+  #mapScale{font-size:11px}
+}
+@media(max-width:450px){#mapScale{bottom:calc(var(--bottom) + 85px)}}
+@media(max-height:500px){.chartCompass{top:var(--top);right:33%}}
+@media(max-height:500px) and (max-width:530px){.chartCompass{display:none}}
+
+/* One legend controls both the visible markers and the address list. */
+.chartLegend{
+  position:absolute;left:var(--margin);top:calc(var(--top) + clamp(66px,10vh,108px));
+  display:grid;gap:3px;isolation:isolate
+}
+.chartLegend::before{
+  content:"";position:absolute;inset:-16% -44% -16% -65%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse,#061519e8 18%,#071719aa 46%,transparent 72%)
+}
+#blade #travel .chartLegend button{
+  position:relative;display:flex;align-items:center;justify-content:flex-start;gap:14px;
+  min-height:clamp(37px,5.9vh,60px);padding:0 18px 0 8px;letter-spacing:.11em;
+  font-size:clamp(14px,1.14vw,20px);color:#f0e9d9
+}
+.chartLegend button i{
+  display:block;width:10px;height:10px;background:var(--hue);transform:rotate(45deg);
+  box-shadow:0 0 9px color-mix(in srgb,var(--hue) 45%,transparent);border:1px solid #fff3
+}
+.chartLegend button:first-child{--hue:#fff0cc}
+.chartLegend button:first-child i{
+  position:relative;transform:none;background:none;box-shadow:none;border:0
+}
+.chartLegend button:first-child i::before,.chartLegend button.showAll i::after{
+  content:"";position:absolute;inset:calc(50% - 1px) -2px auto;height:2px;background:currentColor
+}
+.chartLegend button.showAll i::after{transform:rotate(90deg)}
+#blade #travel .chartLegend button[aria-pressed=false]{color:#a6aca8}
+.chartLegend button[aria-pressed=false] i{background:none;border-color:var(--hue);box-shadow:none}
+#blade #travel .chartLegend button:is(:hover,:focus-visible){background:linear-gradient(90deg,#c7bd8d24,transparent)}
+#blade #travel .chartLegend button:is([aria-pressed=true],:hover,:focus-visible){color:var(--hue)}
+.chartLegend button[aria-pressed=true] i{outline:1px solid var(--hue);outline-offset:3px}
+.chartLegend small{display:none}
+@media(max-height:540px) and (min-width:651px){
+  .chartLegend{top:60px;gap:1px}
+  #blade #travel .chartLegend button{min-height:clamp(28px,9vh,40px);font-size:13px}
+}
+@media(max-width:650px),(max-height:330px){
+  .chartLegend{top:50px;left:var(--margin);right:var(--side);display:flex;justify-content:space-between;gap:0}
+  .chartLegend::before{inset:-10px -30px;background:linear-gradient(#07141a28,#07141aa1,transparent)}
+  #blade #travel .chartLegend button{padding:0 2px;letter-spacing:0;min-height:36px;gap:5px;justify-content:center;flex:1}
+  .chartLegend button i{width:6px;height:6px}
+  .chartLegend button[aria-pressed=true] i{outline-offset:2px}
+  .chartLegend span{display:none}
+  .chartLegend small{display:block;font-size:12px}
+  .chartCompass{top:92px}
+}
+@media(max-height:540px) and (max-width:650px){.chartCompass{display:none}}

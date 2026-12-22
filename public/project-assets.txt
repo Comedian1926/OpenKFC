@@ -1,0 +1,15 @@
+OpenKFC · 随项目分发的原版素材
+
+项目维护者确认下列素材可以随 OpenKFC 公开分发。各项原授权及文件中嵌入的署名继续保留。此声明只记录随项目分发的范围，不为这些文件另授独立素材包许可。使用第三方内容时请核对相应来源和条款。
+
+一、角色与坐骑
+src/market/library/ 中的 150 个 GLB 和 src/mount.glb 为项目角色库和坐骑。主角和街坊的贴图、骨骼、内嵌动作与模型一并保留。原项目中关于历代人物、动作、控制器和动物的说明见 character-licenses.txt。该文件也记录了历史版本的来源，并非其中提到的每种模型都随本版交付。
+
+二、百工建筑
+src/workshops/ 中含 64 栋建筑的三级模型、材质、布局和碰撞数据。下文摘自原制作包的 Sources/README.md，Blade 是 OpenKFC 的旧项目名。
+
+新增模型与材质由本任务原创制作，供 Blade 项目使用。elm.png 和 lime.png 为本任务生成的木材和墙面图像，其余纹理由程序生成。未引入第三方游戏网格或贴图。原始输入权利沿用项目授权。工具依赖见 Scripts，安装时适用各自许可。
+
+三、动作数据
+src/cast150/motion/ 下的四个 Mocap.json 分片保留原始动作编号与采样记录。原项目标注的动作捕捉来源为 Carnegie Mellon University Motion Capture Database (https://mocap.cs.cmu.edu/)。
+src/motion/ 的关节采样沿用 character-licenses.txt 所列的 KinemIQ 与 Quaternius 来源说明。src/mountMotion.json 保存从 Quaternius Horse (https://poly.pizza/m/qvTrSG9pZF) 提取的坐骑步态，原项目标注为 CC0。相关原始场景模型来源见 song-sources.json。

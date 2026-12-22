@@ -1,0 +1,69 @@
+#blade:root #pastimes[open]{
+  inset:0;margin:auto;width:min(800px,95vw,calc(112dvh + 128px));height:fit-content;
+  max-height:96dvh;padding:clamp(16px,3.3vh,32px) clamp(16px,3vw,36px);
+  background:radial-gradient(ellipse at 38% 0%,#223d40,#102429 65%,#0c1a20);
+  border:1px solid #b99a67;outline:1px solid #ceac673f;outline-offset:-6px;
+  box-shadow:0 20px 80px #020709a3;gap:clamp(8px,1.5vh,16px);
+  font-size:clamp(14px,1.25vw,18px);letter-spacing:.03em;line-height:1.5
+}
+#blade:root #pastimes::backdrop{background:#081314a8;backdrop-filter:blur(3px)}
+#blade:root #pastimes header,#pastimes header>div,#pastimes .position,#pastimes footer{
+  display:flex;align-items:center;gap:14px
+}
+#pastimes header>div{flex:1;flex-wrap:wrap}
+#blade:root #pastimes h2{font-size:clamp(22px,3.6vh,34px);letter-spacing:.1em;gap:0}
+#blade:root #pastimes h2::before{display:none}
+#pastimes header small{
+  font-size:13px;border:1px solid #e1916e8c;padding:2px 6px;background:#963c2c;color:#ffe7c0;
+  letter-spacing:.14em;box-shadow:inset 0 0 0 2px #782b22
+}
+#blade:root #pastimes .close{position:static;height:34px;width:34px;flex:none}
+#pastimes select{max-width:30%;color:var(--gold);background:#14292c;border:1px solid var(--rule);padding:6px}
+#pastimes .board{width:100%;display:block;max-height:46dvh;object-fit:contain}
+#pastimes .rules{color:#e1ddcb;margin:0;text-wrap:balance}
+#pastimes .position{justify-content:space-between;color:var(--gold)}
+#pastimes .position strong{font-weight:500}
+#pastimes .position span{white-space:nowrap}
+#pastimes output{color:var(--ink);min-height:1.55em}
+#pastimes .moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30%,200px),1fr));gap:10px}
+#pastimes .moves:empty{display:none}
+#pastimes .moves button,#pastimes footer button{
+  border:1px solid #d8b47996;background:linear-gradient(#eed09d12,#c6965312);min-height:46px;
+  color:#f5d6a1;padding:6px 10px;transition:background-color .15s
+}
+#pastimes .moves button{display:flex;justify-content:center;gap:9px;line-height:1.35}
+#pastimes kbd{font:14px Georgia,serif;padding:2px 4px}
+#pastimes .moves button:disabled{color:#a3b5af;border-color:#72968c4d;background:none;cursor:default}
+#pastimes .moves button:disabled kbd{opacity:.45}
+#pastimes .moves button:enabled:hover,#pastimes footer button:hover{background-color:#be985634}
+#pastimes .moves button:enabled:active{transform:translateY(1px)}
+#pastimes footer{border-top:1px solid var(--rule);padding-top:8px}
+#pastimes footer span{margin-right:auto;color:var(--mute);font-size:.9em}
+#pastimes footer .retry{background:none;border:0;color:#dfd7c1;min-height:40px}
+#pastimes footer .next{background:#e5be7f;color:#172728;text-shadow:none;padding-inline:22px}
+@media(max-width:620px){
+  #blade:root #pastimes[open]{width:97vw;gap:12px}
+  #pastimes header>div{gap:5px}
+  #pastimes header small,#pastimes kbd{display:none}
+  #pastimes .moves,#pastimes footer{gap:6px}
+  #pastimes .moves button{padding:8px 4px;min-height:52px;text-wrap:balance}
+  #pastimes footer .next{padding-inline:10px}
+}
+@media(max-height:620px){
+  #blade:root #pastimes[open]{gap:6px;padding-block:12px}
+  #pastimes .board{max-height:40dvh}
+  #pastimes footer{padding-top:3px}
+  #pastimes .moves button,#pastimes footer button{min-height:36px}
+}
+@media(max-height:470px) and (min-width:640px){
+  #blade:root #pastimes[open]{
+    width:min(96vw,960px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);
+    gap:6px 16px;align-items:center;padding:12px 16px;font-size:13px
+  }
+  #pastimes header,#pastimes footer{grid-column:1/-1}
+  #pastimes .board{grid-column:1;grid-row:2/6;max-height:60dvh}
+  #pastimes .rules,#pastimes .position,#pastimes output,#pastimes .moves{grid-column:2}
+  #pastimes kbd{display:none}
+  #pastimes .moves{gap:4px}
+  #pastimes .moves button{padding:4px 2px;min-height:42px;text-wrap:balance}
+}

@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="586" viewBox="0 0 900 586" role="img" aria-labelledby="title desc" xml:lang="en" font-family="Arial, 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title id="title">Game RSI architecture</title>
+  <desc id="desc">OpenKFC advances through independently verified and approved patches. Each round is reviewed separately, including failed and skipped attempts. At most one change to the workflow, production guide or extra checks is adopted each week and evaluated in later rounds.</desc>
+  <defs>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#f3d8b5"/><stop offset=".62" stop-color="#fff6df"/><stop offset="1" stop-color="#ccaf89"/>
+    </linearGradient>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#dd9780"/><stop offset=".63" stop-color="#ffdfab"/><stop offset="1" stop-color="#9e7370"/>
+    </linearGradient>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#5e485c"/><stop offset=".64" stop-color="#e49678"/><stop offset="1" stop-color="#503645"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="244" height="138" rx="8"/></clipPath>
+    <g id="house">
+      <path fill="#93432c" d="M-18 0v-18h36V0z"/>
+      <path fill="#ffc775" d="M-15-13h7v9h-7zm12 0h6v13h-6zm11 0h7v9H8z"/>
+      <path fill="#482e2a" d="M-25-21q7 5 24-9l1-3 1 3q15 13 24 9l-5 6h-40z"/>
+      <path stroke="#bd8054" fill="none" d="M-25-21q8 7 25-3 18 10 25 3"/>
+    </g>
+    <g id="pagoda">
+      <use xlink:href="#house"/><use xlink:href="#house" transform="translate(0 -17) scale(.88)"/>
+      <use xlink:href="#house" transform="translate(0 -32) scale(.76)"/>
+      <use xlink:href="#house" transform="translate(0 -45) scale(.64)"/>
+      <path d="M0-65v-9" stroke="#4f332a" stroke-width="1.5"/>
+    </g>
+    <g id="tree">
+      <path stroke="#694231" fill="none" stroke-width="2" d="M0 0l-2-22 8-11M-1-13l-10-11"/>
+      <path fill="#9d492e" d="M-8-19q-15-5-6-14-2-10 9-9 10-13 15 1 13-1 9 10 8 10-10 11z"/>
+      <path fill="#d47839" d="M-13-25q-10-5-3-11-3-9 10-8 6-14 15 0 13-2 9 10-9-2-15 5-9-5-16 4"/>
+      <path fill="#ebad4e" d="M-13-38q0-6 7-6 6-12 13 0l-10 5z"/>
+    </g>
+    <g id="lamp">
+      <path d="M0-5V7" stroke="#b4391b" stroke-width="1.4"/>
+      <ellipse rx="3.8" ry="4.4" fill="#e24a1b"/>
+      <ellipse rx="2.1" ry="3.4" fill="#ffd778"/>
+    </g>
+    <g id="boat">
+      <path fill="#452b28" d="M-31-6q26 4 63-1l-10 9h-44z"/>
+      <path fill="#c58a4d" d="M-17-5v-5q2-9 8-9H9q7 1 7 14z"/>
+      <path fill="#673b2a" d="M4-5q1-17 8-13 5 2 5 13z"/>
+      <path fill="none" stroke="#835232" stroke-width="1.5" d="M-10-5q0-14 5-14m2 14q0-14 5-14"/>
+      <path stroke="#442727" stroke-width="1.7" d="M-22-11l-14 15M-22-5l-1-10"/>
+      <circle cx="-23" cy="-17" r="2" fill="#412625"/>
+      <path d="M-25 5h48M-12 8H9" stroke="#583636" stroke-width="2" opacity=".55"/>
+    </g>
+    <g id="base">
+      <path fill="#855660" opacity=".23" d="M0 51L22 40 40 48 57 42 72 51 93 44 123 58 161 48 187 54 219 39 244 47V96H0z"/>
+      <path fill="#593239" opacity=".3" d="M0 62L21 54 52 62 85 50 113 65 128 66 144 61 163 59 178 65 216 52 244 61V95H0z"/>
+      <path fill="#513437" opacity=".55" d="M0 77h41l10-7 6 5 13 1 8-6 12 7h18l8-4 10 6h10l8-6 10 4 32-6 23-4 35 5v19H0z"/>
+      <path fill="#fff4d3" opacity=".26" d="M0 88h244v5H0z"/>
+      <g fill="none" stroke="#fff4d3" opacity=".82" stroke-linecap="round">
+        <path d="M119 94h36m-47 5h24m7 0h20m-47 6h41m-30 5h34m-63 5h36m4 0h29m-47 5h37m-22 4h28m-61 6h29m11 0h44" stroke-width="1.7"/>
+        <path d="M5 109h43m-22 12h30m-38 6h15m131-25h60m-9 8h21m-54 12h32m-7 7h23"/>
+      </g>
+      <use xlink:href="#house" transform="translate(15 88) scale(1.23)"/><use xlink:href="#tree" transform="translate(43 89) scale(.84)"/>
+      <use xlink:href="#tree" transform="translate(205 89) scale(.68)"/><use xlink:href="#house" transform="translate(233 89)"/>
+      <path fill="#523333" d="M0 86h62l5 10-67 8zm244 0h-61l-5 10 66 8z"/>
+      <path d="M0 102l67-6m111 0 66 6" fill="none" stroke="#b88863" stroke-width="2"/>
+      <path fill="#492a2b" d="M48 91Q122 39 196 91v6Q122 51 48 97z"/>
+      <path stroke="#a33c23" fill="none" stroke-width="2.4" d="M47 83Q122 31 197 83M47 90Q122 38 197 90"/>
+      <path stroke="#673127" stroke-width="2.6" d="M50 79v12m14-21v13m14-20v12m15-17v13m14-16v12m15-14v13m15-11v12m14-9v13m15-8v12m14-5v13m14-4v12"/>
+      <path d="M50 100h19m-14 4h15m105-6h18m-19 6h14M10 119h13m23 9h35m-50 6h20m138-24h19m-31 7h27m-5 16h23" opacity=".44" stroke="#442023" stroke-width="1.7"/>
+    </g>
+    <g id="market">
+      <use xlink:href="#house" transform="translate(71 81) scale(.84)"/>
+      <use xlink:href="#house" transform="translate(176 81) scale(.89)"/>
+      <use xlink:href="#pagoda" transform="translate(41 79) scale(.88)"/>
+      <use xlink:href="#base"/>
+      <use xlink:href="#boat" transform="translate(132 111)"/>
+      <use xlink:href="#boat" transform="translate(65 121) scale(-.55 .55)"/>
+      <g fill="#3e2730">
+        <path d="M78 69l2-11h3l2 8zm14-5 1-9h4l2 8zm50-2 2-9h4l2 11zm19 5 2-10h3l2 12z"/>
+        <circle cx="81" cy="56" r="2.1"/><circle cx="95" cy="53" r="2.1"/>
+        <circle cx="146" cy="51" r="2.1"/><circle cx="164" cy="55" r="2.1"/>
+      </g>
+      <path d="M50 87l-11 14H0V87zm194 0h-42l5 7 37 6z" fill="#40262c"/>
+      <path fill="#c04625" d="M4 81q9-3 19-13 10 10 19 13zM208 81l14-9 16 9z"/>
+      <path d="M23 81v13m199-14v13" stroke="#573623" stroke-width="2"/>
+    </g>
+    <g id="festival">
+      <use xlink:href="#pagoda" transform="translate(191 73) scale(.7)"/>
+      <use xlink:href="#market"/>
+      <use xlink:href="#tree" transform="translate(243 92) scale(1.32)"/>
+      <path fill="none" stroke="#9a3621" stroke-width="2" d="M54 79V49q35 12 68-16 36 28 68 16v30m-68-46v27"/>
+      <use xlink:href="#lamp" x="54" y="50"/><use xlink:href="#lamp" x="75" y="53"/><use xlink:href="#lamp" x="97" y="49"/>
+      <use xlink:href="#lamp" x="122" y="36"/><use xlink:href="#lamp" x="147" y="49"/><use xlink:href="#lamp" x="169" y="53"/><use xlink:href="#lamp" x="190" y="50"/>
+      <use xlink:href="#lamp" x="9" y="82"/><use xlink:href="#lamp" x="38" y="82"/><use xlink:href="#lamp" x="212" y="82"/>
+      <path stroke="#ffb849" stroke-width="2" d="M22 110h12m-25 5h19m164-9h16m-8 13h28m-90 6h13m-50 6h12m73-6h23"/>
+      <g fill="#ffcc75" stroke="#ad492c" stroke-width=".6">
+        <path id="lotus" d="M-5 0l2-3 2 1 1-4 2 4 2-1 1 3z" transform="translate(101 128)"/>
+        <use xlink:href="#lotus" x="-23" y="-21"/><use xlink:href="#lotus" x="60" y="-32"/>
+        <use xlink:href="#lotus" x="84" y="-8"/><use xlink:href="#lotus" x="115" y="-17"/>
+      </g>
+      <path fill="#ffda84" d="M4 12l5-1-1 7H6zM67 21h6l-1 6h-4zm36-13h4l-1 5h-2zm60 11h4l-1 5h-2zm44-9h6l-1 6h-4zm20 24h4l-1 5h-2z"/>
+    </g>
+  </defs>
+  <defs>
+    <marker id="game" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 11 5 0 10 2 5Z" fill="#a33420"/></marker>
+    <marker id="feedback" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 11 5 0 10 2 5Z" fill="#614466"/></marker>
+  </defs>
+  <style>
+    .compact { display: none; }
+    @media (max-width: 560px) {
+      .full { display: none; }
+      .compact { display: inline; }
+      .version { font-size: 29px; }
+    }
+  </style>
+  <rect x=".5" y=".5" width="899" height="585" rx="15" fill="#fffcf6" stroke="#e6dcd0"/>
+  <rect x="28" y="22" width="5" height="26" fill="#a33420"/>
+  <text x="46" y="45" text-anchor="start" fill="#2e2422" font-size="27" font-weight="700">Game RSI architecture</text>
+  <g class="full">
+  <path d="M506 35h34" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <text x="550" y="41" text-anchor="start" fill="#a33420" font-size="18" font-weight="600">Game updates</text>
+  <path d="M703 35h34" fill="none" stroke="#614466" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#feedback)"/>
+  <text x="747" y="41" text-anchor="start" fill="#614466" font-size="18" font-weight="600">Learning</text>
+  </g>
+  <g class="compact">
+  <path d="M497 35h34" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <text x="543" y="43" text-anchor="start" fill="#a33420" font-size="23" font-weight="600">Game</text>
+  <path d="M690 35h34" fill="none" stroke="#614466" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#feedback)"/>
+  <text x="736" y="43" text-anchor="start" fill="#614466" font-size="23" font-weight="600">Learning</text>
+  </g>
+  <rect x="22" y="67" width="856" height="207" rx="12" fill="#f6efe4" stroke="#e6d9c9"/>
+  <g transform="translate(40 84)" clip-path="url(#frame)">
+      <rect width="244" height="138" fill="url(#dawn)"/>
+      <circle cx="138" cy="37" r="15" fill="#fff3c9"/>
+      <use xlink:href="#base"/>
+    </g>
+  <text class="version" x="162" y="255" text-anchor="middle" fill="#2e2422" font-size="24" font-weight="700">OpenKFC v1</text>
+  <path d="M290 153h31" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <g transform="translate(328 84)" clip-path="url(#frame)">
+      <rect width="244" height="138" fill="url(#sunset)"/>
+      <circle cx="138" cy="33" r="15" fill="#fff3c9"/>
+      <use xlink:href="#market"/>
+    </g>
+  <text class="version" x="450" y="255" text-anchor="middle" fill="#2e2422" font-size="24" font-weight="700">OpenKFC v2</text>
+  <path d="M578 153h31" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <g transform="translate(616 84)" clip-path="url(#frame)">
+      <rect width="244" height="138" fill="url(#dusk)"/>
+      <circle cx="138" cy="21" r="10" fill="#fff3c9"/>
+      <use xlink:href="#festival"/>
+    </g>
+  <text class="version" x="738" y="255" text-anchor="middle" fill="#2e2422" font-size="24" font-weight="700">OpenKFC v3</text>
+  <path d="M162 274v54" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <text x="177" y="309" text-anchor="start" fill="#a33420" font-size="21" font-weight="600">Current version</text>
+  <path d="M738 330v-54" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <text x="723" y="309" text-anchor="end" fill="#a33420" font-size="21" font-weight="600">Merge if approved</text>
+  <g transform="translate(162 331)">
+    <rect x="-130" width="260" height="88" rx="9" fill="#fcf0e9" stroke="#e6c5b4" stroke-width="1.4"/>
+    <g class="full">
+      <g transform="translate(-94 19)" stroke="#a33420" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m5 16-1 5 5-1L21 8l-4-4zM14 7l4 4M11 21h10"/></g>
+      <text x="16" y="40" text-anchor="middle" fill="#a33420" font-size="21" font-weight="700">Plan and build</text>
+      <text x="0" y="69" text-anchor="middle" fill="#62554e" font-size="17" font-weight="500">Player or agent proposals</text>
+    </g>
+    <g class="compact">
+      <text x="0" y="37" text-anchor="middle" fill="#a33420" font-size="26" font-weight="700">Build</text>
+      <text x="0" y="71" text-anchor="middle" fill="#62554e" font-size="22" font-weight="500">One goal</text>
+    </g>
+  </g>
+  <g transform="translate(450 331)">
+    <rect x="-130" width="260" height="88" rx="9" fill="#fcf0e9" stroke="#e6c5b4" stroke-width="1.4"/>
+    <g class="full">
+      <g transform="translate(-85 19)" stroke="#a33420" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12c3 0 4 4 5 12 0 4-3 4-5 1l-2-2H8l-2 2c-2 3-5 3-5-1C2 9 3 5 6 5Z M5 10.5h5m-2.5-2.5v5m8-1h.2m2.5-3h.2"/></g>
+      <text x="16" y="40" text-anchor="middle" fill="#a33420" font-size="21" font-weight="700">Test and play</text>
+      <text x="0" y="69" text-anchor="middle" fill="#62554e" font-size="17" font-weight="500">Visual checks or replays</text>
+    </g>
+    <g class="compact">
+      <text x="0" y="37" text-anchor="middle" fill="#a33420" font-size="26" font-weight="700">Playtest</text>
+      <text x="0" y="71" text-anchor="middle" fill="#62554e" font-size="22" font-weight="500">Compare runs</text>
+    </g>
+  </g>
+  <g transform="translate(738 331)">
+    <rect x="-130" width="260" height="88" rx="9" fill="#fcf0e9" stroke="#e6c5b4" stroke-width="1.4"/>
+    <g class="full">
+      <g transform="translate(-106 19)" stroke="#a33420" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 5v6c0 5 5 9 9 11 4-2 9-6 9-11V5ZM8 12l3 3 5-6"/></g>
+      <text x="16" y="40" text-anchor="middle" fill="#a33420" font-size="21" font-weight="700">Verify and review</text>
+      <text x="0" y="69" text-anchor="middle" fill="#62554e" font-size="17" font-weight="500">Retest the original patch</text>
+    </g>
+    <g class="compact">
+      <text x="0" y="37" text-anchor="middle" fill="#a33420" font-size="26" font-weight="700">Verify &amp; review</text>
+      <text x="0" y="71" text-anchor="middle" fill="#62554e" font-size="22" font-weight="500">Check evidence</text>
+    </g>
+  </g>
+  <g transform="translate(162 473)">
+    <rect x="-130" width="260" height="88" rx="9" fill="#f5f0f5" stroke="#d6c8d8" stroke-width="1.4"/>
+    <g class="full">
+      <g transform="translate(-106 19)" stroke="#614466" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h2m4 0h12"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></g>
+      <text x="16" y="40" text-anchor="middle" fill="#614466" font-size="21" font-weight="700">Update methods</text>
+      <text x="0" y="69" text-anchor="middle" fill="#62554e" font-size="17" font-weight="500">Workflow, guide or checks</text>
+    </g>
+    <g class="compact">
+      <text x="0" y="37" text-anchor="middle" fill="#614466" font-size="26" font-weight="700">Refine methods</text>
+      <text x="0" y="71" text-anchor="middle" fill="#62554e" font-size="22" font-weight="500">Guides &amp; tests</text>
+    </g>
+  </g>
+  <g transform="translate(450 473)">
+    <rect x="-130" width="260" height="88" rx="9" fill="#f5f0f5" stroke="#d6c8d8" stroke-width="1.4"/>
+    <g class="full">
+      <g transform="translate(-105 19)" stroke="#614466" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></g>
+      <text x="16" y="40" text-anchor="middle" fill="#614466" font-size="21" font-weight="700">Weekly selection</text>
+      <text x="0" y="69" text-anchor="middle" fill="#62554e" font-size="17" font-weight="500">Adopt at most one change</text>
+    </g>
+    <g class="compact">
+      <text x="0" y="37" text-anchor="middle" fill="#614466" font-size="26" font-weight="700">Weekly review</text>
+      <text x="0" y="71" text-anchor="middle" fill="#62554e" font-size="22" font-weight="500">Up to one change</text>
+    </g>
+  </g>
+  <g transform="translate(738 473)">
+    <rect x="-130" width="260" height="88" rx="9" fill="#f5f0f5" stroke="#d6c8d8" stroke-width="1.4"/>
+    <g class="full">
+      <g transform="translate(-93 19)" stroke="#614466" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 13v-2m3 2V7m3 6V9"/></g>
+      <text x="16" y="40" text-anchor="middle" fill="#614466" font-size="21" font-weight="700">Retrospective</text>
+      <text x="0" y="69" text-anchor="middle" fill="#62554e" font-size="17" font-weight="500">Propose a reusable change</text>
+    </g>
+    <g class="compact">
+      <text x="0" y="37" text-anchor="middle" fill="#614466" font-size="26" font-weight="700">Retrospective</text>
+      <text x="0" y="71" text-anchor="middle" fill="#62554e" font-size="22" font-weight="500">Propose a change</text>
+    </g>
+  </g>
+  <path d="M293 375h25" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <path d="M581 375h25" fill="none" stroke="#a33420" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#game)"/>
+  <path d="M607 517h-25" fill="none" stroke="#614466" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#feedback)"/>
+  <path d="M319 517h-25" fill="none" stroke="#614466" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#feedback)"/>
+  <path d="M450 419v18q0 9 9 9h270q9 0 9 9v16" fill="none" stroke="#614466" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#feedback)"/>
+  <path d="M162 473v-52" fill="none" stroke="#614466" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#feedback)"/>
+  <rect x="503" y="428" width="182" height="32" fill="#fffcf6"/>
+  <text x="594" y="452" text-anchor="middle" fill="#614466" font-size="21" font-weight="600">Run records</text>
+  <text x="177" y="452" text-anchor="start" fill="#614466" font-size="21" font-weight="600">Assess in later rounds</text>
+</svg>

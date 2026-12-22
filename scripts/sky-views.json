@@ -1,0 +1,20 @@
+[
+ {"title":"銀杏迎光","feet":[-3.1,0,44],"yaw":-0.83,"pitch":0.58,"phase":1,"note":"看侧枝间展开的小叶簇与冠缘的透光。","place":8,"weather":"clear"},
+ {"title":"老槐分枝","feet":[-21.48,0,81.64],"yaw":-2.3,"pitch":0.77,"phase":1,"note":"内膛有较暗的细枝，外缘还能看到天空。","place":8,"weather":"clear"},
+ {"title":"滿院秋色","feet":[-19.8,0,79.4],"yaw":-2.15,"pitch":0.18,"phase":1,"note":"近处是槐，井台外侧是银杏。","place":8,"weather":"clear"},
+ {"title":"岸上秋梢","feet":[-4.94,0,19.04],"yaw":-0.67,"pitch":0.34,"phase":1,"note":"隔着枝梢看汴河上的日光。","place":8,"weather":"clear"},
+ {"place":8,"title":"漆木窗欞","feet":[5.78,0,53.58],"yaw":1.653,"pitch":0.074,"zoom":1.49,"phase":1,"note":"顺木纹看细裂、磨亮的棱线和底漆。","weather":"clear"},
+ {"title":"石灰風化","feet":[17,0,79.6],"yaw":1.25,"pitch":0.06,"phase":1,"note":"墙脚的灰浆颗粒、雨痕与湿斑。","place":8,"weather":"clear","zoom":1.3},
+ {"place":8,"title":"舊瓦接縫","feet":[7.02,3.65,71.52],"yaw":1.47,"pitch":-0.144,"zoom":1.54,"phase":1,"flight":true,"note":"看瓦面起伏、瓦沟里的青苔和露出的衬底。","weather":"clear"},
+ {"place":8,"title":"檐下髹金","feet":[-4.42,0,57],"yaw":-1.571,"pitch":0.202,"zoom":1.28,"phase":1,"note":"看匾额周围的漆面、梁枋和雕刻的明暗。","weather":"clear"},
+ {"title":"晴晝長街","feet":[0,0,39],"yaw":3.11,"pitch":0.098,"phase":1,"note":"看树影和开阔处、深檐下的亮度变化。","place":8,"weather":"clear"},
+ {"title":"汴河斜照","feet":[-4.94,0,19.04],"yaw":1.09,"pitch":0.133,"phase":2,"note":"光穿过河岸树梢，远岸随距离逐渐泛蓝。","place":8,"weather":"clear"},
+ {"title":"院中燈火","feet":[-26.28,0,87.45],"yaw":0.016,"pitch":0.19,"phase":3,"note":"远看纸窗光，近看灯笼在木构上的暖色反光。","place":8,"weather":"clear"},
+ {"title":"晨光入巷","feet":[0,0,39],"yaw":3.11,"pitch":0.098,"phase":0,"note":"近处保留阴影层次，雾在屋檐之间散开。","place":8,"weather":"clear"},
+ {"title":"疏雨初晴","feet":[0,0,39],"yaw":3.11,"pitch":0.098,"phase":1,"note":"疏雨 · 日光透过云隙，石板上可见水纹。","place":8,"weather":"drizzle"},
+ {"title":"夜雨燈市","feet":[0,0,39],"yaw":3.11,"pitch":0.098,"phase":3,"note":"骤雨 · 看斜落的雨线和雨水里的灯影。","place":8,"weather":"rain"},
+ {"title":"煙鎖汴河","feet":[-4.94,0,19.04],"yaw":-0.67,"pitch":0.065,"phase":1,"note":"江雾 · 远岸渐隐，水面有缓慢流动的低雾。","place":8,"weather":"fog"},
+ {"title":"槐庭初雪","feet":[-11.6,0,79.6],"yaw":-1.58,"pitch":0.064,"phase":1,"note":"初雪 · 雪停在见天的瓦面与石板上，门下仍有干处。","place":8,"weather":"snow"},
+ {"place":8,"title":"雪落屋脊","feet":[-1.4,9.12,62.2],"yaw":1.006,"pitch":-0.163,"zoom":1.13,"phase":1,"flight":true,"note":"初雪 · 屋瓦、木檐与背风处有不同的积雪。","weather":"snow"},
+ {"title":"驟雨長街","feet":[1.2,0,67.2],"yaw":-0.19,"pitch":-0.105,"phase":1,"note":"骤雨 · 近看溅起的水花与湿石反射。","place":8,"weather":"rain"}
+]

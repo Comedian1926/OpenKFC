@@ -1,0 +1,14 @@
+[
+  {"title":"宣德门内 · 两朝分院","place":8,"feet":[-38,146,-1364],"yaw":0.145,"pitch":-0.616,"phase":1,"flight":true},
+  {"title":"仪仗 · 大庆门","place":8,"feet":[0,0,-1454],"yaw":0,"pitch":0.118,"phase":1,"flight":false},
+  {"title":"大庆殿庭 · 钟鼓","place":8,"feet":[-25,12,-1518],"yaw":0.244,"pitch":-0.112,"phase":2,"flight":true},
+  {"title":"丹陛 · 九开间","place":8,"feet":[0,0,-1568],"yaw":0,"pitch":0.204,"phase":1,"flight":false},
+  {"title":"文德殿 · 常朝","place":8,"feet":[-94,0,-1582],"yaw":0,"pitch":0.237,"phase":0,"flight":false},
+  {"title":"明堂 · 三重檐","place":8,"feet":[72,0,-1503],"yaw":0.619,"pitch":0.283,"phase":1,"flight":false},
+  {"title":"东华门横街 · 西望","place":8,"feet":[151,8,-1686],"yaw":-1.538,"pitch":-0.143,"phase":1,"flight":true},
+  {"title":"内廷 · 紫宸与垂拱","place":8,"feet":[-54,87,-1674],"yaw":0,"pitch":-0.655,"phase":1,"flight":true},
+  {"title":"凝晖殿 · 暮色","place":8,"feet":[120,0,-1848],"yaw":-1.51,"pitch":0.205,"phase":2,"flight":false},
+  {"title":"后苑 · 棋亭","place":8,"feet":[-200.8,0,-2025],"yaw":-0.29,"pitch":-0.045,"phase":1,"flight":false},
+  {"title":"州桥夜市","place":3,"phase":3,"feet":[17.65,0,19.48],"yaw":1.169,"pitch":-0.12,"zoom":1.19},
+  {"title":"御街斜照","place":4,"phase":1,"feet":[-2.3,0,-39.9],"yaw":0.095,"pitch":0.006}
+]

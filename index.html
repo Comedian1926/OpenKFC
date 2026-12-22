@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html id="blade" lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#171e1c">
+  <title>OpenKFC</title>
+  <link rel="icon" href="./openkfc.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="world" tabindex="-1" aria-label="OpenKFC 开封城三维漫游"></canvas>
+  <div id="hud">
+    <div id="edge"></div>
+    <span id="streetLine" hidden></span>
+    <header id="place">
+      <h1 id="location">听雨楼</h1>
+      <div class="location">
+        <button id="time" aria-label="切换时辰" title="时辰 T"><span id="period">午时</span></button>
+        <button id="season" title="切换四季 U">秋</button>
+        <button id="weather" title="切换天气 Y"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>晴和</span></button>
+      </div>
+    </header>
+    <nav>
+      <button id="openPastimes" aria-label="汴京游艺" aria-keyshortcuts="I" aria-haspopup="dialog" data-hint="游艺  I">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="5" width="18" height="18" rx="4" transform="rotate(-15 14 14)"/><path stroke-width="3" d="M14 14h.01M8.5 11h.01M19.5 17h.01M17 8.5h.01M11 19.5h.01"/></svg>
+      </button>
+      <button id="audio" aria-label="环境声与古琴" aria-pressed="false" data-hint="琴音  B">
+        <svg viewBox="0 0 28 28"><path d="M11 20V7l12-3v14M11 11l12-3"/><ellipse cx="7.5" cy="21" rx="3.5" ry="2.5" transform="rotate(-23 7.5 21)"/><ellipse cx="19.5" cy="19" rx="3.5" ry="2.5" transform="rotate(-23 19.5 19)"/><path id="mute" d="M4 3l21 22"/></svg>
+      </button>
+      <button id="shot" aria-label="拍照并下载" data-hint="留影  K">
+        <svg viewBox="0 0 28 28"><path d="M4 8h5l2-3h6l2 3h5q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V10q0-2 2-2Z"/><circle cx="14" cy="15" r="5"/><path d="M21 11h1"/></svg>
+      </button>
+      <button id="expand" aria-label="切换全屏" data-hint="全屏">
+        <svg viewBox="0 0 28 28"><path d="M4 11V5h6M4 17v6h6M24 11V5h-6m6 12v6h-6"/></svg>
+      </button>
+      <button id="help" aria-label="操作指南" data-hint="操作  ?">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 4h15a2 2 0 0 1 2 2v18H7a2 2 0 0 1-2-2V6a2 2 0 0 1 1-2ZM9 4v20M3 8h4m-4 5h4m-4 5h4M16 8h3v10h-3z"/></svg>
+      </button>
+    </nav>
+    <div id="displayBar">
+      <button id="fps" aria-controls="frameStats" aria-expanded="false" title="展开或收起绘制详情">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13v-3m4 3V7m4 6V4m4 9V2"/></svg>
+        <span id="fpsValue">--</span> FPS
+      </button>
+      <div id="frameStats" hidden></div>
+    </div>
+    <aside id="profilePanel" hidden aria-label="性能分析">
+      <div class="profLine"><strong>性能分析</strong><span id="profMode"></span><button id="profClose" aria-label="关闭性能分析">×</button></div>
+      <div id="profDetail"></div>
+      <div class="profActions">
+        <button id="profPause">暂停</button><button id="profClear">清空</button>
+        <button id="profSave">导出 JSON</button>
+      </div>
+    </aside>
+    <button id="atlas" aria-label="打开东京舆图" title="东京舆图  M">
+      <canvas id="mini" width="306" height="306"></canvas>
+      <span id="north">北</span>
+      <span id="mk">M</span>
+    </button>
+    <button id="read" hidden><kbd>R</kbd><span></span></button>
+    <button id="boatAction" hidden aria-keyshortcuts="C"><span></span><strong></strong><kbd>C</kbd></button>
+    <div id="stick"><i></i></div>
+    <div id="actions">
+      <button id="ride">召马</button><button id="fly">破空</button><button id="up">轻功</button><button id="down" hidden>下降</button>
+    </div>
+  </div>
+  <div role="status" id="note"></div>
+  <dialog id="letter" aria-labelledby="paperTitle">
+    <button class="close" aria-label="收起字条">×</button>
+    <small></small>
+    <h2 id="paperTitle"></h2>
+    <p></p>
+    <div class="signature"></div>
+  </dialog>
+  <dialog id="guide">
+    <button class="close" aria-label="关闭">×</button>
+    <h2>行旅指南</h2>
+    <div class="instructions">
+      <p><strong>汴京游艺</strong><span>I 开关　 /　数字键选招</span></p>
+      <p><strong>汴河客船</strong><span>C 选码头、乘船、靠岸或下船</span></p>
+      <p hidden id="errandKeys"><strong>取送药包 · 行旅手记</strong><span>E 交互　 /　L 手记</span></p>
+      <p><strong>移动 · 加速</strong><span>W A S D　 /　按住 Shift</span></p>
+      <p id="turnKeys"><strong>原地转身</strong><span>第三人称站定后，Q 左转，E 右转</span></p>
+      <p><strong>召马 · 下马</strong><span>P　 /　骑行按住 Shift 疾驰</span></p>
+      <p><strong>查看街坊</strong><span>对准人物，按住 N</span></p>
+      <p><strong>布娃娃 · 倒地</strong><span>J 自己　 /　Shift + J 最近的人</span></p>
+      <p><strong>切换人称</strong><span>V　第三人称 / 第一人称</span></p>
+      <p><strong>环顾 · 远近</strong><span>拖动鼠标　 /　滚轮</span></p>
+      <p><strong>轻功 · 滑翔</strong><span>空格连跳三次　 /　长按</span></p>
+      <p><strong>破空 · 落地</strong><span>F　 /　空格上升，Q 下降</span></p>
+      <p><strong>舆图 · 传送</strong><span>M　 /　数字 1 至 9</span></p>
+      <p><strong>读笺 · 坊巷志</strong><span>面向门楼按 R</span></p>
+      <p><strong>时辰 · 四季 · 天气 · 琴音</strong><span>T　 /　U　 /　Y　 /　B</span></p>
+      <p><strong>留影 · 隐藏界面</strong><span>K　 /　H</span></p>
+    </div>
+    <div class="touchGuide">点召马自动上马，再点下马。左手摇杆移动，右手拖动视角，双指缩放。轻功可连跳三次，长按滑翔。破空后可自由升降，再按一次落地。点小地图选择「汴河客船」前往码头，靠岸后点「下船」。点时辰旁的天气名可切换阴晴雨雪。</div>
+    <button id="guideDisplay" aria-haspopup="dialog">画面设置　·　<span id="qualityName">自动</span></button>
+    <details id="tourGuide">
+      <summary>游线与分镜　·　按 G 游览南门大街</summary>
+      <div class="route"><button id="riverFlight" type="button">汴水入画　·　60 秒长镜头</button></div>
+      <div class="route"><select id="voyageSections" aria-label="汴河行程起点"></select> <button id="voyage" type="button">顺流游览</button></div>
+      <div class="route"><select id="cityShots" aria-label="全城分镜"></select> <button id="cityFilm" type="button">播放分镜</button></div>
+      <div class="route">自动游览　·　移动或拖动可随时接手</div>
+      <div id="walks"></div>
+    </details>
+    <div class="route">从听雨楼前沿河向东，左转过州桥，往西进樊楼。</div>
+  </dialog>
+  <dialog id="displaySettings" aria-labelledby="displayTitle">
+    <button class="close" aria-label="关闭">×</button>
+    <h2 id="displayTitle">画面设置</h2>
+    <form id="quality" autocomplete="off">
+      <fieldset>
+        <legend>画质</legend>
+        <label><input type="radio" name="preset" value="auto"><strong>自动</strong><span>根据设备和帧率调整分辨率与光照</span></label>
+        <label><input type="radio" name="preset" value="performance"><strong>性能</strong><span>目标 60 FPS，简化倒影和光照，动态分辨率</span></label>
+        <label><input type="radio" name="preset" value="low"><strong>流畅</strong><span>降低分辨率和场景细节</span></label>
+        <label><input type="radio" name="preset" value="high"><strong>精细</strong><span>保留更多细节，开启抗锯齿</span></label>
+      </fieldset>
+      <p>切换画质会重新入城</p>
+      <label><input type="checkbox" id="showFps">显示帧率</label>
+      <label><input type="checkbox" id="showStats">显示绘制详情</label>
+      <label><input type="checkbox" id="showProfile" aria-controls="profilePanel">性能分析　F8</label>
+      <button type="submit">完成</button>
+    </form>
+  </dialog>
+  <dialog id="travel" aria-labelledby="atlasTitle">
+    <button class="close" aria-label="关闭">×</button>
+    <header class="chartHeader">
+      <h2 id="atlasTitle">东京舆图</h2>
+      <button id="openBoat" aria-haspopup="dialog" title="汴河客船 C">汴河客船</button>
+      <button id="openTours" aria-haspopup="dialog">游线与分镜</button>
+    </header>
+    <div id="citySurvey" class="survey">
+    <div id="map" tabindex="0" aria-label="东京舆图，方向键移动，加减键缩放，Home 回到当前位置">
+      <canvas></canvas><canvas id="mapInk" aria-hidden="true"></canvas><i id="pin" hidden></i>
+    </div>
+    <div class="chartCompass" aria-hidden="true">北
+      <svg viewBox="-44 -44 88 88"><circle r="34"/><circle r="29" stroke-dasharray="1 4"/>
+        <path d="M-42 0H42M0 -42V42M-24 -24L24 24M-24 24L24 -24" opacity=".48"/>
+        <path fill="#102726" d="M0 -42L8 -7L34 0L8 7L0 34L-8 7L-34 0L-8 -7Z"/>
+        <path fill="currentColor" d="M0 -42L-8 -7L0 0ZM34 0L8 -7L0 0ZM0 34L8 7L0 0ZM-34 0L-8 7L0 0Z"/>
+      </svg>
+    </div>
+    <div class="chartControls">
+      <button id="mapIn" aria-label="放大" title="放大">+</button>
+      <button id="mapOut" aria-label="缩小" title="缩小">−</button>
+      <button id="mapHome" aria-label="回到当前位置" title="回到当前位置 · Home">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M16 1v7m0 16v7M1 16h7m16 0h7"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>
+      </button>
+      <button id="mapAll" aria-label="纵览全城" title="纵览全城">
+        <svg viewBox="0 0 32 32"><path d="M4 12V4h8m8 0h8v8m0 8v8h-8m-8 0H4v-8M8 16l8-8 8 8-8 8z"/></svg>
+      </button>
+    </div>
+    <div id="mapScale"></div>
+    <div class="mapTools">
+      <div id="mapAction" role="group" aria-label="点击地标时">
+        <button aria-pressed="true">传送</button><button aria-pressed="false">追踪</button>
+      </div>
+    </div>
+    <div id="mapReadout" aria-live="polite"></div>
+    </div>
+  </dialog>
+  <div id="loading"><span>汴京</span><small>山川入画　·　正在入城</small></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

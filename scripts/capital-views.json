@@ -1,0 +1,16 @@
+[
+ {"title":"三城远眺","place":8,"feet":[-52,154,212],"yaw":0.187,"pitch":-0.64,"phase":1,"flight":true},
+ {"title":"南薰入城","place":8,"feet":[0,0,2738],"yaw":0,"pitch":0.174,"phase":1},
+ {"title":"殿前御道","place":8,"feet":[0,0,-1407],"yaw":0,"pitch":0.195,"phase":1},
+ {"title":"南郊平野","place":8,"feet":[-53,2,2820],"yaw":-2.31,"pitch":0.026,"phase":1},
+ {"title":"东埠桥","place":8,"feet":[339,9,225],"yaw":-0.96,"pitch":-0.205,"phase":1,"flight":true},
+ {"title":"铁塔远眺","place":8,"feet":[142,14,-169],"yaw":0.553,"pitch":0.174,"phase":1,"flight":true},
+ {"title":"金明池","place":8,"feet":[-4000,0,10],"yaw":0,"pitch":0.061,"phase":1},
+ {"title":"宫城夜色","place":8,"feet":[-25,28,-1379],"yaw":0.43,"pitch":-0.355,"phase":3,"flight":true},
+ {"title":"北城漕运","place":8,"feet":[41,2,-278],"yaw":-1.2,"pitch":-0.12,"phase":1,"flight":true},
+ {"title":"州桥旧街","place":8,"feet":[-3.63,3.54,6.9],"yaw":-1.16,"pitch":-0.29,"phase":1},
+ {"title":"蔡河春望","place":8,"feet":[-5,6,135],"yaw":1.34,"pitch":-0.19,"phase":1,"flight":true},
+ {"title":"朱雀长街","place":8,"feet":[-7,23,605],"yaw":3.036,"pitch":-0.27,"phase":2,"flight":true},
+ {"title":"北厢","feet":[-900,0,-2730],"yaw":0.32,"pitch":0.08,"phase":1,"place":8},
+ {"title":"东厢","feet":[2200,54,1900],"yaw":-0.4,"pitch":-0.51,"phase":1,"flight":true,"place":8}
+]

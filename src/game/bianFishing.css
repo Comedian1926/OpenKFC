@@ -1,0 +1,176 @@
+.bianFishing{
+  position:fixed;
+  z-index:4;
+  left:50%;
+  /* Leave a 10px gap above the 48px boarding control at bottom:128px. */
+  bottom:calc(clamp(186px,25vh,270px) + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:9px;
+  box-sizing:border-box;
+  min-height:88px;
+  width:min(298px,calc(100vw - 16px));
+  padding:8px 10px;
+  border:1px solid #d7b782a8;
+  border-radius:10px;
+  background:linear-gradient(105deg,#112f30f5,#192829f5);
+  box-shadow:0 4px 18px #0d171b50,inset 0 0 0 3px #ffffff08;
+  color:#fff4d6;
+  font:13px/1.45 system-ui,sans-serif;
+  text-align:left;
+  white-space:nowrap;
+  pointer-events:none;
+  user-select:none;
+}
+.bianFishing[hidden],.bianFishing [hidden]{display:none!important}
+.bianFishing .info{flex:1}
+.bianFishing .count{color:#ebcb90;font-size:12px}
+.bianFishing .message{font:600 16px/1.7 serif}
+.bianFishing .clock{margin-left:7px;color:#aee7dc;font-variant-numeric:tabular-nums}
+.bianFishing .hint{color:#d3e4df;font-size:12px}
+.bianFishing .buttons{position:relative;display:grid;gap:4px}
+.bianFishing button{
+  position:static;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:78px;
+  height:36px;
+  padding:0;
+  margin:0;
+  border:1px solid #ffe9b5;
+  border-radius:6px;
+  background:#f0d098;
+  color:#253432;
+  font:600 15px/1 system-ui,sans-serif;
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+.bianFishing .cast{padding-right:24px}
+.bianFishing .key{
+  position:absolute;
+  pointer-events:none;
+  top:9px;
+  right:9px;
+  color:#253432;
+  padding:2px 4px;
+  border:1px solid #745f3a88;
+  border-radius:4px;
+  font:600 12px/1 system-ui,sans-serif;
+}
+.bianFishing .cancel{
+  color:#e8d6b8;
+  border-color:#e8d6b877;
+  background:transparent;
+  height:30px;
+  font-size:13px;
+}
+.bianFishing button:hover{filter:brightness(1.12)}
+.bianFishing button:active{transform:translateY(1px)}
+.bianFishing .water{
+  position:relative;
+  width:42px;
+  height:58px;
+  overflow:hidden;
+  border-radius:50%;
+  background:linear-gradient(transparent 65%,#70b9b333 65%,transparent);
+}
+.bianFishing .water span{position:absolute;display:block}
+.bianFishing .bobber{
+  top:16px;left:18px;
+  width:6px;height:26px;
+  border-radius:4px 4px 50% 50%;
+  background:linear-gradient(#fc7951 35%,#ffeacc 35% 54%,#ce4d38 54%);
+}
+.bianFishing .ripple{
+  top:34px;left:5px;
+  width:30px;height:7px;
+  border:1px solid #a7e3d9;
+  border-radius:50%;
+}
+.bianFishing[data-phase=bite] .bobber{opacity:.45}
+.bianFishing[data-phase=bite] .ripple{height:11px;box-shadow:0 0 0 3px #a7e3d945}
+.bianFishing .line{top:0;left:20px;width:1px;height:20px;transform-origin:top;background:#ffe9bf}
+.bianFishing:is([data-phase=idle],[data-phase=wait],[data-phase=bite]) .line{display:none}
+.bianFishing[data-phase=slack] .line{
+  left:2px;width:18px;height:23px;
+  background:transparent;
+  border:solid #ffe9bf;
+  border-width:0 0 1px 1px;
+  border-radius:0 0 0 90%;
+}
+
+/* Anchor both pier actions and the fishing card to the same safe bottom edge. */
+@media(max-width:900px){
+  #hud:has(> .bianFishing:not([hidden])){
+    --pier-base:calc(142px + env(safe-area-inset-bottom,0px));
+    --pier-gap:56px;
+  }
+  #hud:has(> .bianFishing:not([hidden])) #boatAction{
+    bottom:var(--pier-base);
+  }
+  #hud:has(> .bianFishing:not([hidden])) #read:not([hidden]){
+    bottom:calc(var(--pier-base) + 2px);
+    left:calc(50% + 4px);right:auto;transform:none;
+    justify-content:center;
+  }
+  @media(min-width:460px){
+    #hud:has(> .bianFishing:not([hidden])):has(> #read:not([hidden])) #boatAction{
+      left:auto;right:calc(50% + 4px);transform:none;
+    }
+  }
+  #hud .bianFishing{bottom:calc(var(--pier-base) + var(--pier-gap))}
+}
+@media(max-height:550px) and (max-width:900px){
+  #hud:has(> .bianFishing:not([hidden])){
+    --pier-base:calc(100px + env(safe-area-inset-bottom,0px));
+  }
+}
+@media(max-width:520px){
+  #hud:has(> .bianFishing:not([hidden])){
+    --pier-base:calc(110px + env(safe-area-inset-bottom,0px));
+  }
+}
+@media(max-width:520px) and (max-height:460px){
+  #hud:has(> .bianFishing:not([hidden])){
+    --pier-base:calc(88px + env(safe-area-inset-bottom,0px));
+    --pier-gap:48px;
+  }
+  #hud:has(> .bianFishing:not([hidden])) #stick{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  #hud:has(> .bianFishing:not([hidden])) #boatAction{min-height:40px;padding:6px 10px}
+  #hud:has(> .bianFishing:not([hidden])) #read:not([hidden]){min-height:38px}
+}
+/* Stack the two actions when they no longer fit across the screen. */
+@media(max-width:459.98px){
+  #hud:has(> #read:not([hidden])) .bianFishing{--pier-gap:104px}
+  #hud:has(> .bianFishing:not([hidden])) #read:not([hidden]){
+    bottom:calc(var(--pier-base) + 54px);
+    left:50%;transform:translateX(-50%);
+  }
+}
+@media(max-height:400px) and (min-width:521px) and (max-width:640px){
+  #hud .bianFishing{left:calc(50% + 14px);width:304px}
+}
+@media(max-height:500px) and (min-width:320px){
+  .bianFishing{width:min(326px,calc(100vw - 8px));min-height:64px;padding:2px 7px;gap:5px;line-height:1.25}
+  .bianFishing .message{font-size:15px;line-height:1.45}
+  .bianFishing .buttons{display:flex;flex-direction:row-reverse;align-items:center}
+  .bianFishing .cancel{width:50px;height:36px}
+}
+@media(max-width:310px){
+  .bianFishing{gap:4px;padding-inline:6px}
+  .bianFishing .water{width:34px}
+  .bianFishing button{width:66px}
+  .bianFishing .key{right:5px}
+}
+
+#hud .bianFishing .buttons button,
+#hud .bianFishing .buttons kbd.key{
+  text-shadow:none!important;
+}
+#hud .bianFishing .buttons button.cast,
+#hud .bianFishing .buttons kbd.key{color:#172926}
+#hud .bianFishing .buttons button.cancel{color:#fff4d6}

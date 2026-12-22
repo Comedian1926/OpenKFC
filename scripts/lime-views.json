@@ -1,0 +1,14 @@
+[
+ {"title": "东厢粉墙", "feet": [2232, 0, 1952], "yaw": 2.15, "pitch": -0.105, "phase": 1, "place": 8},
+ {"title": "西巷漏窗", "feet": [-1509.8, 0, 934], "yaw": -0.87, "pitch": -0.105, "phase": 1, "place": 8},
+ {"title": "北院墙根", "feet": [-987, 0, -2699.6], "yaw": 2.33, "pitch": -0.105, "phase": 1, "place": 8},
+ {"title": "东坊雨痕", "feet": [1228.5, 0, 1316], "yaw": 2.02, "pitch": -0.105, "phase": 1, "place": 8, "weather": "drizzle"},
+ {"title": "东厢巷门", "feet": [2228, 0, 1960], "yaw": 1.75, "pitch": 0.1, "phase": 1, "place": 8},
+ {"title": "竹篾成器", "feet": [-1506.6, 0, 875], "yaw": -1.08, "pitch": -0.14, "phase": 1, "place": 8},
+ {"title": "东厢瓦垄", "feet": [2206, 6.5, 1903.5], "yaw": 2.48, "pitch": -0.29, "phase": 1, "flight": true, "place": 8},
+ {"title": "西南厢房", "feet": [-1345, 7.7, 1290], "yaw": 0.54, "pitch": -0.39, "phase": 1, "flight": true, "place": 8},
+ {"title": "宫院脊饰", "feet": [134, 8.8, -1707], "yaw": -0.58, "pitch": -0.32, "phase": 2, "flight": true, "place": 8},
+ {"title": "东市雨檐", "feet": [1027, 7, -464], "yaw": 2.6, "pitch": 0.003, "phase": 1, "place": 8, "flight": true, "weather": "drizzle"},
+ {"title": "州桥夜市", "place": 3, "phase": 3, "feet": [17.65, 0, 19.48], "yaw": 1.169, "pitch": -0.12, "zoom": 1.19},
+ {"title": "御街斜照", "place": 4, "phase": 1, "feet": [-2.3, 0, -39.9], "yaw": 0.095, "pitch": 0.006}
+]

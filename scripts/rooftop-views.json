@@ -1,0 +1,10 @@
+[
+ {"title":"东厢瓦垄","feet":[2206,6.5,1903.5],"yaw":2.48,"pitch":-0.29,"phase":1,"flight":true,"place":8},
+ {"title":"西南厢房","feet":[-1345,7.7,1290],"yaw":0.54,"pitch":-0.39,"phase":1,"flight":true,"place":8},
+ {"title":"宫院脊饰","feet":[134,8.8,-1707],"yaw":-0.58,"pitch":-0.32,"phase":2,"flight":true,"place":8},
+ {"title":"北厢临街","feet":[-900,5,-2721],"yaw":0.95,"pitch":0.02,"phase":1,"flight":true,"place":8},
+ {"title":"东厢全景","feet":[2200,54,1900],"yaw":-0.4,"pitch":-0.51,"phase":1,"place":8,"flight":true},
+ {"title":"西南坊巷","feet":[-1345,23,1283],"yaw":-0.43,"pitch":-0.66,"phase":1,"flight":true,"place":8},
+ {"title":"北厢斜阳","feet":[-900,22,-2670],"yaw":0.8,"pitch":-0.5,"phase":2,"place":8,"flight":true},
+ {"title":"东厢雨市","feet":[2217,0,1894],"yaw":0.76,"pitch":0.08,"phase":2,"weather":"rain","place":8,"flight":false}
+]

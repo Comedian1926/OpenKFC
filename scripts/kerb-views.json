@@ -1,0 +1,10 @@
+[
+ {"title":"西厢果摊","feet":[-1797.45,0,42.05],"yaw":-1.35,"pitch":-0.065,"phase":1,"place":8},
+ {"title":"东厢绸棚","feet":[2213.55,0,1903.6],"yaw":2.56,"pitch":-0.04,"phase":1,"place":8},
+ {"title":"北厢汤饼","feet":[-815.5,0,-2733.65],"yaw":-0.21,"pitch":-0.06,"phase":1,"place":8},
+ {"title":"笔墨案头","feet":[-1031.1,0,-2733.45],"yaw":-0.19,"pitch":-0.12,"phase":1,"place":8},
+ {"title":"南街酒肆","feet":[903.3,0,1897.5],"yaw":0.23,"pitch":0.02,"phase":2,"place":8},
+ {"title":"东市雨棚","feet":[2223.9,0,1897.4],"yaw":0.62,"pitch":-0.008,"phase":1,"weather":"rain","place":8},
+ {"title":"暮色夜市","feet":[2220.8,0,1900.4],"yaw":2.83,"pitch":0.01,"phase":3,"place":8},
+ {"title":"长街远眺","feet":[2200,3.2,1902],"yaw":1.58,"pitch":-0.08,"phase":1,"flight":true,"place":8}
+]

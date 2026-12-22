@@ -1,0 +1,20 @@
+[
+  {"title":"绢摊狸花猫","species":"cat","place":3,"feet":[15.7,0,19.76],"yaw":2.04,"pitch":-0.49,"zoom":1.8,"phase":1},
+  {"title":"南岸黄黑背犬","species":"dog","place":3,"feet":[25.2,0,19.6],"yaw":1.11,"pitch":-0.35,"zoom":1.65,"phase":1},
+  {"title":"街头啄粟","species":"sparrow","place":3,"feet":[8.3,0,19.56],"yaw":1.57,"pitch":-0.44,"zoom":1.65,"phase":1},
+  {"title":"南门鸡群","species":"hen","place":8,"feet":[-0.35,0,42.5],"yaw":-1.69,"pitch":-0.41,"zoom":1.5,"phase":1},
+  {"title":"汴河鸭鹅","species":"domestic-duck","also":["domestic-goose","barn-swallow"],"place":3,"feet":[29,0,12.2],"yaw":0.02,"pitch":-0.64,"zoom":1.35,"phase":1},
+  {"title":"南门雏鸡","species":"chick","also":["rooster","hen"],"place":8,"feet":[-0.25,0,43.6],"yaw":-1.42,"pitch":-0.46,"zoom":1.8,"phase":1},
+  {"title":"码头家鹅","species":"domestic-goose","place":3,"feet":[32,0,12.2],"yaw":0,"pitch":-0.53,"zoom":1.85,"phase":1},
+  {"title":"市井群鸽","species":"feral-pigeon","also":["cat"],"place":3,"feet":[-24,0,19.2],"yaw":-1.51,"pitch":-0.44,"zoom":1.65,"phase":1},
+  {"title":"南郊水牛","species":"water-buffalo","place":17,"feet":[4,0,2865],"yaw":1.57,"pitch":-0.16,"zoom":1.65,"phase":1},
+  {"title":"汴水流萤","species":"lesser-glow-worm","place":3,"feet":[23,0,14.7],"yaw":0,"pitch":-0.68,"zoom":1.4,"phase":3},
+  {"title":"南郊蓝蝶","species":"common-blue","place":17,"feet":[7.9,0,2862],"yaw":1.57,"pitch":-0.83,"zoom":2.8,"phase":1},
+  {"title":"埠头飞燕","species":"barn-swallow","place":3,"feet":[30,0,12.2],"yaw":0,"pitch":0.17,"zoom":1.1,"phase":1},
+  {"title":"金明池西岸","species":"domestic-duck","place":11,"feet":[-4025.4,0,-22],"yaw":1.58,"pitch":-0.27,"zoom":2.6,"phase":1},
+  {"title":"五丈河游鸭","species":"domestic-duck","place":15,"feet":[50,0,-279.7],"yaw":0,"pitch":-0.43,"zoom":2,"phase":1},
+  {"title":"青石市群鸽","species":"feral-pigeon","place":26,"feet":[-585,0,555],"yaw":1.19,"pitch":-0.34,"zoom":2,"phase":1},
+  {"title":"西南坊园池","species":"domestic-duck","place":8,"feet":[-1330.85,0,2359],"yaw":0.09,"pitch":-0.18,"zoom":2.5,"phase":1},
+  {"title":"西城菜圃母鸡带雏","species":"chick","also":["hen"],"place":16,"feet":[-3821.39,0,1551.75],"yaw":0.14,"pitch":-0.48,"zoom":1.65,"phase":1},
+  {"title":"新封丘门鸽群","species":"feral-pigeon","place":30,"feet":[371,0,-4211],"yaw":0,"pitch":-0.37,"zoom":2,"phase":1}
+]

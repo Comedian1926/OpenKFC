@@ -1,0 +1,22 @@
+#exchange{width:484px;text-align:center}
+#exchange small{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  letter-spacing:.14em;color:var(--seal);margin:4px 26px 12px
+}
+#exchange small::before,#exchange small::after{content:"";width:32px;height:1px;background:#ad8e5d99}
+#exchange h2{margin:0 0 14px}
+#exchange p{font-size:15px;line-height:1.85;white-space:pre-line;margin:12px 0 16px;text-wrap:pretty}
+#exchange .cargo{padding:10px 0;border-block:1px solid var(--rule)}
+#exchange canvas{width:min(100%,35dvh);box-shadow:0 0 0 1px #916f4f}
+#exchange .decisions{margin-top:20px;display:flex;gap:12px}
+#exchange .decisions button{flex:1}
+@media(max-height:560px),(max-width:500px){
+  #exchange small{margin-bottom:6px}
+  #exchange h2{margin-bottom:8px}
+  #exchange p{font-size:14px;margin:8px 0;line-height:1.65}
+  #exchange .decisions{margin-top:12px}
+}
+@media(min-width:650px) and (max-height:680px){
+  #exchange[open]:has(canvas:not([hidden])){width:720px;display:grid;grid-template-columns:min(50dvh,42%) 1fr;column-gap:24px;align-items:center}
+  #exchange canvas{grid-column:1;grid-row:1/6;width:100%}
+}

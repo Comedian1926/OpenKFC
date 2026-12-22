@@ -1,0 +1,8 @@
+[
+ {"title":"东厢巷门","feet":[2228,0,1960],"yaw":1.75,"pitch":0.1,"phase":1,"place":8},
+ {"title":"北厢人家","feet":[-946,0,-2647],"yaw":-1.61,"pitch":-0.06,"phase":1,"place":8},
+ {"title":"大内东院","feet":[139,0,-1711],"yaw":1.55,"pitch":0.15,"phase":2,"place":8},
+ {"title":"西南坊巷","feet":[-1345,23,1283],"yaw":-0.43,"pitch":-0.66,"phase":1,"flight":true,"place":8},
+ {"title":"东厢雨巷","feet":[2234,0,1998],"yaw":1.45,"pitch":0.13,"phase":1,"weather":"drizzle","place":8},
+ {"title":"暮色归家","feet":[-1280,0,-2300],"yaw":0.22,"pitch":0.094,"phase":3,"place":8}
+]

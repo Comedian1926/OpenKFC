@@ -1,0 +1,14 @@
+[
+  {"title":"汴水东流","feet":[4550,0,548.9],"yaw":1.15,"pitch":-0.16,"phase":1,"place":8,"flight":false},
+  {"title":"汴河浅滩","feet":[4536,13,536],"yaw":1.6,"pitch":-0.32,"phase":1,"place":8,"flight":true},
+  {"title":"五丈河畔","feet":[-653.7,0,-5312],"yaw":-0.34,"pitch":-0.18,"phase":2,"place":8,"flight":false},
+  {"title":"金水晚风","feet":[-4490,0,-319.4],"yaw":-1.22,"pitch":-0.18,"phase":2,"place":8,"flight":false},
+  {"title":"蔡河雨岸","feet":[68.5,0,3709],"yaw":3.49,"pitch":-0.17,"phase":1,"place":8,"flight":false,"weather":"drizzle"},
+  {"title":"城西汀洲","feet":[-4670,21,-93],"yaw":-1.44,"pitch":-0.41,"phase":1,"place":8,"flight":true},
+  {"title":"东郊青嶂","feet":[4750,54,670],"yaw":1.41,"pitch":-0.065,"phase":1,"flight":true,"place":8},
+  {"title":"北郊层峦","feet":[-654,83,-5320],"yaw":0.27,"pitch":-0.08,"phase":1,"flight":true,"place":8},
+  {"title":"南郊飞雪","feet":[204,34,4170],"yaw":2.9,"pitch":-0.04,"phase":1,"flight":true,"place":8,"weather":"snow"},
+  {"title":"城南登高","feet":[914,113,1724],"yaw":0.12,"pitch":-0.26,"phase":1,"flight":true,"place":8},
+  {"title":"州桥夜市","place":3,"phase":3,"feet":[17.65,0,19.48],"yaw":1.169,"pitch":-0.12,"zoom":1.19},
+  {"title":"御街斜照","place":4,"phase":1,"feet":[-2.3,0,-39.9],"yaw":0.095,"pitch":0.006}
+]

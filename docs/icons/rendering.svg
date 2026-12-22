@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="30" viewBox="0 0 304 30" font-family="Arial, 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <style>text { fill: #554e47 } @media (prefers-color-scheme: dark) { text { fill: #e2d9cf } }</style>
+  <g transform="translate(5 5) scale(.83)" fill="none" stroke="#857469" stroke-width="1.45" stroke-linejoin="round">
+    <path d="M1.5 2 23 8 7.4 23ZM4.45 12.5 12.25 5l2.95 10.5Zm-1.48-5.25 5.38 1.5L6.88 3.5M5.93 17.75l3.9-3.75 1.47 5.25m2.42-9 5.38 1.5-1.48-5.25"/>
+  </g>
+  <text x="30" y="20" font-size="14" font-weight="600">Three.js</text>
+  <g transform="translate(104 5) scale(.83)" fill="none" stroke="#cf7627" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+    <path d="M8 2v2m4-2v2m4-2v2M8 20v2m4-2v2m4-2v2M2 8h2m-2 4h2m-2 4h2m16-8h2m-2 4h2m-2 4h2"/>
+    <path fill="#cf7627" stroke="none" d="M8 8h8v8H8z"/>
+  </g>
+  <text x="129" y="20" font-size="14" font-weight="600">WebGPU</text>
+  <g transform="translate(205 5) scale(.83)" fill="none" stroke="#bf4943" stroke-width="1.7">
+    <ellipse cx="12" cy="12" rx="10.8" ry="8.5"/>
+    <ellipse cx="12" cy="12" rx="5.2" ry="8.5"/>
+    <path d="M1.3 12h21.4M3.5 6.8q8.5 4.6 17 0M3.5 17.2q8.5-4.6 17 0"/>
+  </g>
+  <text x="230" y="20" font-size="14" font-weight="600">WebGL 2</text>
+</svg>

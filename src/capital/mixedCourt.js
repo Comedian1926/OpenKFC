@@ -1,0 +1,93 @@
+import {Group,Mesh,MeshLambertMaterial,Vector3} from 'three'
+import {packBlocks} from './blockBatches.js'
+import {mergeRigid} from './mergeRigid.js'
+import {wardView} from './wardView.js'
+import {skylineRange} from './skyline.js'
+import {datum} from './relief.js'
+import {mixedCourtLots,mixedCourtWalls,mixedPoint} from './mixedCourtPlan.js'
+import {mixedCourtKit} from './mixedCourtKits.js'
+import {scrollWallKit} from './scrollEstateKits.js'
+
+export * from './mixedCourtPlan.js'
+
+export function mixedCourt(scene,art,low,solid,multiDraw=false){
+  const root=new Group(),rows=[],records=[],contacts=[],lamps=[]
+  root.name='内城东南·深宅与夹巷'
+  root.userData.lamps=lamps
+  root.visible=false
+  scene.add(root)
+  const distant=new MeshLambertMaterial({name:'东南里巷·远厢',vertexColors:true})
+
+  function mount(l,kit){
+    const {id,x,z,side}=l,y=datum(x,z),swap=side%2
+    const row={id,x,z,y,r:Math.hypot(l.w/2+1.3,l.d/2+1.3,(l.h??3)+1)}
+    rows.push(row)
+    for(const [u,v,w,d,h,min=0,roof] of kit.contacts){
+      const [a,b]=mixedPoint(l,u,v)
+      contacts.push({owner:id,x:a,z:b,w:(swap?d:w)/2,d:(swap?w:d)/2,h,min,
+        shift:y-datum(a,b),roof:roof&&{...roof,side:!!swap}})
+    }
+    const shell=new Mesh(mergeRigid(kit.shell.children),distant)
+    shell.receiveShadow=true
+    kit.shell.clear().add(shell)
+    for(const tier of ['body','detail','shell']){
+      const source=kit[tier]
+      for(const [u,h,v,size] of source.userData.lamps??[]){
+        const [a,b]=mixedPoint(l,u,v)
+        lamps.push([a,y+h,b,size])
+      }
+      row[tier]=source.children.map(mesh=>{
+        mesh.name=source.name+'·'+mesh.name
+        mesh.userData.owner=id
+        mesh.position.set(x,y,z)
+        mesh.rotation.y=side*Math.PI/2
+        mesh.updateMatrix()
+        mesh.matrixAutoUpdate=false
+        if(tier==='detail')mesh.layers.set(1)
+        if(tier!=='body')mesh.castShadow=false
+        if(mesh.material.userData.depthMaterial)mesh.customDepthMaterial=mesh.material.userData.depthMaterial
+        const record={mesh,triangles:mesh.geometry.index.count/3}
+        records.push(record)
+        return record
+      })
+      if(source.children.length)root.add(...source.children)
+    }
+  }
+  for(const lot of mixedCourtLots)mount(lot,mixedCourtKit(art,lot))
+  for(const line of mixedCourtWalls){
+    const [x,z,a,b]=line,w=Math.hypot(x-a,z-b)
+    const kit=scrollWallKit(art,w,line.height,w>6&&line.height>2)
+    for(const source of [kit.body,kit.detail,kit.shell])source.name='东南里巷·瓦肩墙'
+    mount({id:line.id,x:(x+a)/2,z:(z+b)/2,w,d:.59,side:x===a?1:0},kit)
+  }
+  solid.push(...contacts)
+  packBlocks(records,multiDraw)
+
+  const view=wardView(),anchor=new Vector3()
+  let previousZoom,revision
+  function cull(p,zoom=1,camera){
+    const range=skylineRange(low,p.y)
+    if(Math.abs(p.x-845)>range+320||Math.abs(p.z-295)>range+175){root.visible=false;return}
+    const focus=Math.min(1.7,Math.max(.85,zoom))
+    const moved=!root.visible||focus!==previousZoom||anchor.distanceToSquared(p)>4
+    const next=view.sync(camera,null,'',moved)
+    if(!moved&&next===revision)return
+    previousZoom=focus
+    revision=next
+    anchor.copy(p)
+    let active=false
+    for(const row of rows){
+      const {x,y,z,r,tier}=row,dist=Math.hypot(x-p.x,z-p.z,y+3-p.y),edge=dist-r
+      const level=edge>range||!view.inView(x,z,dist,r)?3:
+        edge<(low?12:20)*focus+(tier===0?3:0)?0:edge<(low?46:76)*focus+(tier<=1?6:0)?1:2
+      if(level<3)active=true
+      if(tier===level)continue
+      row.tier=level
+      for(const {mesh} of row.body)mesh.visible=level<2
+      for(const {mesh} of row.detail)mesh.visible=level===0
+      for(const {mesh} of row.shell)mesh.visible=level===2
+    }
+    root.visible=active
+  }
+  return {root,cull,contacts,rows}
+}

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汴京图鉴 · OpenKFC</title>
+<style>
+:root{--ink:#173b36;--gold:#ae7845;--silk:#f6f3e9;--line:#d9d4c4;--seal:#aa3825}
+*{box-sizing:border-box}
+body{margin:0;background:var(--silk);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{background:linear-gradient(114deg,#112f2f,#245349);color:#fff7df;border-bottom:4px double #ac9465}
+.wrap{max-width:1290px;margin:auto;padding:0 clamp(14px,4vw,54px)}
+.mast{display:flex;align-items:center;gap:20px;padding-block:32px}
+.seal{display:grid;place-content:center;background:var(--seal);border:3px double #ebce9e;outline:2px solid var(--seal);font:30px serif;width:54px;height:55px;transform:rotate(-4deg)}
+h1,h2,b,.label{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:.14em;font-weight:500;line-height:1.25;margin:0}
+.sub{color:#e1c99b;letter-spacing:.17em;font:12px/2 Georgia,serif}
+nav{position:sticky;top:0;z-index:2;background:#f6f3e9f7;border-bottom:1px solid var(--line)}
+.tools{display:flex;align-items:center;gap:18px;padding-block:12px;flex-wrap:wrap}
+input,button,select,a{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{padding:0;background:none;border:none}
+.tabs{display:flex;gap:5px}
+.tabs button{padding:7px 13px;border-radius:4px;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+input,select{min-width:0;padding:8px 12px;border:1px solid #cfcaba;border-radius:4px;background:#fffef8}
+input{flex:1;max-width:295px;margin-left:auto}
+h2{font-size:23px;font-weight:500;display:flex;align-items:center;margin:32px 0 18px;gap:12px}
+h2:after{content:"";height:1px;background:var(--line);flex:1}
+h2 span{color:#766044;font:italic 16px Georgia,serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,45%),1fr));gap:25px clamp(10px,1.8vw,24px)}
+.card{text-align:center;align-self:start}
+.card img{width:100%;display:block;aspect-ratio:3/4;border:1px solid #b4a68e77;box-shadow:0 4px 11px #2b291613;transition:transform .2s}
+.card:hover img{transform:translateY(-3px);box-shadow:0 6px 17px #2b291627}
+.card b{display:block;margin:10px 0 2px;font-size:19px;font-weight:500;letter-spacing:.05em}
+.card small{display:block;font:15px Georgia,serif;color:#725d41;text-transform:capitalize}
+footer{border-top:1px solid var(--line);margin-top:48px;padding-block:22px;font-size:13px;color:#655948}
+dialog{border:0;background:#102625;color:var(--silk);padding:0;width:100%;height:100%;max-width:100%;max-height:100%}
+body:has(dialog[open]){overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.bar{display:flex;align-items:center;justify-content:center;gap:20px;padding:8px 18px}
+.bar button{min-width:44px;min-height:42px;font:27px serif;border:1px solid #ffffff42;border-radius:5px}
+.bar button:hover{background:#ffffff22}
+.label{font-size:clamp(16px,2.2vw,22px);margin-right:auto}
+#frame{overflow:auto;display:grid;background:#091b1b}
+#full{width:100%;height:100%;max-height:100%;min-height:0;object-fit:contain;cursor:zoom-in}
+#full.zoom{width:1800px;height:2400px;max-height:none;cursor:zoom-out}
+#count{font-variant-numeric:tabular-nums;color:#e3c696}
+@media(max-width:740px){.tools{gap:8px}.tabs{width:100%}.tabs button{font-size:14px;padding:5px 9px}input,select{width:46%;font-size:14px}input{max-width:none}.mast{padding-block:20px}.sub{letter-spacing:.04em}.bar{gap:10px}.bar a{font-size:12px}.card b{font-size:16px}}
+</style>
+<header><div class="wrap mast"><div class="seal">汴</div><div><h1>汴京图鉴</h1><div class="sub">OPENKFC　/　A FIELD GUIDE TO KAIFENG</div></div></div></header>
+<nav><div class="wrap tools">
+<div class="tabs"><button data-kind="all">全卷 All</button><button data-kind="people">人物 People · 150</button><button data-kind="animals">动物 Animals · 20</button></div>
+<select aria-label="类别 Category" id="filter"></select>
+<input type="search" placeholder="搜索名字或行当 · Search" aria-label="搜索 Search" id="query">
+</div></nav>
+<div class="wrap">
+<main></main>
+<footer>OpenKFC　·　Tesla T4　·　1800 × 2400　·　<a href="../../NOTICES.md">素材与授权 / Credits</a>　·　<a href="../../public/character-licenses.txt">House Sparrow / vinish.dev, CC BY 4.0</a>　·　<a href="../../public/anima-licenses.txt">animaJS</a></footer>
+</div>
+<dialog aria-labelledby="caption">
+<div class="bar"><span class="label" id="caption"></span><a id="original" target="_blank" rel="noopener">原图 / Full size</a><button aria-label="关闭 Close" id="dismiss">×</button></div>
+<div id="frame"><img id="full" alt=""></div>
+<div class="bar"><button id="prev" aria-label="上一张 Previous">←</button><span id="count"></span><button id="next" aria-label="下一张 Next">→</button></div>
+</dialog>
+<script>
+const groups=[
+  ["people", "行旅相识", "Journey", [
+    ["p001", "主角", "The traveler"],
+    ["p050", "药铺伙计 · 顾安", "Gu An · Clerk"],
+    ["p097", "巡城刀手 · 周衡", "Zhou Heng · Watchman"]
+  ]],
+  ["people", "坊巷人家", "Households", [
+    ["p002", "青年男子", "Young man"],
+    ["p003", "中年男子", "Middle-aged man"],
+    ["p004", "老年男子", "Elderly man"],
+    ["p005", "青年女子", "Young woman"],
+    ["p006", "中年妇人", "Middle-aged woman"],
+    ["p007", "老年妇人", "Elderly woman"],
+    ["p008", "青衫青年", "Youth in blue"],
+    ["p009", "短褐青年", "Youth in a short tunic"],
+    ["p010", "布衣青年", "Youth in homespun"],
+    ["p011", "邻家少女", "Girl next door"],
+    ["p012", "素衣女子", "Woman in plain dress"],
+    ["p013", "年轻妇人", "Young married woman"],
+    ["p014", "富态大叔", "Stout man"],
+    ["p015", "清瘦大叔", "Lean man"],
+    ["p016", "白发老翁", "White-haired elder"],
+    ["p017", "朴素妇人", "Plainly dressed woman"],
+    ["p018", "富态大娘", "Stout matron"],
+    ["p019", "白发老妇", "White-haired woman"],
+    ["p020", "富商", "Wealthy merchant"],
+    ["p021", "富家公子", "Wealthy young gentleman"],
+    ["p022", "富家小姐", "Wealthy young lady"],
+    ["p023", "商人妻", "Merchant’s wife"],
+    ["p024", "管家", "Steward"],
+    ["p025", "侍女", "Maid"]
+  ]],
+  ["people", "田间与街头", "Fields and streets", [
+    ["p026", "农夫", "Farmer"],
+    ["p027", "农妇", "Farmwoman"],
+    ["p028", "樵夫", "Woodcutter"],
+    ["p029", "挑夫", "Porter"],
+    ["p030", "洗衣妇", "Washerwoman"],
+    ["p031", "养蚕妇", "Silkworm rearer"],
+    ["p032", "买菜妇人", "Woman buying vegetables"],
+    ["p033", "提篮女子", "Basket carrier"],
+    ["p034", "撑伞女子", "Woman with a parasol"],
+    ["p035", "背包旅人", "Traveler with a pack"],
+    ["p036", "赶路青年", "Young man in a hurry"],
+    ["p037", "拄杖老人", "Elder with a cane"]
+  ]],
+  ["people", "车马舟运", "River and road", [
+    ["p038", "船夫", "Boatman"],
+    ["p039", "脚夫", "Dock porter"],
+    ["p040", "鱼贩", "Fishmonger"],
+    ["p041", "卖藕娘", "Lotus root seller"],
+    ["p042", "茶水娘", "Tea server"],
+    ["p043", "香囊贩", "Sachet vendor"],
+    ["p044", "车夫", "Carter"],
+    ["p045", "马夫", "Groom"],
+    ["p046", "轿夫", "Sedan chair bearer"],
+    ["p047", "货栈掌柜", "Warehouse keeper"],
+    ["p048", "船老大", "Boat captain"],
+    ["p049", "纤夫", "Boat hauler"]
+  ]],
+  ["people", "医馆与文房", "Medicine and books", [
+    ["p051", "坐堂郎中", "Resident physician"],
+    ["p052", "刻书匠", "Woodblock carver"],
+    ["p053", "女医", "Woman physician"],
+    ["p054", "卖笺娘", "Stationery seller"],
+    ["p055", "制笔娘", "Brush maker"],
+    ["p083", "采药人", "Herb gatherer"],
+    ["p084", "书肆先生", "Bookseller"],
+    ["p087", "画师", "Painter"]
+  ]],
+  ["people", "茶坊与食肆", "Tea and food", [
+    ["p056", "酒楼掌柜", "Innkeeper"],
+    ["p057", "店小二", "Waiter"],
+    ["p058", "厨师", "Cook"],
+    ["p059", "切肉师傅", "Meat carver"],
+    ["p060", "酒娘", "Wine server"],
+    ["p061", "食客", "Diner"],
+    ["p062", "糖贩", "Candy seller"],
+    ["p063", "果贩", "Fruit vendor"],
+    ["p064", "面摊老板", "Noodle seller"],
+    ["p065", "卖肉郎", "Butcher"],
+    ["p066", "卖蜜饯娘", "Candied fruit seller"],
+    ["p067", "卖糕点娘", "Cake seller"],
+    ["p076", "卖饼人", "Flatbread seller"],
+    ["p082", "茶坊娘子", "Teahouse hostess"],
+    ["p086", "酒坊伙计", "Brewery hand"]
+  ]],
+  ["people", "工匠与商贩", "Crafts and trades", [
+    ["p068", "铁匠", "Blacksmith"],
+    ["p069", "陶匠", "Potter"],
+    ["p070", "石匠", "Stonemason"],
+    ["p071", "制伞匠", "Umbrella maker"],
+    ["p072", "金银匠", "Precious metal smith"],
+    ["p073", "裁缝", "Tailor"],
+    ["p074", "木匠", "Carpenter"],
+    ["p075", "竹编匠", "Bamboo weaver"],
+    ["p077", "花贩", "Flower seller"],
+    ["p078", "染坊女工", "Dyer"],
+    ["p079", "针线娘", "Seamstress"],
+    ["p081", "布庄掌柜", "Cloth merchant"]
+  ]],
+  ["people", "采莲与刺绣", "Lotus and silk", [
+    ["p088", "采莲女", "Lotus picker"],
+    ["p085", "绣娘", "Embroiderer"]
+  ]],
+  ["people", "御街百戏", "Performers", [
+    ["p089", "腰鼓手", "Waist drummer"],
+    ["p090", "说书人", "Storyteller"],
+    ["p091", "扇舞伎", "Fan dancer"],
+    ["p092", "舞狮人", "Lion dancer"],
+    ["p093", "傀儡师", "Puppeteer"],
+    ["p094", "灯彩艺人", "Lantern artist"],
+    ["p095", "歌姬", "Singer"],
+    ["p096", "琵琶乐师", "Pipa player"]
+  ]],
+  ["people", "巡卫与军旅", "Guards and soldiers", [
+    ["p098", "赤缨枪兵", "Red-tasseled spearman"],
+    ["p099", "城门盾卫", "Gate shield guard"],
+    ["p100", "步弓手", "Foot archer"],
+    ["p101", "掌旗兵", "Standard bearer"],
+    ["p102", "禁军都头", "Imperial guard captain"],
+    ["p103", "禁军将领", "Imperial guard general"],
+    ["p104", "骑兵统领", "Cavalry commander"],
+    ["p105", "披甲武官", "Armored officer"],
+    ["p106", "弩手", "Crossbowman"],
+    ["p107", "亲卫", "Bodyguard"],
+    ["p108", "传令兵", "Military messenger"],
+    ["p150", "商队护卫", "Caravan guard"]
+  ]],
+  ["people", "朝堂与宫廷", "Officials and court", [
+    ["p109", "宰执", "Chief minister"],
+    ["p110", "翰林学士", "Hanlin scholar"],
+    ["p111", "御史", "Censor"],
+    ["p112", "开封府官员", "Kaifeng official"],
+    ["p113", "书吏", "Scribe"],
+    ["p114", "年迈朝臣", "Elderly courtier"],
+    ["p115", "驿使", "Courier"],
+    ["p116", "紫袍大臣", "Minister in purple"],
+    ["p117", "宫中女官", "Palace official"],
+    ["p118", "捕快", "Constable"],
+    ["p119", "录事", "Recorder"],
+    ["p120", "皇帝", "Emperor"],
+    ["p121", "皇后", "Empress"],
+    ["p122", "贵妃", "Imperial consort"],
+    ["p123", "宫女", "Palace maid"],
+    ["p124", "内侍", "Palace attendant"],
+    ["p125", "御前侍卫", "Imperial bodyguard"],
+    ["p126", "皇族青年", "Young royal"]
+  ]],
+  ["people", "江湖与远客", "Wanderers and visitors", [
+    ["p127", "剑客", "Swordsman"],
+    ["p128", "刀客", "Saber fighter"],
+    ["p129", "女侠", "Swordswoman"],
+    ["p130", "游侠", "Wandering knight"],
+    ["p131", "镖师", "Caravan escort"],
+    ["p132", "老侠客", "Veteran fighter"],
+    ["p133", "乞丐", "Beggar"],
+    ["p134", "地痞", "Local thug"],
+    ["p135", "盗贼", "Thief"],
+    ["p136", "赌徒", "Gambler"],
+    ["p137", "醉汉", "Drunkard"],
+    ["p138", "江湖郎中", "Itinerant healer"],
+    ["p139", "老僧", "Elder monk"],
+    ["p140", "青年僧人", "Young monk"],
+    ["p141", "行脚僧", "Wandering monk"],
+    ["p142", "道长", "Daoist master"],
+    ["p143", "年轻道士", "Young Daoist"],
+    ["p144", "女冠", "Daoist priestess"],
+    ["p145", "赴考书生", "Exam candidate"],
+    ["p146", "老儒生", "Elderly scholar"],
+    ["p147", "词人", "Lyric poet"],
+    ["p148", "异乡商人", "Visiting merchant"],
+    ["p149", "异乡旅客", "Traveler from afar"],
+    ["p080", "行脚客", "Itinerant traveler"]
+  ]],
+  ["animals", "街巷相遇", "Street life", [
+    ["cat", "狸花猫", "Tabby cat"],
+    ["dog", "黄黑背犬", "Black-backed dog"],
+    ["sparrow", "家麻雀", "House sparrow"],
+    ["feral-pigeon", "鸽子", "Feral pigeon"]
+  ]],
+  ["animals", "菜圃与田野", "Gardens and fields", [
+    ["rooster", "公鸡", "Rooster"],
+    ["hen", "褐羽母鸡", "Brown hen"],
+    ["chick", "雏鸡", "Chick"],
+    ["water-buffalo", "水牛", "Water buffalo"]
+  ]],
+  ["animals", "汴河水岸", "Riverbank", [
+    ["domestic-duck", "家鸭", "Domestic duck"],
+    ["domestic-goose", "家鹅", "Domestic goose"],
+    ["barn-swallow", "家燕", "Barn swallow"]
+  ]],
+  ["animals", "朝夕虫影", "Day and night", [
+    ["common-blue", "蓝蝶", "Common blue"],
+    ["lesser-glow-worm", "流萤", "Lesser glow-worm"]
+  ]],
+  ["animals", "坐骑与马厩", "Mounts and stables", [
+    ["mount", "行旅坐骑", "Player’s mount"],
+    ["horse", "栏边马", "Tethered horse"],
+    ["brown-horse", "棕马", "Brown horse"],
+    ["saddled-riding-horse", "鞍马", "Saddled horse"]
+  ]],
+  ["animals", "运货车队", "Freight caravan", [
+    ["draft-horse", "挽马", "Draft horse"],
+    ["donkey", "驴", "Donkey"],
+    ["mule", "骡", "Mule"]
+  ]]
+]
+const $=s=>document.querySelector(s)
+const main=$('main'),dialog=$('dialog'),full=$('#full'),query=$('#query'),filter=$('#filter')
+let current='all',list=[],index=0
+function choose(kind){
+ current=kind
+ document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)))
+ filter.replaceChildren(new Option('全部分类 · All groups',''))
+ for(const [type,name,en] of groups)if(kind==='all'||kind===type)filter.add(new Option(name+' · '+en,name))
+ query.value=''
+ render()
+}
+function render(){
+ const needle=query.value.trim().toLowerCase()
+ main.replaceChildren()
+ list=[]
+ for(const [type,label,en,items] of groups){
+  if(current!=='all'&&current!==type||filter.value&&filter.value!==label)continue
+  const grid=document.createElement('div')
+  grid.className='grid'
+  for(const [id,name,english] of items){
+   if(![name,english,label,en].join(' ').toLowerCase().includes(needle))continue
+   const card=document.createElement('button')
+   card.className='card'
+   const img=new Image()
+   img.loading='lazy';img.alt='';img.src='thumb/'+id+'.webp'
+   const title=document.createElement('b'),sub=document.createElement('small')
+   title.textContent=name;sub.textContent=english
+   card.append(img,title,sub)
+   const i=list.length
+   list.push({id,name,english})
+   card.onclick=()=>{show(i);dialog.showModal()}
+   grid.append(card)
+  }
+  if(grid.childElementCount){
+   const title=document.createElement('h2'),sub=document.createElement('span')
+   title.textContent=label;sub.textContent=en;title.append(sub);main.append(title,grid)
+  }
+ }
+ if(!list.length)main.textContent='没有匹配的角色 · No matching entries'
+ window.scrollTo(0,0)
+}
+function show(i){
+ index=(i+list.length)%list.length
+ const {id,name,english}=list[index]
+ full.classList.remove('zoom')
+ full.alt=$('#caption').textContent=name+' · '+english
+ full.src=$('#original').href='large/'+id+'.webp'
+ $('#count').textContent=(index+1)+' / '+list.length
+}
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>choose(b.dataset.kind))
+filter.onchange=query.oninput=render
+$('#dismiss').onclick=()=>dialog.close()
+$('#prev').onclick=()=>show(index-1)
+$('#next').onclick=()=>show(index+1)
+full.onclick=e=>{
+ const rect=full.getBoundingClientRect(),s=Math.min(rect.width/1800,rect.height/2400)
+ const x=(e.clientX-rect.left-rect.width/2)/s+900,y=(e.clientY-rect.top-rect.height/2)/s+1200
+ if(full.classList.toggle('zoom'))$('#frame').scrollTo(x-rect.width/2,y-rect.height/2)
+}
+dialog.onkeydown=e=>{
+ if(full.classList.contains('zoom'))return
+ if(e.key==='ArrowLeft')show(index-1)
+ if(e.key==='ArrowRight')show(index+1)
+}
+choose('all')
+</script>
+</html>

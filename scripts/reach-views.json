@@ -1,0 +1,17 @@
+[
+ {"title":"北厢正房","feet":[-949,0,-2646],"yaw":-1.66,"pitch":0.12,"phase":1,"place":8},
+ {"title":"北厢厢房","feet":[-949,0,-2647],"yaw":0.12,"pitch":0.12,"phase":1,"place":8},
+ {"title":"西厢楼廊","feet":[-1799,1.1,-17],"yaw":1.02,"pitch":0.19,"phase":1,"place":8,"flight":true},
+ {"title":"雨中西楼","feet":[-1799,1.1,-17],"yaw":1.02,"pitch":0.19,"phase":2,"place":8,"flight":true,"weather":"rain"},
+ {"title":"北市横街","feet":[-900,2.8,-2721],"yaw":-2.09,"pitch":0.06,"phase":1,"place":8,"flight":true},
+ {"title":"宫院侧巷","feet":[139,0,-1711],"yaw":1.55,"pitch":0.15,"phase":2,"place":8},
+ {"title":"东厢长街","feet":[2200,3.2,1902],"yaw":1.58,"pitch":-0.08,"phase":1,"flight":true,"place":8},
+ {"title":"灯下门户","feet":[-949,0,-2646],"yaw":-1.66,"pitch":0.12,"phase":3,"place":8},
+ {"title":"州桥对照","place":3,"phase":3,"feet":[17.65,0,19.48],"yaw":1.169,"pitch":-0.12,"zoom":1.19},
+ {"title":"汴河北岸","feet":[-1937,0,-52],"yaw":-0.083,"pitch":-0.115,"phase":1,"flight":true,"place":8},
+ {"title":"暮色柳影","feet":[-1942,0,-53],"yaw":0.21,"pitch":-0.091,"phase":2,"flight":true,"place":8},
+ {"title":"雨中过河","feet":[-1937,0,-52],"yaw":-0.083,"pitch":-0.115,"phase":1,"weather":"rain","flight":true,"place":8},
+ {"title":"五丈河岸","feet":[1714,0,-148],"yaw":1.03,"pitch":-0.11,"phase":1,"flight":true,"place":8},
+ {"title":"东厢天际","feet":[2200,121,1900],"yaw":-0.4,"pitch":-0.23,"phase":1,"flight":true,"place":8},
+ {"title":"宫苑远眺","feet":[1,22,-1926],"yaw":0.12,"pitch":-0.32,"phase":2,"flight":true,"place":8}
+]

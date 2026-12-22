@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "revision": 3,
+  "gameSeconds": 81.25,
+  "player": {"id": "player", "appearance": "traveler"},
+  "met": ["clerk", "watchman"],
+  "position": {"anchor": "academy-well", "yaw": 2.86, "reset": false}
+}

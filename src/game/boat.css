@@ -1,0 +1,48 @@
+#blade #openBoat{
+  flex:none;height:40px;color:var(--gold);border-bottom:1px solid var(--rule);letter-spacing:.08em
+}
+#blade #openBoat:hover{color:white}
+#boatPanel p{color:#f3dfb8;margin:1.25em 0 1em}
+#boatPanel small{display:block;color:var(--mute);font-size:.88em;letter-spacing:.04em}
+#boatPanel>small{margin-top:1.5em}
+#boatPanel .piers{border-block:1px solid var(--rule);padding-block:.6em}
+#boatPanel .piers button{
+  position:relative;width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:.6em;
+  padding:.95em .6em;align-items:center;justify-items:start;text-align:left
+}
+#boatPanel .piers i{
+  justify-self:center;width:10px;height:10px;border:1px solid var(--gold);
+  transform:rotate(45deg);box-shadow:0 0 0 3px #152327;background:#152327;z-index:1
+}
+#boatPanel .piers button:not(:last-child)::after{
+  content:"";position:absolute;top:50%;left:calc(.6em + 13.5px);height:100%;width:1px;background:#c9a569a1
+}
+#boatPanel .piers button:disabled{cursor:default;color:var(--gold)}
+#boatPanel .piers button:disabled i{background:var(--gold)}
+#boatPanel .piers button:enabled:is(:hover,:focus-visible){background:linear-gradient(90deg,transparent,#e5c08815 46%,#e5c08808)}
+#boatPanel .piers button:focus-visible{outline:1px solid var(--rule);outline-offset:-1px}
+#boatPanel .piers span{font-size:1.23em}
+#boatPanel .piers small{font-size:.74em}
+#boatPanel .piers strong{color:var(--gold);font-weight:400;border:1px solid #d8b47985;padding:.35em .75em}
+#boatPanel button:hover strong{color:#fff3c5;border-color:currentColor}
+#hud #boatAction{
+  position:absolute;bottom:calc(var(--foot) + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;padding:11px 22px;min-height:48px;white-space:nowrap;
+  font-size:16px;letter-spacing:.05em;color:#ffefce;border-block:1px solid #cdac6c87;
+  background:linear-gradient(100deg,#101817b8,#101817ed 24% 78%,#101817b8);text-shadow:0 1px 4px #000
+}
+#hud #boatAction strong{font-weight:500;color:var(--gold);padding-inline-start:14px;border-left:1px solid #e1c28965}
+#hud #boatAction:hover strong{color:white}
+#hud #boatAction span{font-variant-numeric:tabular-nums}
+#blade #boatAction:not([hidden]) ~ #leaps{display:none}
+#blade #hud #boatAction.aboard ~ :is(#stick,#actions){display:none}
+@media(pointer:coarse),(max-width:760px){
+  #hud #boatAction{font-size:14px;bottom:calc(128px + env(safe-area-inset-bottom));padding:9px 15px;gap:10px}
+  #hud #boatAction kbd{display:none}
+  #hud #boatAction.aboard{bottom:calc(24px + env(safe-area-inset-bottom))}
+  #blade #openBoat{font-size:13px;height:30px}
+}
+@media(max-width:480px){
+  #travel .chartHeader{gap:9px}
+  #blade #travel #openTours,#blade #travel #openBoat{letter-spacing:0;font-size:12px}
+}

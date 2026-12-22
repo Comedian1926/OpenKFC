@@ -1,0 +1,18 @@
+[
+  {"place":8,"title":"州橋 · 霧過樊樓","feet":[-4.94,0,19.04],"yaw":-0.67,"pitch":-0.057,"phase":0},
+  {"place":1,"title":"汴河 · 橋下秋水","feet":[-3.63,3.54,6.9],"yaw":-1.16,"pitch":-0.29,"phase":1},
+  {"place":1,"title":"汴河 · 漁火","feet":[-32,0,14.8],"yaw":1.08,"pitch":-0.175,"phase":3},
+  {"place":1,"title":"河埠 · 驟雨","feet":[31.5,0,11.55],"yaw":-0.77,"pitch":-0.39,"phase":1,"weather":"rain"},
+  {"place":4,"title":"御街 · 午晴","phase":1,"feet":[-2.3,0,-39.9],"yaw":0.095,"pitch":0.006},
+  {"place":8,"title":"五味齋 · 蒸籠","phase":1,"feet":[-5.75,0.26,47.12],"yaw":-1.29,"pitch":-0.286},
+  {"place":8,"title":"瓦當 · 雨洗","phase":1,"feet":[-6.48,3.4,42.87],"yaw":-1.993,"pitch":-0.48,"zoom":1.42,"flight":true,"weather":"rain"},
+  {"place":8,"title":"西南坊 · 青瓦","feet":[-1345,7.7,1290],"yaw":0.54,"pitch":-0.39,"phase":1,"flight":true,"weather":"drizzle"},
+  {"place":8,"title":"五丈河 · 曉市","feet":[-590.8804,0,-685.5728],"yaw":2.44,"pitch":-0.057,"phase":0,"flight":false},
+  {"place":8,"title":"南園 · 晨靄","feet":[248.7598,0,1679.7767],"yaw":0.0908,"pitch":-0.078,"flight":false,"phase":0},
+  {"place":8,"title":"金明池 · 煙波","feet":[-4000,0,10],"yaw":0,"pitch":-0.034,"phase":0},
+  {"place":8,"title":"西北坊 · 舊宅","feet":[-2251.8,0,-2520.91],"yaw":-1.249,"pitch":-0.116,"flight":false,"phase":0},
+  {"place":8,"title":"州橋 · 江霧","feet":[-4.94,0,19.04],"yaw":-0.67,"pitch":-0.08,"phase":1,"weather":"fog"},
+  {"place":8,"title":"州橋 · 落日","feet":[-4.94,0,19.04],"yaw":-0.67,"pitch":-0.06,"phase":2},
+  {"place":3,"title":"夜市 · 燈影","phase":3,"feet":[21.8,0.27,18.95],"yaw":1.169,"pitch":-0.085,"zoom":1.01},
+  {"place":8,"title":"三元樓 · 雨夜","phase":3,"feet":[-6.84,0,60.12],"yaw":-1.22,"pitch":-0.33,"zoom":1.31,"weather":"drizzle"}
+]

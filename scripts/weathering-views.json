@@ -1,0 +1,8 @@
+[
+ {"title":"南薰门外","note":"墙脚与缺砖断口","place":8,"feet":[13,0,2721],"yaw":0.61,"pitch":0.193,"phase":1},
+ {"title":"朱雀旧墙","note":"垛口与雨痕","place":8,"feet":[-9,0,609.5],"yaw":-1.03,"pitch":0.28,"phase":1},
+ {"title":"墙上石道","note":"磨钝的压顶与断角","place":8,"feet":[-34,9.43,601.62],"yaw":-1.321,"pitch":-0.225,"phase":1,"flight":true},
+ {"title":"南街青石","note":"碎角与石缝","place":8,"feet":[1,0,60],"yaw":-0.45,"pitch":-0.57,"phase":1},
+ {"title":"御街沿铺","note":"车辙与积泥","place":8,"feet":[-3,0,72],"yaw":0.25,"pitch":-0.223,"phase":1},
+ {"title":"城门下","note":"街口旧路","place":8,"feet":[0,0,202],"yaw":3.13,"pitch":-0.26,"phase":1}
+]

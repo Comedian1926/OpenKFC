@@ -1,0 +1,12 @@
+[
+ {"title":"东街晨雾","feet":[2200,3.2,1902],"yaw":1.58,"pitch":-0.08,"phase":0,"flight":true,"place":8},
+ {"title":"东街晴昼","feet":[2200,3.2,1902],"yaw":1.58,"pitch":-0.08,"phase":1,"flight":true,"place":8},
+ {"title":"东街斜阳","feet":[2200,3.2,1902],"yaw":1.58,"pitch":-0.08,"phase":2,"flight":true,"place":8},
+ {"title":"东街灯夜","feet":[2200,3.2,1902],"yaw":1.58,"pitch":-0.08,"phase":3,"flight":true,"place":8},
+ {"title":"窗前桂枝","feet":[2238,0,1960.7],"yaw":0.72,"pitch":-0.15,"phase":1,"place":8,"flight":false},
+ {"title":"晾衣小院","feet":[-1279.1,0,-2309.8],"yaw":-0.84,"pitch":-0.113,"phase":1,"place":8},
+ {"title":"北厢蒸饼","feet":[-903.4,0,-2761.6],"yaw":-1.14,"pitch":-0.06,"phase":1,"place":8},
+ {"title":"东市雨棚","feet":[2223.9,0,1897.4],"yaw":0.62,"pitch":-0.008,"phase":1,"weather":"rain","place":8},
+ {"title":"州桥对照","place":3,"phase":3,"feet":[17.65,0,19.48],"yaw":1.169,"pitch":-0.12,"zoom":1.19},
+ {"title":"宫院脊饰","feet":[134,8.8,-1707],"yaw":-0.58,"pitch":-0.32,"phase":2,"flight":true,"place":8}
+]

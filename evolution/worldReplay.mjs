@@ -1,0 +1,116 @@
+import {appendFileSync} from 'node:fs'
+import {join} from 'node:path'
+import assert from 'node:assert/strict'
+import {inCity} from './replay.mjs'
+
+export function verifyWorld({before,play,control}){
+  assert.ok(before.passed===false&&play.passed&&control.passed,'候选未通过全部回放')
+  // A new HUD label is fine. A different spawn, bankroll or movement mode
+  // would invalidate a comparison even if individual checkpoints passed.
+  for(const field of ['x','y','z','coins','onPunt','ride','air','flight','swimming','ragdoll','thirdPerson']){
+    for(const run of [play,control])assert.equal(run.origin[field],before.origin[field],'回放起点不一致 '+field)
+  }
+}
+
+export function mismatch(expect,now,before){
+  for(const [field,value] of Object.entries(expect)){
+    if(field==='at'){
+      const [x,z,r]=value
+      if(!(Math.hypot(x-now.x,z-now.z)<=r))return field
+    }else if(field==='motion'){
+      const d=Math.hypot(now.x-before.x,now.z-before.z)
+      if(!Number.isFinite(d)||(d>.1?'moving':'still')!==value)return field
+    }else if(field==='text'||field==='absent'){
+      if(now.text.includes(value)!==(field==='text'))return field
+    }else if(field==='status'){
+      if(!now.statuses?.includes(value))return field
+    }else if(field==='statusAbsent'){
+      if(!now.statuses?.length||now.statuses.some(s=>s.includes(value)))return field
+    }else if(now[field]!==value)return field
+  }
+}
+
+// Executed inside Chromium. Only expose visible live regions in the active UI.
+export function observeWorld(){
+  const b=window.__blade,s=b.travel.state,{x,y,z}=s.p
+  if(![x,y,z].every(Number.isFinite))throw Error('玩家位置异常')
+  const dialog=document.querySelector('dialog[open]'),root=dialog??document.body
+  const statuses=Array.from(root.querySelectorAll('[role="status"],[aria-live="polite"],[aria-live="assertive"]'))
+    .filter(el=>el instanceof HTMLElement&&el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
+      !el.closest('[aria-hidden="true"],[aria-live="off"]')&&Array.from(el.getClientRects()).some(
+        r=>r.width&&r.height&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth))
+    .map(el=>el.innerText.trim()).filter(Boolean)
+  // A message about unsaved progress may predate the action under review.
+  // Keep the counters at spawn and after each step alongside the visible UI.
+  const {inventory,gameSeconds,revision,dirty}=b.game()
+  return {x,y,z,dialog:!!dialog,text:root.innerText,statuses,gameSeconds,revision,dirty,
+    onPunt:!!s.onPunt,ride:!!s.ride,air:!!s.air,swimming:!!s.swimming,
+    flight:!!s.flight,ragdoll:!!s.ragdoll,thirdPerson:s.thirdPerson,coins:inventory.coins}
+}
+
+// Closing a modal fades the HUD back in. Wait only for the actual opacity
+// transition, without advancing the game's manual clock or relaxing visibility.
+export async function settleHud(){
+  if(document.querySelector('dialog[open]'))return
+  const animations=document.getElementById('hud')?.getAnimations()??[]
+  await Promise.allSettled(animations.filter(a=>a.transitionProperty==='opacity'&&a.playState==='running'&&
+    a.effect.getComputedTiming().endTime<=1000).map(a=>a.finished))
+}
+
+// Each path starts in a fresh browser. A normal unmet expectation is a
+// baseline observation. Exceptions, page errors and timeouts are never one.
+export async function worldReplay(web,out,plan,name,steps){
+  return inCity(web,'&play=1#'+plan.place,async page=>{
+    page.setDefaultTimeout(45000)
+    let time=0
+    const trace=[]
+    const draw=async (wait=0)=>{
+      await page.evaluate(([now,ms])=>{
+        do{
+          const dt=Math.min(ms,100)
+          window.__blade.frame(now+=dt)
+          ms-=dt
+        }while(ms>0)
+      },[time,wait])
+      time+=wait
+    }
+    const observe=()=>page.evaluate(observeWorld)
+    const capture=step=>page.screenshot({path:join(out,name+'-'+step+'.jpg'),quality:86})
+    await draw()
+    const origin=await observe()
+    let before=origin
+    for(const [i,step] of steps.entries()){
+      const {key,click,tap,move,hold,wait,expect}=step
+      let failed
+      if(key)await page.keyboard.press(key)
+      else if(click||tap){
+        const button=page.getByRole('button',{name:click??tap})
+        const count=await button.count()
+        if(count>1)throw Error('按钮文字不唯一 '+(click??tap))
+        if(!count||!await button.isVisible()||!await button.isEnabled())failed='button'
+        else if(tap)await button.tap()
+        else await button.click()
+      }else if(move||hold){
+        if(hold)await page.keyboard.down(hold[0])
+        try{
+          await page.evaluate(ms=>{
+            const b=window.__blade
+            if(document.querySelector('dialog[open]')||b.walk.active)throw Error('菜单或游览期间不能单独推进移动')
+            const n=Math.ceil(ms*60/1000)
+            for(let i=0;i<n;i++)b.travel.move(ms/(n*1000))
+          },move??hold[1])
+        }finally{if(hold)await page.keyboard.up(hold[0])}
+      }
+      if(wait||expect||move||hold)await draw(wait)
+      if(before.dialog)await page.evaluate(settleHud)
+      const now=await observe()
+      if(!failed&&expect)failed=mismatch(expect,now,before)
+      trace.push({step:i+1,observed:now,failed})
+      appendFileSync(join(out,'steps.jsonl'),JSON.stringify({path:name,input:step,...trace.at(-1)})+'\n')
+      if(failed||expect)await capture(i+1)
+      if(failed)return {origin,trace,passed:false}
+      before=now
+    }
+    return {origin,trace,passed:true}
+  },true)
+}

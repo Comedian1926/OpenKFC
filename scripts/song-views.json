@@ -1,0 +1,11 @@
+[
+ {"title":"樊樓繫馬","place":8,"feet":[-18.94,0,-20.4],"yaw":2.99,"pitch":-0.13,"phase":1},
+ {"title":"州橋布市","place":8,"feet":[19.23,0,19.03],"yaw":2.904,"pitch":-0.109,"phase":2},
+ {"title":"炊餅與蒸食","place":8,"feet":[15.38,0,19.65],"yaw":0.403,"pitch":-0.164,"phase":1},
+ {"title":"青瓷行","place":8,"feet":[37.51,0,19.66],"yaw":-3.002,"pitch":-0.21,"phase":1},
+ {"title":"河畔茶席","place":8,"feet":[-41.72,0,-19.29],"yaw":-0.54,"pitch":-0.289,"phase":1},
+ {"title":"西市果攤","place":8,"feet":[-58.88,0,-18.75],"yaw":0.15,"pitch":-0.153,"phase":1},
+ {"title":"北岸腳店","place":8,"feet":[28.8,0,-21.4],"yaw":-2.71,"pitch":-0.193,"phase":1},
+ {"title":"席棚車","place":8,"feet":[41.10,0,-22.0],"yaw":-2.62,"pitch":-0.15,"phase":1},
+ {"title":"汴水泊舟","place":8,"feet":[-34.5,2.45,-11.3],"flight":true,"yaw":-1.916,"pitch":-0.095,"phase":1}
+]

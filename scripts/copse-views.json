@@ -1,0 +1,14 @@
+[
+ {"title": "屋脊纵深", "feet": [-1335, 39, 1296], "yaw": 0.38, "pitch": -0.69, "phase": 1, "place": 8, "flight": true},
+ {"title": "百坊远望", "feet": [914, 113, 1724], "yaw": 0.12, "pitch": -0.45, "phase": 1, "place": 8, "flight": true},
+ {"title": "北厢连院", "feet": [-970, 65, -2570], "yaw": -0.33, "pitch": -0.58, "flight": true, "phase": 1, "place": 8},
+ {"title": "东南坊里", "feet": [2234, 24, 2022], "yaw": -0.74, "pitch": -0.52, "flight": true, "phase": 1, "place": 8},
+ {"title": "窗前桂枝", "feet": [2238, 0, 1960.7], "yaw": 0.72, "pitch": -0.15, "phase": 1, "place": 8},
+ {"title": "晾衣小院", "feet": [-1279.1, 0, -2309.8], "yaw": -0.84, "pitch": -0.113, "phase": 1, "place": 8},
+ {"title": "灶下备柴", "feet": [-941.8, 0, -2647.8], "yaw": -0.61, "pitch": -0.22, "phase": 2, "place": 8},
+ {"title": "汴河北柳", "feet": [-1937, 0, -74], "yaw": -0.26, "pitch": 0.27, "phase": 1, "place": 8},
+ {"title": "宫苑远眺", "feet": [1, 22, -1926], "yaw": 0.12, "pitch": -0.32, "phase": 2, "place": 8, "flight": true},
+ {"title": "郊野疏林", "feet": [2900, 0, 3190], "yaw": -0.79, "pitch": 0.15, "phase": 1, "place": 8},
+ {"title": "州桥夜市", "place": 3, "phase": 3, "feet": [17.65, 0, 19.48], "yaw": 1.169, "pitch": -0.12, "zoom": 1.19},
+ {"title": "御街斜照", "place": 4, "phase": 1, "feet": [-2.3, 0, -39.9], "yaw": 0.095, "pitch": 0.006}
+]

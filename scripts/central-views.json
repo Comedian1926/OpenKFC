@@ -1,0 +1,166 @@
+[
+  {
+    "title": "州桥夜市",
+    "place": 3,
+    "phase": 3,
+    "feet": [
+      17.65,
+      0,
+      19.48
+    ],
+    "yaw": 1.169,
+    "pitch": -0.12,
+    "zoom": 1.19
+  },
+  {
+    "title": "御街斜照",
+    "place": 4,
+    "phase": 1,
+    "feet": [
+      -2.3,
+      0,
+      -39.9
+    ],
+    "yaw": 0.095,
+    "pitch": 0.006
+  },
+  {
+    "title": "御街灯海",
+    "place": 4,
+    "phase": 3,
+    "feet": [
+      0,
+      0,
+      -32
+    ],
+    "yaw": 0,
+    "pitch": 0.09
+  },
+  {
+    "title": "樊楼门廊",
+    "place": 2,
+    "phase": 1,
+    "feet": [
+      -22.5,
+      0,
+      -20.5
+    ],
+    "yaw": 0.265,
+    "pitch": 0.256
+  },
+  {
+    "title": "河岸垂柳",
+    "place": 1,
+    "phase": 0,
+    "feet": [
+      -37.5,
+      0,
+      14.4
+    ],
+    "yaw": 1.07,
+    "pitch": -0.04
+  },
+  {
+    "title": "州桥晴昼",
+    "place": 3,
+    "phase": 1,
+    "feet": [
+      17.65,
+      0,
+      19.48
+    ],
+    "yaw": 1.169,
+    "pitch": -0.12,
+    "zoom": 1.19
+  },
+  {
+    "title": "州桥暮雨",
+    "place": 3,
+    "phase": 2,
+    "feet": [
+      17.65,
+      0,
+      19.48
+    ],
+    "yaw": 1.169,
+    "pitch": -0.12,
+    "zoom": 1.19,
+    "weather": "rain"
+  },
+  {
+    "title": "汴河北岸",
+    "feet": [
+      -1937,
+      0,
+      -52
+    ],
+    "yaw": -0.083,
+    "pitch": -0.115,
+    "phase": 1,
+    "flight": true,
+    "place": 8
+  },
+  {
+    "title": "州桥两岸",
+    "place": 1,
+    "feet": [
+      9,
+      96,
+      78
+    ],
+    "flight": true,
+    "yaw": -0.06,
+    "pitch": -0.94,
+    "phase": 1
+  },
+  {
+    "title": "井市回巷",
+    "place": 3,
+    "feet": [
+      34,
+      0,
+      50.5
+    ],
+    "yaw": 0.12,
+    "pitch": -0.04,
+    "phase": 1
+  },
+  {
+    "title": "寺西巷口",
+    "place": 6,
+    "feet": [
+      38.7,
+      0,
+      -65
+    ],
+    "yaw": 3.13,
+    "pitch": 0.09,
+    "phase": 1
+  },
+  {
+    "title": "州桥西坊",
+    "place": 1,
+    "feet": [
+      -33,
+      32,
+      103
+    ],
+    "flight": true,
+    "yaw": -0.54,
+    "pitch": -0.72,
+    "phase": 1
+  },
+  {
+    "title": "东南坊院",
+    "place": 1,
+    "feet": [
+      614,
+      26,
+      726
+    ],
+    "flight": true,
+    "yaw": 0.65,
+    "pitch": -0.75,
+    "phase": 1
+  }
+]

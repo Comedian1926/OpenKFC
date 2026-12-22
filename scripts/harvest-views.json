@@ -1,0 +1,10 @@
+[
+ {"title":"树下秋市","place":8,"phase":1,"feet":[0.62,0,38.7],"yaw":-3.086,"pitch":0.091},
+ {"title":"油纸伞下","place":8,"phase":1,"feet":[-1.65,0,46.31],"yaw":-2.163,"pitch":-0.035},
+ {"title":"新柿过秤","place":8,"phase":1,"feet":[-3.34,0,48.37],"yaw":-1.735,"pitch":-0.423},
+ {"title":"绸庄送货","place":8,"phase":1,"feet":[2.65,0,46.66],"yaw":2.44,"pitch":-0.041},
+ {"title":"银杏梢头","place":8,"phase":1,"feet":[-3.01,0,44.93],"yaw":-0.704,"pitch":0.69},
+ {"title":"太平坊","place":8,"phase":1,"feet":[0,0,81.5],"yaw":-0.038,"pitch":0.11},
+ {"title":"三元楼夜话","place":8,"phase":3,"feet":[0.52,0,61.95],"yaw":-1.067,"pitch":0.255},
+ {"title":"灯下归市","place":8,"phase":3,"feet":[0.45,0,37.7],"yaw":-3.12,"pitch":0.135}
+]

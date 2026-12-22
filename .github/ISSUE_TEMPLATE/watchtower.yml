@@ -1,0 +1,11 @@
+name: 望火楼送药指引
+description: 仅用于持药上楼后，任务提示与周衡实际楼层不符的问题。
+title: "[watchtower] 望火楼送药指引"
+body:
+  - type: textarea
+    id: observation
+    attributes:
+      label: 在哪一层，看到什么提示？
+      description: 请写明游戏内时刻、天气、任务提示和交互按钮。请勿上传含个人信息的存档。
+    validations:
+      required: true

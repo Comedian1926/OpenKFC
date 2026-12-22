@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 3,
+  "contentVersion": 1,
+  "revision": 1,
+  "inventory": {
+    "batch": 1,
+    "item": {
+      "instanceId": "nanju-1",
+      "definitionId": "sealed-medicine",
+      "ownerId": "player",
+      "recipientId": "watchman",
+      "quantity": 1
+    },
+    "coins": 0,
+    "receipt": null
+  },
+  "gameSeconds": 420,
+  "worldSeed": 2950596,
+  "player": {
+    "id": "player",
+    "appearance": "hero"
+  },
+  "met": [
+    "clerk"
+  ],
+  "position": {
+    "anchor": "academy-well",
+    "yaw": 2.86,
+    "reset": false
+  }
+}

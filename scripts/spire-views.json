@@ -1,0 +1,14 @@
+[
+ {"title": "东厢临街", "feet": [2183, 16, 1897], "yaw": -0.74, "pitch": -0.19, "phase": 1, "place": 8, "flight": true},
+ {"title": "北街两重檐", "feet": [-942, 12, -2729], "yaw": 2.69, "pitch": -0.18, "phase": 1, "place": 8, "flight": true},
+ {"title": "大内东阁", "feet": [156, 9, -1595], "yaw": 1.15, "pitch": -0.27, "phase": 1, "place": 8, "flight": true},
+ {"title": "西南长轩", "feet": [-1322, 7, 1244], "yaw": 0.53, "pitch": -0.16, "phase": 1, "place": 8, "flight": true},
+ {"title": "东市雨楼", "feet": [1027, 9, -464], "yaw": 2.6, "pitch": 0.003, "phase": 1, "place": 8, "flight": true, "weather": "drizzle"},
+ {"title": "暮色西坊", "feet": [-1667, 11, 15], "yaw": -0.85, "pitch": -0.16, "phase": 2, "place": 8, "flight": true},
+ {"title": "南坊晴空", "feet": [917, 16, 1615], "yaw": -0.68, "pitch": -0.16, "phase": 1, "place": 8, "flight": true},
+ {"title": "西南屋海", "feet": [-1335, 39, 1296], "yaw": 0.38, "pitch": -0.69, "phase": 1, "place": 8, "flight": true},
+ {"title": "灯映北窗", "feet": [-951, 9, -2617], "yaw": -2.16, "pitch": -0.06, "phase": 3, "place": 8, "flight": true},
+ {"title": "城南远眺", "feet": [914, 113, 1724], "yaw": 0.12, "pitch": -0.45, "phase": 1, "place": 8, "flight": true},
+ {"title": "州桥夜市", "place": 3, "phase": 3, "feet": [17.65, 0, 19.48], "yaw": 1.169, "pitch": -0.12, "zoom": 1.19},
+ {"title": "御街斜照", "place": 4, "phase": 1, "feet": [-2.3, 0, -39.9], "yaw": 0.095, "pitch": 0.006}
+]

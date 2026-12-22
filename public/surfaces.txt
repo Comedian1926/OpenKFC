@@ -1,0 +1,42 @@
+The following Poly Haven models, textures and skies are licensed under CC0.
+https://polyhaven.com/license
+
+Rough Wood by Rob Tuytel (normal and packed surface maps)
+https://polyhaven.com/a/rough_wood
+
+Worn Cracked Plaster by Amal Kumar (normal and packed surface maps)
+https://polyhaven.com/a/worn_cracked_plaster
+
+Wicker Basket 01 by Kuutti Siitonen (simplified mesh and 1K diffuse, OpenGL normal, ARM maps)
+https://polyhaven.com/a/wicker_basket_01
+
+Japanese Stone Wall
+https://polyhaven.com/a/japanese_stone_wall
+
+Stone Floor
+https://polyhaven.com/a/stone_floor
+
+Planks Brown 10
+https://polyhaven.com/a/planks_brown_10
+
+Kloofendal 48d Partly Cloudy (Pure Sky)
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+
+Table Mountain 1 (Pure Sky)
+https://polyhaven.com/a/table_mountain_1_puresky
+
+Tree Bark 03 by Rob Tuytel (diffuse and normal maps)
+https://polyhaven.com/a/tree_bark_03
+
+This project uses locally encoded WebP derivatives. Albedo saturation and
+brightness were adjusted for the city palette. The two sky panoramas encode
+linear RGB with an exponent of 0.29 and a white level of 10.
+
+Original generated texture sources:
+Bian River flagstones, Song-style painted beams, lacquer grain, clay patina,
+barrel tiles, woven silk and bamboo-print fabric, distant woods and the outer city skyline. The normal and packed
+surface maps for the flagstones are approximations derived from the albedo.
+
+Original Cycles renders:
+paired sprigs for sophora, ginkgo and willow, distant wards and their
+night window mask. The outer wards depict an imagined extension of the city.

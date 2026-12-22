@@ -1,0 +1,14 @@
+[
+ {"title": "东郊青嶂", "feet": [4750, 54, 670], "yaw": 1.41, "pitch": -0.065, "phase": 1, "flight": true, "place": 8},
+ {"title": "北郊层峦", "feet": [-654, 83, -5320], "yaw": 0.27, "pitch": -0.08, "phase": 1, "flight": true, "place": 8},
+ {"title": "西野落照", "feet": [-4490, 27, 420], "yaw": -1.63, "pitch": 0.025, "phase": 2, "flight": true, "place": 8},
+ {"title": "南郊飞雪", "feet": [204, 34, 4170], "yaw": 2.9, "pitch": -0.04, "phase": 1, "flight": true, "place": 8, "weather": "snow"},
+ {"title": "西北晨岚", "feet": [-4590, 97, -5432], "yaw": -0.67, "pitch": -0.12, "phase": 0, "flight": true, "place": 8},
+ {"title": "城南登高", "feet": [914, 113, 1724], "yaw": 0.12, "pitch": -0.26, "phase": 1, "flight": true, "place": 8},
+ {"title": "西南街坊", "feet": [-1335, 90, 1296], "yaw": 0.38, "pitch": -0.54, "phase": 1, "flight": true, "place": 8},
+ {"title": "东市斜阳", "feet": [2200, 110, 1900], "yaw": -0.4, "pitch": -0.36, "phase": 2, "flight": true, "place": 8},
+ {"title": "北坊灯夜", "feet": [-951, 72, -2617], "yaw": -2.16, "pitch": -0.35, "phase": 3, "flight": true, "place": 8},
+ {"title": "东厢临街", "feet": [2183, 16, 1897], "yaw": -0.74, "pitch": -0.19, "phase": 1, "place": 8, "flight": true},
+ {"title": "州桥夜市", "place": 3, "phase": 3, "feet": [17.65, 0, 19.48], "yaw": 1.169, "pitch": -0.12, "zoom": 1.19},
+ {"title": "御街斜照", "place": 4, "phase": 1, "feet": [-2.3, 0, -39.9], "yaw": 0.095, "pitch": 0.006}
+]

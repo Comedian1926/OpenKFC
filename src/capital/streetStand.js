@@ -1,0 +1,171 @@
+// Dongjing Meng Hua Lu II describes viewing mounted processions from
+// a pavilion. The raised north-facing stand and its site are conjectural.
+import {teaService} from '../architecture/shops.js'
+import {place} from '../craft.js'
+import {meshWriter} from '../architecture/mesh.js'
+import {columnBase,corbel,rafterEnds,railPattern,screen} from '../architecture/joinery.js'
+import {tiledRoof} from '../architecture/roof.js'
+
+const sides=[-1,1],red=0x83392b,elm=0x70422e,ink=0x3a2b23,green=0x47675d
+const stone=0xa99d87,ochre=0xc19d68
+const floor=1.44,eave=5.23
+const roof={hw:5.52,hd:4.14,rise:2.24,eave,hip:.82,wing:.78,sweep:.12,tint:0x828789,crown:true}
+
+export function streetStand({homes,materials,obstacle,structures}){
+  const m=meshWriter(materials,317)
+  const x=39,z=162.4
+  function block(u,v,w,d,h,min=0,profile=null){
+    obstacle(x+u,z+v,w,d,h,min,profile)
+  }
+  // Plinth, dressed curb and a flush landing. Clear the full six-metre road.
+  m.box(0,.637,0,9.85,1.354,6.96,0xab9b80,'lime')
+  m.box(0,.143,0,10.08,.31,7.12,0x8c8371,'stone')
+  m.box(0,1.262,0,10.04,.117,7.11,0x85755d,'stone')
+  m.box(0,1.37,0,10.2,.14,7.2,stone,'stone')
+  block(0,0,10.2,7.2,floor)
+  for(let i=0;i<7;i++){
+    const v=-3.6-(6.5-i)*.34,h=(i+1)*.18
+    m.box(0,h/2-.014,v,3.32,h+.028,.34,stone,'stone')
+    m.box(0,h-.046,v-.167,3.36,.083,.056,0xb1a48c,'stone')
+    block(0,v,3.32,.34,h)
+    for(const s of sides){
+      m.box(s*1.78,h/2+.107,v,.245,h+.26,.34,0x877d6d,'stone')
+      block(s*1.78,v,.245,.34,h+.24)
+    }
+  }
+  for(const s of sides){
+    m.beam([s*1.78,.354,-5.99],[s*1.78,1.636,-3.57],.293,.125,stone,'stone',true)
+    for(const u of [-4.66,-2.15,2.15,4.66])m.box(u,.78,s*3.462,.27,.96,.155,stone,'stone')
+    for(let j=-5;j<=5;j++){
+      m.box(j*.88,1.369,s*3.601,.016,.124,.009,0x746956,'detail:stone')
+    }
+    for(const v of [-3.17,0,3.17])m.box(s*4.906,.78,v,.157,.96,.28,stone,'stone')
+  }
+  function post(u,v){
+    m.box(u,floor+.082,v,.465,.164,.465,stone,'stone')
+    columnBase(m,u,floor-.12,v,true)
+    m.lathe(u,floor+.29,v,[[.166,0],[.174,1.52],[.148,3.375]],red,'wood',12)
+    block(u,v,.347,.347,eave,floor)
+  }
+  // Four corner fans, one per corner. Radial braces meet the cross beams.
+  for(const s of sides){
+    for(const u of [-4.29,-1.95,1.95,4.29]){
+      // Pull the two intermediate street posts back to clear the diagonal
+      // views. Paired projecting beams carry the original bracket line.
+      const recessed=s===-1&&Math.abs(u)<2
+      post(u,recessed?-1.48:s*2.91)
+      if(recessed){
+        m.box(u,4.674,-2.133,.264,.283,2.139,elm)
+        m.box(u,4.474,-1.528,.364,.133,.577,green)
+        m.beam([u,4.113,-1.48],[u,4.581,-2.834],.172,.187,red,'wood',true)
+        m.box(u,4.116,-1.518,.274,.103,.374,ochre)
+      }
+      if(s===1)m.box(u,4.96,0,.194,.299,6.47,elm)
+    }
+    post(s*4.29,0)
+  }
+  for(let side=0;side<4;side++){
+    m.face(side)
+    const a=side%2?2.91:4.29,b=side%2?4.29:2.91
+    m.box(0,4.684,b,a*2+.36,.276,.232,red)
+    m.box(0,4.49,b,a*2+.37,.11,.197,green)
+    m.box(0,5.046,b+.61,a*2+.66,.179,.218,elm)
+    for(const u of (side%2?[-a,0,a]:[-a,-1.95,1.95,a]))corbel(m,u,5.042,b,true,u===-a)
+    rafterEnds(m,a*2,b,eave,1.23,.78,true)
+  }
+  m.face(0)
+  // Rolled reed sunshades tied up in the side bays leave the centre
+  // open. Each end is anchored to the beam above the railing.
+  for(const s of sides){
+    const u=s*3.118,v=-2.935
+    const bottom=s<0?3.951:4.088
+    m.box(u,(4.45+bottom)/2,v,2.052,4.45-bottom,.032,0xc6a168,'reed')
+    for(let j=0;j<8;j++){
+      m.box(u,bottom+(j+.5)*(4.45-bottom)/8,v-.019,2.048,.011,.009,0x895729,'detail:wood')
+    }
+    for(const t of sides){
+      m.box(u+t*.99,(4.45+bottom)/2,v-.022,.052,4.45-bottom,.042,green)
+      for(const d of sides)m.box(u+t*.686,(bottom+4.355)/2,v+d*.086,.047,4.56-bottom,.026,red)
+      m.box(u+t*.686,bottom-.098,v,.063,.038,.219,red)
+    }
+    for(let j=0;j<8;j++){
+      const a=Math.PI*j/4
+      m.box(u,bottom+Math.sin(a)*.064,v+Math.cos(a)*.064,2.095,.052,.052,
+        j%2?0xbb8b50:0xcdac76,'reed')
+    }
+    m.box(u,bottom,v,2.18,.067,.067,elm)
+  }
+  // Visible soffit with stepped framing over the central bay.
+  m.box(0,5.158,0,8.84,.104,6.06,elm)
+  for(const s of sides){
+    m.box(0,5.036,s*1.66,4.04,.173,.183,green)
+    for(let i=-2;i<=2;i++)m.box(i*.61,5.061,s*2.29,.08,.106,1.17,elm)
+  }
+  tiledRoof(m,roof.hw*2,roof.hd*2,roof.rise,'slate',eave,0,null,true,0,0,true,317,roof)
+  m.face(0)
+  block(0,0,roof.hw*2,roof.hd*2,eave+roof.rise+.42,4.45,roof)
+
+  // A person approaching from the street sees open bays, not a shop counter.
+  function balustrade(side,u,v,w,count){
+    m.face(side,u,v)
+    for(const h of [.143,.819])m.box(0,floor+h,0,w,.097,.113,red)
+    for(let j=0;j<=count;j++){
+      const a=w*(j/count-.5)
+      m.box(a,floor+.482,0,.102,.938,.11,elm)
+      m.box(a,floor+.949,0,.136,.069,.133,ochre)
+      if(j<count)railPattern(m,a+w/count/2,floor,0,w/count,true)
+    }
+    block(u,v,side%2?.14:w,side%2?w:.14,floor+.99,floor)
+    m.face(0)
+  }
+  for(const s of sides){
+    balustrade(2,s*3.418,-3.29,2.926,4)
+    balustrade(s===1?1:3,s*4.88,0,6.59,8)
+    balustrade(0,s*3.418,3.29,2.926,4)
+    // Seated places are behind the sightline of standing visitors.
+    const u=s*3.17
+    m.box(u,floor+.478,1.816,1.878,.096,.58,red)
+    for(const t of sides){
+      m.box(u+t*.677,floor+.221,1.816,.176,.446,.459,elm)
+      m.box(u+t*.677,floor+.046,1.816,.246,.092,.524,ink)
+    }
+    m.box(u,floor+.241,1.816,1.486,.074,.091,elm)
+    block(u,1.816,1.88,.58,floor+.526,floor)
+    // The outer end stays free for sitting, with a bound reed mat. At the
+    // inner end a guest has set down tea or a fan to look towards the road.
+    const x=u+.395*s,y=floor+.526,z=1.816
+    m.box(x,y+.018,z,.927,.036,.514,0xb58b52,'reed')
+    for(let j=-10;j<=10;j++)m.box(x+j*.042,y+.039,z,.034,.009,.49,j%3?0xd0a967:0xbc9754,'reed')
+    for(const t of sides){
+      m.box(x+.442*t,y+.029,z,.044,.048,.519,green,'loom')
+      m.box(x,y+.027,z+t*.24,.923,.041,.037,green,'loom')
+    }
+    const a=u-.482*s
+    if(s>0){
+      teaService(m,a,y,z)
+      block(a,z,.68,.385,y+.283,y)
+    }else{
+      const point=(i,r)=>[a+.107+r*Math.sin(Math.PI*i/14),y+.044,z+r*Math.cos(Math.PI*i/14)]
+      for(let i=0;i<28;i++){
+        m.quad('wood',0xe1ce9e,point(i,.005),point(i,.211),point(i+1,.211),point(i+1,.005))
+        m.beam(point(i,.211),point(i+1,.211),.017,.019,red)
+      }
+      m.box(a-.154,y+.033,z,.436,.039,.042,elm)
+      m.box(a-.329,y+.037,z,.062,.049,.053,ochre)
+      for(let j=-2;j<=2;j++)m.beam([a-.369,y+.031,z],[a-.427,y+.016,z+j*.014],.011,.012,red,'loom')
+    }
+  }
+  // Deep rear windbreak with a painted inner face and a latticed transom.
+  m.box(0,2.613,2.935,3.93,2.35,.164,red)
+  m.face(2,0,2.935)
+  m.panel('scroll',0,2.835,.088,3.397,1.519,0xdac49c,[.006,.67,.992,.993])
+  for(const s of sides){
+    m.box(s*1.742,2.835,.107,.103,1.67,.097,elm)
+    m.box(0,2.835+s*.801,.107,3.58,.106,.097,elm)
+  }
+  screen(m,0,4.13,0,3.88,.7,7,true)
+  m.face(0)
+  block(0,2.935,3.93,.207,4.5,floor)
+  place(homes,m.finish('看街亭'),x,0,z)
+  structures.push({x,z,w:10.2,d:7.2,floors:1,kind:'hall',sign:'看街亭',ward:true})
+}

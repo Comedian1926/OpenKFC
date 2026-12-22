@@ -1,0 +1,11 @@
+[
+ {"title":"御苑秋树","feet":[5,0,-1992],"yaw":1.07,"pitch":0.26,"phase":1,"place":8},
+ {"title":"汴河北柳","feet":[-1937,0,-74],"yaw":-0.26,"pitch":0.27,"phase":1,"place":8},
+ {"title":"柳梢暮雨","feet":[-1937,0,-74],"yaw":-0.26,"pitch":0.27,"phase":2,"weather":"rain","place":8},
+ {"title":"隔岸望柳","feet":[-1942,2.6,-51],"yaw":0.13,"pitch":0.044,"phase":0,"place":8,"flight":true},
+ {"title":"窗外枝影","feet":[2238,0,1960.7],"yaw":1.1,"pitch":0.24,"phase":1,"place":8},
+ {"title":"东厢长街","feet":[2200,3.2,1902],"yaw":1.58,"pitch":-0.08,"phase":1,"flight":true,"place":8},
+ {"title":"宫苑远眺","feet":[1,22,-1926],"yaw":0.12,"pitch":-0.32,"phase":2,"place":8,"flight":true},
+ {"title":"郊野疏林","feet":[2900,0,3190],"yaw":-0.79,"pitch":0.15,"phase":1,"place":8},
+ {"title":"州桥对照","place":3,"phase":3,"feet":[17.65,0,19.48],"yaw":1.169,"pitch":-0.12,"zoom":1.19}
+]

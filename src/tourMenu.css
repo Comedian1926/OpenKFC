@@ -1,0 +1,66 @@
+:is(#travel,#guide) .tour-filter{
+  display:grid;
+  grid-template-columns:minmax(6.6em,1fr) minmax(7em,1.65fr) auto;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+:is(#travel,#guide) .tour-filter select,:is(#travel,#guide) .tour-filter input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  height:36px;
+  font:16px Kai,Song,serif;
+}
+:is(#travel,#guide) .tour-filter input{
+  color:var(--paper,#f4e4c1);
+  background:#06151966;
+  padding:4px 8px;
+  border:none;
+  border-bottom:1px solid var(--rule,#bfa47190);
+  border-radius:0;
+}
+:is(#travel,#guide) .tour-filter input::placeholder{color:#e2d8bcaa}
+:is(#travel,#guide) .tour-filter :is(input,select):focus-visible{outline:1px solid var(--brass,#d6b67e);outline-offset:2px}
+:is(#travel,#guide) .tour-filter output{
+  color:var(--brass,#d6b67e);
+  font:14px Song,serif;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+:is(#travel,#guide) #walks button[hidden]{display:none}
+:is(#travel,#guide) #walks button::before{
+  content:attr(data-number);
+  display:inline-block;
+  margin-right:.48em;
+  font:12px Song,serif;
+  color:var(--brass,#d6b67e);
+}
+@media(max-width:410px){
+  :is(#travel,#guide) .tour-filter{grid-template-columns:minmax(6.6em,1fr) minmax(6.2em,1.25fr);gap:4px}
+  :is(#travel,#guide) .tour-filter output{grid-column:1/-1;text-align:right}
+}
+
+#guide #tourGuide summary{cursor:pointer;padding:10px 0;color:var(--gold,#edcf97)}
+#guide #walks{
+  display:flex;justify-content:center;gap:6px;margin:10px auto 0;flex-wrap:wrap;
+  max-height:40dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain
+}
+#guide #walks button{
+  padding:7px 11px;border:1px solid #ab8d58aa;background:#181d1a88;
+  font:700 14px Song,serif;letter-spacing:.09em;color:#eed4a0;min-height:40px
+}
+#guide #walks button:hover,#guide #walks button:focus-visible{color:#33281f;background:#edcf97}
+#guide #walks button[data-hint]::after{content:attr(data-hint);display:block;font-size:13px}
+#blade #openTours{
+  flex:none;
+  height:40px;color:var(--gold);border-bottom:1px solid var(--rule);letter-spacing:.08em
+}
+#blade #openTours:hover{color:white}
+#blade #guide #tourGuide select{background:#102322;border:0;border-bottom:1px solid var(--rule);padding-inline:6px}
+#blade #tourGuide .route{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+#blade #tourGuide .route :is(button,select){min-height:38px;font-size:14px;max-width:100%}
+#blade #tourGuide .route button{padding:0 10px;border:1px solid var(--rule);color:var(--gold)}
+@media(max-width:650px),(max-height:500px){
+  #blade #openTours{height:30px;font-size:13px}
+}

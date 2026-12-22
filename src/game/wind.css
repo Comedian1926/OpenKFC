@@ -1,0 +1,333 @@
+/* 听风 — the instrument is read relative to the view, independent of map north. */
+#blade #listenWind{
+  position:absolute;top:calc(var(--top) + var(--map-size) + 12px);left:var(--start);
+  display:flex;align-items:center;gap:8px;min-height:42px;letter-spacing:.08em;color:#fdf4dc;
+  font:16px var(--wind-font);text-align:left
+}
+#blade .travelling #listenWind{margin-top:54px}
+#blade #listenWind svg{width:29px;height:29px;filter:drop-shadow(0 0 4px #100d0d)}
+#blade #listenWind:is(:hover,[data-follow]){color:var(--gold)}
+#blade #listenWind[data-follow]{background:linear-gradient(90deg,transparent,#42311999 30%,transparent)}
+#blade:root #almanac .timeWheel{
+  --diameter:min(42dvh,calc(var(--rail) - 20px),410px);position:relative;width:var(--diameter);aspect-ratio:1;
+  color:var(--gold);border:1px solid #d7b77596;border-radius:50%;touch-action:none;cursor:crosshair;
+  background:radial-gradient(circle,#0b25309c 37%,transparent 50%,#0b212885 72%);
+  box-shadow:inset 0 0 0 5px #071d2666,inset 0 0 0 6px #ecc78452,0 0 0 6px #eabf6a0d
+}
+.timeWheel::before,.timeWheel::after{
+  position:absolute;content:"";inset:17%;border:1px solid #d7b4749c;border-radius:50%;pointer-events:none
+}
+.timeWheel::after{
+  inset:3%;background:repeating-conic-gradient(#fada93 0 .4deg,transparent .5deg 3deg);
+  mask:radial-gradient(closest-side,transparent 94%,black 94% 100%,transparent)
+}
+.timeWheel::before{box-shadow:inset 0 0 0 5px #13252a,inset 0 0 0 6px #ebc57650,0 0 22px #f0c66615}
+.timeWheel .hand{position:absolute;inset:0 48%;pointer-events:none}
+.timeWheel .hand::before{
+  content:"";position:absolute;left:50%;top:-2%;height:28%;width:13px;translate:-50%;
+  background:linear-gradient(#ffe6aa,#f1bb63 16%,transparent 36% 61%,#ffde8d 72%,#fbc468);
+  clip-path:polygon(50% 0,100% 10%,59% 18%,59% 77%,86% 85%,50% 100%,14% 85%,41% 77%,41% 18%,0 10%)
+}
+.timeWheel .face{position:absolute;inset:22%;display:flex;flex-direction:column;gap:4%;align-items:center;justify-content:center;pointer-events:none}
+.timeWheel .face svg{width:calc(var(--diameter)*.11);height:auto;stroke-width:1.25}
+.timeWheel .face strong{font:normal calc(var(--diameter)*.137)/1.1 var(--wind-font);letter-spacing:.035em;color:#fff2c9;font-variant-numeric:tabular-nums}
+.timeWheel .face span{font:clamp(13px,1.4vw,23px) var(--wind-font);letter-spacing:.07em}
+#blade:root #almanac .timeWheel button{
+  position:absolute;translate:-50% -50%;color:#efddba;text-shadow:0 1px 3px black;
+  font:calc(var(--diameter)*.066)/1 var(--wind-font);min-height:0;min-width:0;padding:0;width:16%;height:16%;
+  border-radius:50%;background:none;clip-path:none;box-shadow:none
+}
+#blade:root #almanac .timeWheel button:is(.current,:hover){background:radial-gradient(closest-side,#d2833fd9,#a5621840 60%,transparent);color:#fff9d1}
+#blade:root #almanac .timeWheel button.current{outline:1px solid #ffd3848a;outline-offset:calc(var(--diameter)*-.025)}
+#blade:root #almanac .timeWheel button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+
+/* The SC subsets include both weights for the game menus and the street gazetteer. */
+@font-face{font-family:WindSong;src:url('./wind-regular.woff2?inline') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:WindSong;src:url('./wind-bold.woff2?inline') format('woff2');font-weight:700;font-display:swap}
+#blade:root{
+  --wind-font:WindSong,"Noto Serif CJK SC","Songti SC",serif;
+  --gutter:max(4vw,env(safe-area-inset-left));
+  --rail:min(90vw,clamp(376px,36vw,580px));
+  --rim:clamp(20px,4dvh,56px)
+}
+#blade:root :is(#hud,#hud #location,#hud #actions button,#exchange h2,#note){font-family:var(--wind-font)}
+#blade:root :is(#hud,#hud #location){font-weight:400}
+#blade:root #hud #location{font-weight:700;font-size:clamp(18px,1.75vw,30px)}
+#blade:root body:has(dialog[open]) :is(#hud,#note){opacity:0;pointer-events:none}
+#blade:root dialog[open]{
+  --gold:#e9c688;--ink:#fff8e6;--mute:#c6c7bf;--rule:#e1c28945;--seal:#efca8a;
+  position:fixed;inset:0 auto 0 0;width:calc(var(--rail) + var(--gutter) + 12px);
+  height:100dvh;max-height:none;max-width:100%;margin:0;
+  padding:max(var(--rim),env(safe-area-inset-top)) 12px max(var(--rim),env(safe-area-inset-bottom)) var(--gutter);
+  background:none;border:0;outline:0;box-shadow:none;display:flex;flex-direction:column;align-items:stretch;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e7c98d55 transparent;
+  font:400 clamp(14px,1.12vw,19px)/1.55 var(--wind-font);font-synthesis:none;
+  color:var(--ink);text-shadow:0 2px 5px #05090aa6;letter-spacing:.045em
+}
+/* One continuous wash over the current camera. Never sample a still of the world. */
+#blade:root dialog::backdrop{
+  backdrop-filter:none;
+  background:linear-gradient(90deg,#080f12fa,#0b1519ef calc(var(--gutter) + var(--rail) * .66),
+    #0a1417cb calc(var(--gutter) + var(--rail)),#08101352 calc(var(--gutter) + var(--rail) + 14vw),#07101624),
+    linear-gradient(0deg,#09131958,transparent 30%,transparent 75%,#0a111834)
+}
+#blade:root dialog>*{flex-shrink:0}
+#blade:root dialog .close{
+  position:fixed;top:max(2vh,env(safe-area-inset-top));right:max(2.2vw,env(safe-area-inset-right));z-index:2;
+  width:44px;height:44px;color:#fffbec;background:none;border:none;clip-path:none;box-shadow:none;
+  font:32px Georgia,serif;text-shadow:0 2px 5px #071217,0 0 14px black
+}
+#blade:root dialog .close:hover{color:var(--gold)}
+#blade:root dialog h2{
+  text-align:left;display:flex;align-items:center;gap:14px;letter-spacing:.13em;
+  font:700 clamp(28px,4.6vh,52px)/1.35 var(--wind-font);margin:0
+}
+#blade:root dialog h2::before{
+  content:"";width:11px;height:11px;transform:rotate(45deg);margin:0 3px;
+  background:#f7d89d;border:3px solid #24251f;outline:1px solid #debf83;box-shadow:0 0 12px #c3975152
+}
+#blade:root dialog :is(button,small,span,output,p){font-family:var(--wind-font)}
+#blade:root dialog[open]>:is(.bookHead,h2){
+  position:relative;padding-block:0 14px;border:none
+}
+#blade:root dialog[open]>:is(.bookHead,h2)::after{
+  content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,#deb979bd,#d9c9a454 70%,transparent)
+}
+#blade:root #journal h2::after{content:none}
+#blade:root #windName small{font:400 .46em var(--wind-font);color:var(--gold);letter-spacing:.28em}
+#blade:root dialog :is(#waitConfirm,#followWind,#exportGame,#accept,#guideDisplay,#quality button){
+  position:relative;align-self:center;width:min(76%,350px);margin:0;min-height:46px;letter-spacing:.12em;
+  background:linear-gradient(98deg,#af915e,#ebd5a7 18%,#f5e7c5 55%,#d5b680 92%,#a58a58);
+  color:#241f14;text-shadow:none;font:700 clamp(16px,1.3vw,22px) var(--wind-font);clip-path:polygon(0 50%,3% 7%,16% 5%,96% 4%,100% 50%,97% 94%,4% 96%)
+}
+#blade:root dialog :is(#waitConfirm,#followWind,#exportGame,#accept,#guideDisplay,#quality button):is(:hover,:focus-visible){
+  filter:brightness(1.1);box-shadow:inset 0 0 0 4px #c29652
+}
+
+/* Bearings, target and controls stay in the same column. */
+#windRose{justify-content:space-between;gap:10px}
+.windDial{width:min(51dvh,92%);align-self:center;color:#e9cc96;pointer-events:none}
+.windDial svg{display:block;width:100%;height:auto;stroke-width:1}
+.windDial text{font:31px var(--wind-font);stroke:none;fill:currentColor;text-anchor:middle;dominant-baseline:central}
+.windDial .thread{color:#ffe4a1;stroke:currentColor;filter:drop-shadow(0 0 5px #ffad46)}
+.windDial .pulse{stroke:#fffbd4;stroke-dasharray:7 12 2 30 56 120 3 88}
+.windInfo{display:grid;gap:5px;text-align:left;align-items:center;grid-template-columns:1fr auto}
+.windInfo small{grid-column:1/-1;color:var(--gold);font-size:1em;letter-spacing:.12em}
+.windInfo strong{font:700 clamp(22px,3.6dvh,38px)/1.4 var(--wind-font);letter-spacing:.1em}
+.windInfo span{color:var(--mute);font-size:1em}
+.windList{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--rule);padding-block:4px}
+.windList button{color:#d2d3ca;min-height:48px;font-size:1em;letter-spacing:.035em;padding:4px;word-break:normal;text-wrap:balance}
+.windList button:is(:hover,[aria-pressed=true]){color:#ffe0a4;background:linear-gradient(transparent,#eec67f1c)}
+.windList button[aria-pressed=true]{box-shadow:0 1px #ebc987}
+
+/* The clock and current forecast share the left third of the view. */
+#blade:root #almanac[open]{justify-content:space-between;gap:7px}
+#blade:root #almanac .timeWheel{align-self:center;margin:4px auto}
+#blade:root #almanac :is(.legend,.today,.hours,.choices,output){margin:0}
+#blade:root #almanac .today{text-align:left;color:var(--mute);font-size:1em}
+#blade:root #almanac .hours{grid-template-columns:repeat(6,1fr);gap:2px;padding:3px 0}
+#blade:root #almanac :is(.hours,.choices) button{
+  color:var(--ink);background:none;font-size:1em;line-height:1.35;gap:2px;padding:4px 0
+}
+#blade:root #almanac .hours svg{width:23px;height:23px}
+#blade:root #almanac :is(.hours,.choices) button:hover{color:var(--gold);background:#efd8990d}
+#blade:root #almanac :is(.hours,.choices) [aria-pressed=true]{color:#ffe0a4;background:linear-gradient(transparent,#d6a2492b);box-shadow:0 1px #ebc987;clip-path:none}
+#blade:root #almanac .legend{font-size:.91em;text-align:left;color:var(--mute);line-height:1.55}
+#blade:root #almanac output{font-size:1.2em;color:var(--gold);line-height:1.4;text-wrap:balance}
+#blade:root #almanac .timeWheel .face span{font-size:clamp(12px,1.2vw,19px)}
+
+#blade:root #journal .bookHead{align-items:baseline;flex-wrap:nowrap;gap:6px;padding-right:0}
+#blade:root #journal .summary{font-size:.92em;color:var(--mute);white-space:nowrap}
+#blade:root #journal .pages{grid-template-columns:1fr;margin-block:auto;gap:clamp(16px,4dvh,44px);padding-block:18px}
+#blade:root #journal section{background:none}
+#blade:root #journal h3{font:700 clamp(22px,3.35vh,34px)/1.45 var(--wind-font);letter-spacing:.1em;color:var(--gold)}
+#blade:root #journal .cargo{color:var(--ink);font-size:1em}
+#blade:root #journal .cargo::first-line{color:var(--ink);font-size:1.05em}
+#blade:root #journal p.guide{padding:0;font-size:1em;line-height:1.85;color:var(--mute)}
+#blade:root #journal .stops{padding:0;border:none}
+#blade:root #journal .stops>div{color:var(--mute);min-height:clamp(62px,10dvh,108px);padding:6px 10px 6px 21px;font-size:.93em}
+#blade:root #journal .stops span::first-line{font-size:1.28em;color:var(--ink)}
+#blade:root #journal .stops .destination{
+  color:#e8daba;position:relative;
+  background:linear-gradient(90deg,#c8913c2e,#eecc8515 66%,transparent);box-shadow:inset 2px 0 var(--gold)
+}
+#blade:root #journal .destination span::first-line{color:var(--gold)}
+#blade:root #journal .destination span::before{content:none}
+#blade:root #journal .stops button,#blade:root #journal #importGame{color:var(--gold);font-size:1em;background:none;font-weight:400}
+#blade:root #journal .stops button:hover,#blade:root #journal #importGame:hover{color:white}
+#blade:root #journal .files{gap:4px;padding-top:12px}
+#blade:root #journal .files p,#blade:root #journal output{font-size:.92em;color:var(--mute)}
+#blade:root #journal #exportGame{font-size:1em;width:8em;min-width:0;min-height:42px;padding-inline:6px}
+#blade:root #journal #importGame{border:none;padding-inline:8px}
+#blade:root #journal.signed section::after{font-family:var(--wind-font);font-size:18px;right:1%}
+@media(prefers-reduced-motion:no-preference){
+  #blade:root dialog[open]{animation:none}
+  #blade:root dialog[open]>:not(.close){animation:open-left .27s cubic-bezier(.2,.7,.3,1)}
+  #blade:root dialog[open]::backdrop{animation:veil-in .25s ease-out}
+  .windDial .pulse{animation:wind-trace 2.4s linear infinite}
+  @keyframes wind-trace{to{stroke-dashoffset:-318}}
+  @keyframes open-left{from{opacity:0;translate:-48px 0}}
+  @keyframes veil-in{from{opacity:0}}
+}
+@media(pointer:coarse),(max-width:760px){
+  #blade #listenWind kbd{display:none}
+  #blade #listenWind{font-size:14px}
+}
+@media(max-height:680px){
+  #blade:root{--rim:12px}
+  #blade:root dialog[open]>:is(.bookHead,h2){padding-bottom:6px}
+  #blade:root #almanac[open]{gap:4px}
+  #blade:root #almanac .timeWheel{--diameter:min(36dvh,65vw)}
+  #blade:root #almanac:has(.hours .dated) .timeWheel{--diameter:min(32dvh,65vw)}
+  #blade:root #almanac .hours svg{width:18px;height:18px}
+  #blade:root #almanac :is(.hours,.choices) button{font-size:13px;gap:0;padding-block:2px}
+  #blade:root #journal .pages{gap:10px;padding-block:8px}
+  #blade:root #journal .stops>div{min-height:54px;padding-block:3px}
+  #blade:root #journal .files{padding-top:6px}
+  #blade:root #journal h3{margin-bottom:3px}
+  .windDial{width:min(42dvh,75vw)}
+}
+@media(max-width:640px){
+  #blade:root{--rail:88vw;--gutter:5vw}
+  #blade:root dialog::backdrop{background:linear-gradient(95deg,#080f12f2,#09171bd9 71%,#09151aa8)}
+  #blade:root dialog h2{font-size:24px;gap:9px;letter-spacing:.05em}
+  #blade:root #journal[open] .bookHead{padding-right:36px;flex-wrap:wrap}
+  #blade:root #journal .summary{font-size:12px;letter-spacing:0}
+  #blade:root #journal[open] .bookHead h2{letter-spacing:.025em;font-size:22px}
+  #blade:root #journal .files button{justify-self:center}
+  #blade:root #journal .files p{text-align:center}
+  #blade:root #journal output{text-align:center}
+  #blade:root #almanac .hours button{font-size:12px}
+  #blade:root #almanac .legend{text-wrap:balance}
+  .windList button{font-size:13px}
+  .windInfo strong{font-size:20px}
+  .windInfo span{font-size:13px}
+}
+@media(max-height:490px) and (min-width:641px){
+  #blade:root{--rail:min(68vw,605px);--gutter:max(3vw,env(safe-area-inset-left))}
+  #blade:root #almanac[open],#blade:root #windRose[open]{
+    display:grid;grid-template-columns:40% 56%;gap:5px 4%;align-items:center;justify-items:stretch;
+    grid-template-rows:auto 1fr auto auto auto auto
+  }
+  #blade:root #almanac h2,#blade:root #windRose h2{grid-column:1/-1}
+  #blade:root #almanac .today{position:absolute;top:20px;right:14px;font-size:12px}
+  #blade:root #almanac .timeWheel,.windDial{grid-area:2/1/-1/2;justify-self:center;width:100%;height:auto;--diameter:calc(var(--rail)*.4)}
+  #blade:root #almanac :is(.legend,output){font-size:12px}
+  #blade:root #windRose[open]{grid-template-rows:auto 1fr 1fr 1fr}
+  .windList{grid-template-columns:repeat(2,1fr)}
+  .windInfo strong{font-size:20px}
+  .windInfo span{font-size:12px}
+  #blade:root #journal .pages{grid-template-columns:40% 56%;align-items:center;gap:4%}
+  #blade:root #journal p.guide{font-size:13px}
+}
+
+/* All secondary views share the same left edge, type ramp and gold selection. */
+#blade:root dialog :is(select,input,legend,.signature,h3){font-family:var(--wind-font)}
+#blade:root dialog :is(button,select,input):focus-visible{outline:1px solid var(--gold);outline-offset:-3px}
+#blade:root dialog :is(.route,.touchGuide){font-size:.94em;line-height:1.7;color:var(--mute);letter-spacing:.04em;text-align:left}
+#blade:root dialog :is(#guideDisplay,#quality button){min-height:46px;padding:8px 20px;border:0;cursor:pointer}
+#blade:root dialog #guideDisplay{width:100%}
+#blade:root dialog h2{color:var(--ink)}
+#blade:root :is(#travel,#guide) select{
+  font:400 1em/1.4 var(--wind-font);border-bottom-color:var(--rule);color:var(--ink);background-color:transparent;
+  min-height:40px;max-width:100%;text-overflow:ellipsis
+}
+#blade:root :is(#travel,#guide) option{color:var(--ink);background:#111c1f}
+#blade:root :is(#travel,#guide) select:hover{border-bottom-color:var(--gold)}
+
+/* Keyboard guide and display settings. */
+#blade:root #guide .instructions{
+  columns:1;flex:1 1 auto;min-height:min(135px,35vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;margin-top:8px
+}
+#blade:root #guide .instructions p{padding:clamp(3px,calc(1.5vh - 7.5px),11px) 0;font-size:.94em;gap:8px;line-height:1.45;letter-spacing:.02em}
+#blade:root #guide .instructions strong{font-weight:400;color:var(--gold);flex-shrink:0}
+#blade:root #guide .instructions span{text-align:right;text-wrap:balance}
+#blade:root #guide .touchGuide{line-height:2.1;margin-block:auto;padding:16px 0;color:var(--ink)}
+#blade:root #guide #guideDisplay{display:flex;gap:.45em;margin:0}
+#blade:root #guide #qualityName{color:inherit}
+#blade:root #guide .route{margin:7px 0 0;font-size:.9em;text-align:center}
+#blade:root #quality{display:flex;flex:1 0 auto;flex-direction:column;font-size:1em}
+#blade:root #quality legend{color:var(--gold);font-size:1.15em;margin:clamp(14px,3.5vh,38px) 0 10px}
+#blade:root #quality label{min-height:clamp(40px,6.7vh,76px);gap:14px;padding:4px 12px;line-height:1.45}
+#blade:root #quality fieldset label{min-height:clamp(52px,8.3vh,88px);border:none;border-bottom:1px solid var(--rule)}
+#blade:root #quality label:hover{background:linear-gradient(90deg,#dcc89813,transparent)}
+#blade:root #quality fieldset label:has(:checked){
+  background:linear-gradient(90deg,#c8913c2e,#eecc8515 66%,transparent);box-shadow:inset 2px 0 var(--gold);color:var(--gold)
+}
+#blade:root #quality input{
+  appearance:none;display:grid;place-items:center;width:15px;height:15px;border:1px solid #d8c7a98a;cursor:pointer
+}
+#blade:root #quality input[type=radio]{width:13px;height:13px;rotate:45deg;margin-inline:2px}
+#blade:root #quality input:checked{border-color:var(--gold)}
+#blade:root #quality input:checked::before{content:"";width:7px;height:7px;background:var(--gold)}
+#blade:root #quality input:focus-visible{outline-offset:4px}
+#blade:root #quality label span{font-size:.92em;color:var(--mute)}
+#blade:root #quality p{margin:10px 0 18px;font-size:.91em;color:var(--gold)}
+#blade:root #quality button{margin-top:auto}
+#blade:root #quality>label:last-of-type{margin-bottom:14px}
+
+/* Street notes, quest decisions and the watchman's chart. */
+#blade:root :is(#exchange,#letter)[open]{text-align:left;gap:clamp(12px,2.5vh,28px)}
+#blade:root :is(#exchange,#letter) h2{order:-1}
+#blade:root :is(#exchange,#letter) small{
+  display:block;color:var(--gold);text-align:left;font-size:1.05em;letter-spacing:.1em;margin:0
+}
+#blade:root #exchange small::before,#blade:root #exchange small::after{content:none}
+#blade:root :is(#exchange,#letter) p{
+  font:400 clamp(17px,1.38vw,24px)/2 var(--wind-font);letter-spacing:.06em;
+  margin:0;text-indent:0;text-align:left;text-wrap:pretty
+}
+#blade:root #letter .signature{margin-top:auto;color:var(--gold);font:1em var(--wind-font);letter-spacing:.08em}
+#blade:root #letter .signature::after{font:400 13px var(--wind-font);flex-shrink:0}
+#blade:root #exchange canvas{width:min(100%,43vh);align-self:center;box-shadow:0 0 0 1px #c7b48a}
+#blade:root #exchange .cargo{color:var(--mute);font-size:1em;padding:14px 0;margin-top:auto}
+#blade:root #exchange .decisions{width:100%;margin:0;align-items:center}
+#blade:root #exchange .decisions button{flex:1}
+#blade:root #exchange #decline{font-size:1.05em;color:var(--gold);background:transparent;border:0}
+#blade:root #exchange #decline:hover{color:var(--ink);background:linear-gradient(90deg,transparent,#e6bd7024,transparent)}
+#blade:root #exchange:has(#accept[hidden]) #decline{border-block:1px solid var(--rule)}
+
+/* Small in-world prompts retain their existing input and timing. */
+#blade:root #loading{color:#fff8e6;background:radial-gradient(ellipse at 25% 48%,#16272d,#080f12 74%);font-family:var(--wind-font)}
+#blade:root #loading :is(span,h2){font:700 clamp(42px,6vw,80px) var(--wind-font)}
+#blade:root #loading small{color:#e9c688;text-align:center}
+#blade:root #hud :is(#north,#streetLine,#listenWind,#mk),#blade:root #hud #actions button{font-family:var(--wind-font)}
+#blade:root #hud #interact:not([hidden]){
+  background:linear-gradient(95deg,#af915e,#f5e7c5 20%,#e9ca90ee 80%,#af915e44);
+  clip-path:polygon(0 50%,4% 5%,98% 5%,100% 50%,96% 95%,4% 95%);font-weight:700
+}
+#blade:root #hud #read:not([hidden]),#blade:root :is(#note,#streetLine){
+  background:linear-gradient(90deg,transparent,#091317d9 12%,#0b1519ce 79%,transparent);color:#fff8e6
+}
+#blade:root #hud #profilePanel{
+  background:linear-gradient(100deg,#080f12f5,#0a171ae8);border:none;border-left:2px solid #e9c688;
+  font-family:var(--wind-font);border-radius:0;color:#fff8e6
+}
+#blade:root #hud #profilePanel .profActions button{border-radius:0;border-width:0 0 1px;color:#ebcd93}
+#blade:root #hud:has(#profilePanel:not([hidden])) :is(#atlas,#place,#gameBook,#listenWind){visibility:hidden}
+#blade:root #hud #frameStats{background:linear-gradient(100deg,#080f12ef,#09151bd6)}
+@media(max-width:640px){
+  #blade:root dialog[open]>h2{font-size:22px;padding-right:34px;letter-spacing:.04em}
+  #blade:root #quality label{gap:10px;padding:6px 8px}
+  #blade:root #quality legend{margin:10px 0 4px}
+  #blade:root #quality label span{font-size:12px}
+}
+@media(max-height:550px){
+  #blade:root #guide .route{margin-block:5px}
+  #blade:root #guide .touchGuide{padding:8px 0;line-height:1.75}
+  #blade:root #quality legend{margin-block:6px}
+  #blade:root #quality fieldset label{min-height:44px}
+  #blade:root #quality label{min-height:36px}
+  #blade:root #quality p{margin:5px 0 10px}
+  #blade:root :is(#letter,#exchange) p{font-size:15px;line-height:1.75}
+}
+@media(max-height:490px) and (min-width:760px){
+  #blade:root #quality{
+    display:grid;grid-template-columns:minmax(0,1fr) 148px;column-gap:16px;
+    grid-template-rows:repeat(3,auto) 1fr auto;align-content:start
+  }
+  #blade:root #quality fieldset{grid-area:1/1/5/2;min-width:0}
+  #blade:root #quality p{grid-area:5/1}
+  #blade:root #quality>label{grid-column:2;min-height:48px}
+  #blade:root #quality button{grid-area:4/2;width:100%}
+}

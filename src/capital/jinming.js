@@ -1,0 +1,199 @@
+import {place} from '../craft.js'
+import {meshWriter} from '../architecture/mesh.js'
+import {tiledRoof} from '../architecture/roof.js'
+import {silkLamp} from '../architecture/silkLamp.js'
+import {colonnade,platform} from './forecourt.js'
+import {gardenHall} from './royalGarden.js'
+import {lakeBridges,lakeLots,spanLevel} from './jinmingPlan.js'
+
+const red=0x8d3322,elm=0x895334,ink=0x4c2d1e,pine=0x36605b,bronze=0xba9253
+const stone=0xb3a795,ash=0x82796e,old=0x706455,sides=[-1,1]
+function bridge(m,n,block,site){
+  const {run,width,rise,z}=site,h=t=>spanLevel(site,z+t)
+  const a=width/2,count=Math.ceil(run/.52)*2
+  const y=t=>h(t)-.084
+  for(let i=0;i<count;i++){
+    const b=run*(2*i/count-1),c=run*(2*(i+1)/count-1)
+    m.beam([0,y(b),b],[0,y(c),c],width,.174,i%3?elm:0x9d6d4b,'wood',true)
+    n.box(0,h(b)+.012,b,width-.38,.035,.048,ink)
+    for(const s of sides){
+      const x=s*(a-.125)
+      for(const offset of [.29,1.046,-.31]){
+        const w=offset<0?.31:.131
+        m.beam([x,h(b)+offset,b],[x,h(c)+offset,c],w,w,offset<0?ink:red)
+      }
+      block(x,(b+c)/2,.19,c-b,Math.max(h(b),h(c))+1.11,-1.38)
+      if(i%2===0)n.box(x,h(b)+.566,b,.099,.892,.105,elm)
+    }
+  }
+  for(const s of sides){
+    const x=s*(a-.125)
+    for(let i=-8;i<=8;i++){
+      const q=run*i/8
+      m.lathe(x,h(q)-.25,q,[[.099,0],[.106,1.35],[.09,1.52],[0,1.55]],red,'wood',8)
+      m.box(x,h(q)+1.23,q,.236,.126,.24,bronze,'gilt')
+      if(i%4===0){
+        m.box(x,h(q)+1.72,q,.138,1.27,.144,ink)
+        m.box(x+s*.384,h(q)+2.34,q,.99,.095,.126,ink)
+        silkLamp(n,x+s*.73,h(q)+2.32,q,.95)
+      }
+    }
+    for(const x of [0,s*(a-.15)]){
+      // Two compound timber arches with a clear central span.
+      if(!x&&s===1)continue
+      for(const t of sides){
+        m.beam([x,-1.52,t*run*.775],[x,rise-.59,t*4.16],.39,.39,ink)
+        m.beam([x,-1.11,t*run*.735],[x,rise-.66,t*6.2],.26,.32,elm)
+      }
+      m.box(x,rise-.62,0,.38,.371,9.36,ink)
+    }
+    for(const t of [-.79,-.64,.64,.79]){
+      const q=run*t
+      m.box(x,h(q)/2-.84,q,.34,h(q)+1.49,.36,ink)
+      m.beam([x,-1.33,q],[x*.6,h(q)-.289,q],.26,.27,elm)
+      if(s===1)m.box(0,h(q)-.331,q,width+.38,.28,.39,red)
+    }
+  }
+}
+
+function viewingStand(m,n,block,{w,d,bays}){
+  const main=w>30,a=w/2,b=d/2,floor=2.34
+  const eave=main?8.84:6.72,rise=main?4.05:2.55,depth=b+1.75
+  const roof={hw:a+1.71,hd:depth,hip:main?.87:.53,wing:main?1.06:.61,eave,rise,tint:main?0x577069:0x707372}
+  m.box(0,.44,0,w+.57,3.47,d+.35,ash,'stone')
+  m.box(0,2.23,0,w+.86,.22,d+.61,stone,'stone')
+  block(0,0,w+.86,d+.61,floor,-1.45)
+  colonnade(m,n,block,w,d,floor,eave,bays)
+  tiledRoof(m,2*roof.hw,2*depth,rise,'jade',eave,0,null,false,0,0,false,0,roof)
+  block(0,0,2*roof.hw,2*depth,eave+rise,eave-.42,roof)
+  // Deep central court steps and seven open tiers facing the finish.
+  for(let i=0;i<12;i++){
+    const y=(i+1)*.18,z=b+.305+(11.5-i)*.367
+    m.box(0,y/2,z,3.61,y,.367,stone,'stone')
+    n.box(0,y-.024,z+.17,3.59,.048,.037,ash,'stone')
+    block(0,z,3.61,.367,y)
+  }
+  for(const s of sides){
+    m.beam([s*1.96,.18,b+4.7],[s*1.96,floor+.17,b+.3],.31,.36,stone)
+    block(s*1.96,b+2.5,.31,4.41,floor+.19)
+    for(let i=0;i<=bays;i++){
+      const x=-a+i*w/bays
+      if(i!==bays){
+        const u=x+w/bays*.5
+        if(Math.abs(u)>1.7){
+          silkLamp(n,u,eave-.89,s*(b+.36),1.52)
+          if(main){
+            const h=eave-1.13
+            for(let j=0;j<6;j++){
+              const q=u+(j-2.5)*.395
+              n.box(q,h-.69-.071*(j%2),s*(b+.84),.386,1.39+.14*(j%2),.045,j%5?red:bronze,'loom')
+            }
+          }
+        }
+      }
+      if(s<0)m.box(x,-.64,-b-5.1,.33,1.73,.33,ink)
+    }
+    for(const z of [b,-b]){
+      const l=a-2.17,x=s*(2.17+l/2)
+      m.box(x,floor+.32,z,l,.14,.17,red)
+      if(z<0)continue
+      m.box(x,floor+1.04,z,l,.14,.17,red)
+      for(let i=0;i<l/.44;i++)m.box(s*(2.17+i*.44),floor+.53,z,.08,1.06,.094,elm)
+      block(x,z,l,.17,floor+1.11,floor)
+    }
+    m.box(a*s,floor+.91,0,.174,.139,d,red)
+    block(a*s,0,.18,d,floor+1.01,floor)
+  }
+  for(let j=0;j<7;j++){
+    const y=floor-(j+1)*.32,z=-b-.675-j*.736
+    m.box(0,y-.141,z,w+.62,.282,.74,elm)
+    block(0,z,w+.62,.74,y,-1.39)
+    for(const s of sides){
+      const x=s*(1.81+(a-2)/2)
+      m.box(x,y+.126,z+.194,a-2,.255,.296,ink)
+      n.box(x,y+.26,z+.195,a-2,.046,.339,j%2?pine:red,'loom')
+      block(x,z+.194,a-2,.296,y+.281,y)
+      m.box(a*s,y-.59,z,.279,1.15,.282,ink)
+    }
+    // Half-height treads through the middle of each bench row.
+    m.box(0,y+.079,z+.183,3.59,.16,.368,stone,'stone')
+    block(0,z+.183,3.59,.368,y+.16,y)
+  }
+  m.box(0,.98,-b-5.374,w+.62,.126,.163,red)
+  block(0,-b-5.374,w+.62,.163,1.05,-1.46)
+  for(let i=0;i<=bays*2;i++)m.box(w*(i/(2*bays)-.5),.49,-b-5.374,.138,1.11,.134,ink)
+  for(let i=0;i<=bays;i++){
+    const x=w*(i/bays-.5)
+    m.beam([x,-1.33,-b],[x,.05,-b-5.22],.286,.312,old)
+    m.beam([x,2,-b],[x,-.02,-b-5.24],.272,.341,ink)
+  }
+}
+
+function slip(m,n,block,{w,d,bays}){
+  const a=w/2,b=d/2,rail=a-3.22,h=5.58
+  const form={hw:a+1.04,hd:b+1.2,hip:.18,wing:.24,eave:h,rise:3.08,tint:0x646b62}
+  const rear=b-3
+  // The central slip is open water. A U-shaped timber walk joins the
+  // two workbenches at the landward end without sealing the launch.
+  function platform(x,z,width,depth){
+    m.box(x,-.064,z,width,.32,depth,elm)
+    block(x,z,width,depth,.096,-1.35)
+    for(let j=0;j<depth/.52;j++)n.box(x,.094,z-depth/2+j*.52,width,.015,.026,ink)
+  }
+  platform(0,b-1.5,w,3)
+  for(const s of sides){
+    const x=s*(a-1.61),edge=s*(rail+.112)
+    platform(x,-1.5,3.22,d-3)
+    for(let i=0;i<=bays;i++){
+      const z=-b+i*d/bays
+      m.box(s*(a-.15),2.013,z,.28,6.87,.28,ink)
+      block(s*(a-.15),z,.28,.28,h,-1.46)
+      if(s===1)m.box(0,h-.34,z,w+.97,.357,.234,oakTint)
+      m.beam([s*(a-.16),h-1.92,z],[s*(a-2.12),h-.48,z],.234,.28,elm)
+      if(i<bays)m.box(edge,-.64,z,.26,1.54,.26,ink)
+    }
+    for(const z of [-b,0,rear]){
+      m.box(edge,.442,z,.178,1.22,.178,ink)
+      n.box(edge,1.024,z,.224,.128,.226,bronze,'gilt')
+    }
+    m.box(edge,.853,-1.5,.115,.135,d-3,red)
+    block(edge,-1.5,.17,d-3,1,-1.36)
+    m.box(x,.522,-b,.132,.819,.133,ink)
+    m.box(x,.878,-b,3.24,.166,.133,ink)
+    block(x,-b,3.24,.13,.978,-1.36)
+    for(const z of [-4.8,1.56]){
+      m.box(s*(a-.78),.492,z,1.19,.85,1.78,oakTint)
+      block(s*(a-.78),z,1.19,1.78,.97)
+    }
+    for(let i=0;i<6;i++){
+      const z=-3.22+.46*i
+      m.beam([s*(a-.68),.078,z],[s*(a-.31),3.61,z],.085,.089,elm)
+      m.box(s*(a-.617),.575,z,.153,.86,.251,pine)
+    }
+    for(const z of [-b,b])silkLamp(n,x,h-.5,z,1.33)
+  }
+  tiledRoof(m,2*form.hw,2*form.hd,form.rise,'slate',h,0,null,false,0,0,false,0,form)
+  block(0,0,2*form.hw,2*form.hd,h+form.rise,h-.51,form)
+}
+const oakTint=0x704531
+
+export function buildJinming(root,props,materials,solid){
+  for(const o of [...lakeLots,...lakeBridges]){
+    const m=meshWriter(materials),n=meshWriter(materials)
+    const block=(x,z,w,d,h,min=0,roof)=>solid.push({x:x+o.x,z:z+o.z,w:w/2,d:d/2,h,min,roof})
+    if(o.run)bridge(m,n,block,o)
+    else if(o.use==='stand')viewingStand(m,n,block,o)
+    else if(o.use==='slip')slip(m,n,block,o)
+    else{
+      m.box(0,-.79,0,o.w+.76,1.59,o.d+.76,ash,'stone')
+      // Carry the water-facing flight down to the bed.
+      const depth=o.use==='drum'?1.66:.92
+      const z=(o.z< -40?1:-1)*(o.d/2+.36+depth/2)
+      m.box(0,-.79,z,3.34,1.58,depth,ash,'stone')
+      block(0,z,3.34,depth,0,-1.58)
+      gardenHall(m,n,block,o,platform,colonnade)
+    }
+    place(root,m.finish(o.id),o.x,0,o.z)
+    place(props,n.finish(o.id+'·彩檐'),o.x,0,o.z)
+  }
+}

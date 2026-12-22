@@ -1,0 +1,16 @@
+[
+ {"title":"州橋早市","place":3,"feet":[10.5,0,19.42],"yaw":1.52,"pitch":-0.085,"phase":1},
+ {"title":"絹攤選布","place":3,"feet":[19.62,0,18.71],"yaw":-3.05,"pitch":-0.126,"phase":1},
+ {"title":"南門大街","place":8,"feet":[0,0,44.58],"yaw":-0.02,"pitch":-0.061,"phase":1},
+ {"title":"州橋行旅","place":1,"feet":[0,2.65424,10.92],"yaw":-0.03,"pitch":0.117,"phase":1},
+ {"title":"州橋粉衫客","place":3,"feet":[17.02,0,18.95],"yaw":1.043,"pitch":-0.265,"zoom":1.29,"phase":1},
+ {"title":"松月青衫客","place":2,"feet":[-41.46,0,-20.42],"yaw":0.368,"pitch":-0.421,"phase":1},
+ {"title":"州橋女俠","place":3,"feet":[25.95,0,18.58],"yaw":2.66,"pitch":-0.197,"phase":1},
+ {"title":"相國寺前","place":6,"feet":[46.94,0,-27.68],"yaw":0,"pitch":-0.12,"phase":1},
+ {"title":"籮筐與秧苗","place":8,"feet":[0,0,33.26],"yaw":2.36,"pitch":-0.15,"phase":1},
+ {"title":"汴河漁人","place":0,"feet":[-28.8,0,20],"yaw":-0.27,"pitch":-0.16,"phase":1},
+ {"title":"開封府前庭","place":5,"feet":[-62,0,-42],"yaw":-0.35,"pitch":-0.15,"phase":1},
+ {"title":"同春堂醫者","place":6,"feet":[56.04,0,-21.78],"yaw":-0.53,"pitch":-0.17,"phase":1},
+ {"title":"樊樓女客","place":2,"feet":[-18.95,0,-18.8],"yaw":-0.16,"pitch":-0.15,"phase":1},
+ {"title":"州橋行商","place":3,"feet":[49.92,0,18.26],"yaw":2.74,"pitch":-0.18,"phase":1}
+]

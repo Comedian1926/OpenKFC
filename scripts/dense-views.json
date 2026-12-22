@@ -1,0 +1,14 @@
+[
+ {"title":"西坊花影","feet":[-1481.64522,0,955.20333],"yaw":-1.30127,"pitch":0.065,"phase":1,"place":8},
+ {"title":"东巷雨丝","feet":[1131.77269,0,1165.27949],"yaw":2.87207,"pitch":0.065,"phase":1,"place":8,"weather":"drizzle"},
+ {"title":"北里灯窗","feet":[-1097,0,-3115],"yaw":-0.020383695395054496,"pitch":0.065,"phase":3,"place":8},
+ {"title":"东厢对门","feet":[2228.47537,0,1710.975],"yaw":-1.84032,"pitch":0.065,"phase":1,"place":8},
+ {"title":"西市檐下","feet":[-2092.73585,0,218.0841],"yaw":-1.30127,"pitch":0.065,"phase":2,"place":8},
+ {"title":"北窗晨色","feet":[1191.87366,0,-1405.09516],"yaw":2.87207,"pitch":0.065,"phase":0,"place":8},
+ {"title":"南坊错脊","feet":[561.76621,13,1941.92455],"yaw":-2.88099,"pitch":-0.58,"phase":1,"place":8,"flight":true},
+ {"title":"槐下斜阳","feet":[-1337.62108,16,1438.93802],"yaw":2.88099,"pitch":-0.58,"phase":2,"place":8,"flight":true},
+ {"title":"西南街坊","feet":[-1335,90,1296],"yaw":0.38,"pitch":-0.54,"phase":1,"flight":true,"place":8},
+ {"title":"东市斜阳","feet":[2200,110,1900],"yaw":-0.4,"pitch":-0.36,"phase":2,"flight":true,"place":8},
+ {"title":"州桥夜市","place":3,"phase":3,"feet":[17.65,0,19.48],"yaw":1.169,"pitch":-0.12,"zoom":1.19},
+ {"title":"御街斜照","place":4,"phase":1,"feet":[-2.3,0,-39.9],"yaw":0.095,"pitch":0.006}
+]

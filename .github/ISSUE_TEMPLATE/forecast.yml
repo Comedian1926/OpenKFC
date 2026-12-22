@@ -1,0 +1,11 @@
+name: 观象的跨日预报
+description: 请写明当前时刻、预报的时刻和等待确认按钮显示的日期。
+title: "[forecast] 观象的跨日预报"
+body:
+  - type: textarea
+    id: observation
+    attributes:
+      label: 哪一档预报的日期有误？
+      description: 请写明当前时刻、预报的时刻和等待确认按钮显示的日期。
+    validations:
+      required: true

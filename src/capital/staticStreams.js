@@ -1,0 +1,70 @@
+import {BufferAttribute,DataUtils,Float16BufferAttribute,StaticDrawUsage} from 'three'
+
+// Only compact geometry owned by the final renderer. Authoring prototypes
+// may be merged again in another district and need their original layout.
+const owned=new WeakSet()
+export function markMerged(geometry){
+  owned.add(geometry)
+  return geometry
+}
+
+function eligible(a){
+  return a&&a.usage===StaticDrawUsage&&!a.normalized&&!a.isInterleavedBufferAttribute&&
+    !a.isInstancedBufferAttribute&&a.array instanceof Float32Array
+}
+
+function narrow(geometry,name,signed){
+  const a=geometry.attributes[name]
+  if(!eligible(a))return
+  const src=a.array,scale=signed?32767:65535,min=signed?-1:0
+  const dst=signed?new Int16Array(src.length):new Uint16Array(src.length)
+  for(let i=0;i<src.length;i++){
+    const v=src[i]
+    // Preserve emissive tints and non-colour data encoded outside [0,1].
+    if(!(v>=min&&v<=1))return
+    dst[i]=Math.round(v*scale)
+  }
+  const attr=new BufferAttribute(dst,a.itemSize,true)
+  attr.name=a.name
+  geometry.setAttribute(name,attr)
+}
+
+export function compactStatic(geometry){
+  narrow(geometry,'normal',true)
+  narrow(geometry,'color',false)
+}
+
+export function compactMerged(mesh){
+  if(owned.has(mesh.geometry))compactStatic(mesh.geometry)
+}
+
+// A half-float UV is useful for repeated corners and dyadic coordinates.
+// Never round a tiled UV, atlas boundary or normal-map sample to make it fit.
+function exactUV(g){
+  const a=g.attributes.uv
+  if(!eligible(a)||a.itemSize!==2)return
+  const src=a.array
+  for(let i=0;i<src.length;i++){
+    const x=src[i]
+    if(x===0||x===1)continue
+    if(!(Math.abs(x)<=65504)||DataUtils.fromHalfFloat(DataUtils.toHalfFloat(x))!==x)return
+  }
+  const dst=new Float16BufferAttribute(src.length,2)
+  dst.name=a.name
+  for(let i=0;i<src.length;i++)dst.array[i]=DataUtils.toHalfFloat(src[i])
+  g.setAttribute('uv',dst)
+}
+
+// Run only after the last prototype merge, batched copy and wind binding.
+// Keep aliases (including the far roof) on a single attribute dictionary.
+export function finishCityStreams(root){
+  const seen=new Set()
+  root.traverse(o=>{
+    const g=o.geometry
+    if(!o.isMesh||o.isSkinnedMesh||o.morphTargetInfluences||!g||seen.has(g.attributes)||
+      !eligible(g.attributes.position)||g.attributes.position.count<64)return
+    seen.add(g.attributes)
+    compactStatic(g)
+    exactUV(g)
+  })
+}

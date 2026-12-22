@@ -1,0 +1,97 @@
+{
+  "idle": {
+    "name": "Idle_Loop",
+    "source": "idle",
+    "loop": true,
+    "cycles": 1,
+    "seconds": 15.333333
+  },
+  "lookAround": {
+    "name": "Look_Around",
+    "source": "look_around",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 15.583333
+  },
+  "walk": {
+    "name": "Walk_Loop",
+    "source": "walk",
+    "loop": true,
+    "cycles": 2,
+    "leftContact": 0.33,
+    "stride": 0.778963,
+    "seconds": 2.333333
+  },
+  "run": {
+    "name": "Jog_Fwd_Loop",
+    "source": "run",
+    "loop": true,
+    "cycles": 2,
+    "leftContact": 0.15,
+    "stride": 1.520845,
+    "seconds": 1.25
+  },
+  "swim": {
+    "name": "Swim_Loop",
+    "source": "swim",
+    "loop": true,
+    "cycles": 1,
+    "seconds": 5.708333
+  },
+  "dive": {
+    "name": "Dive",
+    "source": "dive",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 2.708333
+  },
+  "bow": {
+    "name": "Bow",
+    "source": "bow",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 6
+  },
+  "box01": {
+    "name": "Box_01",
+    "source": "box_01",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 2.208333
+  },
+  "box02": {
+    "name": "Box_02",
+    "source": "box_02",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 2.791667
+  },
+  "box03": {
+    "name": "Box_03",
+    "source": "box_03",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 2.541667
+  },
+  "hitStomach": {
+    "name": "Hit_Stomach",
+    "source": "hit_to_stomach",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 1.541667
+  },
+  "hitBody01": {
+    "name": "Hit_Body_01",
+    "source": "hit_to_body_01",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 1.291667
+  },
+  "hitBody02": {
+    "name": "Hit_Body_02",
+    "source": "hit_to_body_02",
+    "loop": false,
+    "cycles": 1,
+    "seconds": 1.708333
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 76" width="510" height="76" fill="#322823">
+  <title>OpenKFC</title>
+  <style>@media(prefers-color-scheme:dark){svg{fill:#f4e4ca}}@media(max-width:230px){.name{transform:translate(-143px,-21px) scale(1.56)}.sides{display:none}}</style>
+  <g class="sides" fill="#ae8849" transform="translate(4 38) scale(1 1)">
+    <path d="M0 0 7-4l7 4-7 4ZM16-.65h64V.65H16ZM83 0l4-3 4 3-4 3Z"/>
+    <path fill="none" stroke="#ae8849" stroke-width="1.15" d="M85-4l6-5 10 9-10 9-6-5m11-8 5-4 9 8-9 8-5-4"/>
+  </g>
+  <g class="sides" fill="#ae8849" transform="translate(506 38) scale(-1 1)">
+    <path d="M0 0 7-4l7 4-7 4ZM16-.65h64V.65H16ZM83 0l4-3 4 3-4 3Z"/>
+    <path fill="none" stroke="#ae8849" stroke-width="1.15" d="M85-4l6-5 10 9-10 9-6-5m11-8 5-4 9 8-9 8-5-4"/>
+  </g>
+  <g class="name">
+    <text x="235" y="53" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="46" textLength="204" lengthAdjust="spacingAndGlyphs">OpenKFC</text>
+  <g transform="translate(354 14)">
+    <rect width="25" height="48" rx="3" fill="#b53622"/>
+    <rect x="2" y="2" width="21" height="44" rx="1" stroke="#fff1d3" fill="none" stroke-width=".85"/>
+    <g fill="#fff1d3"><path transform="translate(3.8 19.6) scale(0.0175)" d="M537 -370V-226H449L450 -257V-370ZM226 -226 233 -198H350C344 -116 321 -30 240 38L248 49C396 -14 436 -110 447 -198H537V39H554C604 39 635 21 636 16V-198H750C764 -198 774 -203 776 -214C743 -247 688 -295 688 -295L638 -226H636V-370H732C746 -370 756 -375 758 -386C723 -420 663 -466 663 -466L610 -399H249L257 -370H352V-257V-226ZM339 -744V-652H194V-744ZM82 -772V89H101C153 89 194 61 194 46V-500H339V-454H358C394 -454 445 -477 446 -485V-729C465 -733 477 -741 483 -748L380 -826L330 -772H199L82 -823ZM194 -624H339V-529H194ZM801 -744V-652H650V-744ZM542 -772V-460H557C603 -460 650 -484 650 -494V-500H801V-57C801 -45 798 -38 782 -38C765 -38 690 -43 690 -43V-30C729 -22 746 -9 759 8C770 24 775 52 777 90C899 78 915 34 915 -45V-725C935 -729 950 -738 957 -746L843 -834L791 -772H654L542 -818ZM650 -624H801V-529H650Z"/>
+    <path transform="translate(3.8 39.8) scale(0.0175)" d="M535 -508 525 -503C554 -442 580 -357 574 -282C670 -183 791 -389 535 -508ZM737 -841V-604H484L492 -576H737V-60C737 -46 731 -40 714 -40C689 -40 569 -48 569 -48V-35C625 -25 649 -12 668 6C686 24 692 52 696 89C834 77 853 30 853 -51V-576H964C977 -576 987 -580 989 -591C958 -630 899 -688 899 -688L853 -614V-798C877 -802 887 -811 890 -826ZM212 -839V-676H59L67 -648H212V-476H32L40 -447H505C519 -447 529 -452 532 -463C493 -500 426 -554 426 -554L368 -476H327V-648H490C504 -648 514 -653 516 -664C478 -700 414 -753 414 -753L357 -676H327V-798C353 -802 361 -812 363 -826ZM212 -433V-275H49L57 -246H212V-85C134 -76 70 -70 31 -67L86 71C98 69 109 60 115 47C316 -20 450 -72 539 -113L538 -125L327 -98V-246H494C508 -246 519 -251 521 -262C483 -300 416 -353 416 -353L359 -275H327V-393C353 -397 362 -406 364 -421Z"/></g>
+  </g>
+</g>
+</svg>

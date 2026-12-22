@@ -1,0 +1,11 @@
+name: 听风辨位的楼层提示
+description: 请写明时刻、位置、天气和听风面板中的目标与距离。
+title: "[compass] 听风辨位的楼层提示"
+body:
+  - type: textarea
+    id: observation
+    attributes:
+      label: 听风指向哪里，周衡实际在哪一层？
+      description: 请写明时刻、位置、天气和听风面板中的目标与距离。
+    validations:
+      required: true

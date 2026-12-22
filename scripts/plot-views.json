@@ -1,0 +1,5 @@
+[
+ {"title":"西南俯院","feet":[-1351,103,1184],"yaw":0,"pitch":-1.39,"phase":1,"flight":true,"place":8},
+ {"title":"东坊曲巷","feet":[1084,94,839],"yaw":0.09,"pitch":-1.16,"phase":1,"flight":true,"place":8},
+ {"title":"雨中院门","feet":[2228,0,1960],"yaw":1.75,"pitch":0.1,"phase":1,"place":8,"weather":"drizzle"}
+]

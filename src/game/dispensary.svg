@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 106">
+ <defs>
+  <pattern id="tile" width="5" height="6" patternUnits="userSpaceOnUse" patternTransform="skewX(-17)">
+   <path d="M0 0h5v6H0" fill="#606960"/><path d="M1 0v6h4" fill="none" stroke="#d6c9a9" stroke-width=".8"/>
+  </pattern>
+  <pattern id="lattice" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 0v6M4 0v6M0 3h6" stroke="#37463d" stroke-width=".85"/></pattern>
+  <g id="house" stroke="#35463f" stroke-linejoin="round">
+   <path d="M8 32h152v50H8z" fill="#e6dbba"/>
+   <path d="M12 43h144v35H12z" fill="url(#lattice)"/>
+   <path d="M53 42h62v36H53z" fill="#475046"/>
+   <path d="M71 44v34m22-34v34M54 57h60M54 62h60" stroke="#a69374"/>
+   <path d="M56 66h48v14H56z" fill="#b6a684"/>
+   <path d="M18 34v48m30-48v48m70-48v48m32-48v48" stroke-width="4"/>
+   <path d="M4 81h162m-169 3h178M10 35l6 8h138l6-8" fill="#717467"/>
+   <path d="M25 11Q20 27-5 27L7 34h151l17-7q-20 1-29-16Z" fill="url(#tile)"/>
+   <path d="M-6 27Q52 35 176 27l-12 5H5ZM16 6l8 5h125l7-6-12 3H27Z" fill="#36483f"/>
+   <path d="M57 33h53v13H57Z" fill="#34413b"/><path d="M60 35h47v9H60Z" fill="none" stroke="#b3a684"/>
+   <path d="M68 38h5m-3-2v6m8-5h6l-4 5m9-5v5m-2-3h6m3-2h5l-4 5" stroke="#f5e0b1"/>
+   <path d="M8 34v12m149-11v11" stroke-width="2"/>
+   <path d="M8 44q-10 7 0 16 9-8 0-16m148 0q-10 7 0 16 9-8 0-16" fill="#9a4937"/>
+  </g>
+  <path id="b" d="M0 0q8 1 10 5 1-5 8-7" stroke="#253934" fill="none" stroke-width="1.4"/>
+ </defs>
+ <circle cx="144" cy="33" r="22" fill="#bb644d" opacity=".67"/>
+ <path d="M0 87L24 58l10 7 40-38 30 20 13-4 23 14 45-20 44 22 35-13 53 19 22-6 16 9 58-27 17 47Z" fill="#667b6e" opacity=".17"/>
+ <use href="#b" x="50" y="18"/><use href="#b" x="72" y="25"/><use href="#b" x="91" y="12"/>
+ <use href="#house" transform="translate(55 47) scale(.5)" opacity=".42"/>
+ <use href="#house" transform="translate(112 34) scale(.66)" opacity=".6"/>
+ <use href="#house" transform="translate(315 34) scale(.68)" opacity=".5"/>
+ <use href="#house" x="185" y="10"/>
+ <path d="M355 91V28l31-2m-27 11h26m-23-9v11m20-12v13" stroke="#35453a" fill="none" stroke-width="2"/>
+ <path d="M363 36h19v39l-9-3-10 3z" fill="#994d37"/>
+ <path d="M367 44h11m-9-3v6m6-6v6m-7 2h9l-9 6h9m-4-4v11m-6-4h12m-12 7 5-6 6 6" fill="none" stroke="#efe0bb" stroke-width="1.4"/>
+ <path d="M3 95l180-5-19 4 259-2-117 6 24 3-174-3 16-2z" fill="#586357" opacity=".52"/>
+</svg>

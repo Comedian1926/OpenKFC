@@ -1,0 +1,14 @@
+[
+ {"title": "东巷人家", "feet": [1227, 0, 1371], "yaw": 0.54, "pitch": -0.055, "phase": 1, "place": 8},
+ {"title": "北厢花棚", "feet": [-1264.1, 0, -3055.5], "yaw": 1.57, "pitch": -0.09, "phase": 1, "place": 8},
+ {"title": "竹篾成器", "feet": [-1506.6, 0, 875], "yaw": -1.08, "pitch": -0.14, "phase": 1, "place": 8},
+ {"title": "临窗染布", "feet": [-1506.65, 0, 881], "yaw": -1.15, "pitch": -0.07, "phase": 1, "place": 8},
+ {"title": "缸前酱香", "feet": [1227, 0, 1368.3], "yaw": 1.19, "pitch": -0.22, "phase": 1, "place": 8},
+ {"title": "矮墙柴篱", "feet": [-1507, 0, 901.7], "yaw": 1.03, "pitch": -0.045, "phase": 1, "place": 8},
+ {"title": "西南穿坊", "feet": [-1507, 0, 859], "yaw": 0, "pitch": -0.04, "phase": 1, "place": 8},
+ {"title": "细雨收衣", "feet": [-1507, 0, 850], "yaw": 0.93, "pitch": -0.07, "phase": 1, "place": 8, "weather": "drizzle"},
+ {"title": "夕照入巷", "feet": [-1232, 0, -2974], "yaw": -0.18, "pitch": 0, "phase": 2, "place": 8},
+ {"title": "夜归灯下", "feet": [-1264.1, 0, -3055.5], "yaw": 1.57, "pitch": -0.09, "phase": 3, "place": 8},
+ {"title": "州桥夜市", "place": 3, "phase": 3, "feet": [17.65, 0, 19.48], "yaw": 1.169, "pitch": -0.12, "zoom": 1.19},
+ {"title": "御街斜照", "place": 4, "phase": 1, "feet": [-2.3, 0, -39.9], "yaw": 0.095, "pitch": 0.006}
+]

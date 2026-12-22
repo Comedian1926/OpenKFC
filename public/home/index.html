@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101115">
+  <title>OpenKFC</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+<main class="app">
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+  </svg>
+  <section class="game" aria-label="OpenKFC">
+    <div class="stage">
+      <div class="stream"><img class="scene" src="bian.webp" alt="傍晚的汴河州桥"><img id="frame" alt="游戏试玩画面" hidden></div>
+      <header>
+        <div class="identity"><button class="brand" data-show="about" aria-label="关于 OpenKFC"><img src="openkfc.webp" alt="OpenKFC"></button><span id="mode">试玩回放</span></div>
+        <div class="menu">
+          <button data-show="wishes">许愿池</button>
+          <button class="start">进入游戏<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+        </div>
+      </header>
+      <section class="caption" aria-label="AI 工作动态">
+        <div class="heading">
+          <h1 id="task">汴河垂钓</h1>
+          <button id="history" data-show="timeline">AI 工作记录<svg><use href="#up"/></svg></button>
+          <button id="toggle" aria-label="暂停回放"><svg><use href="#pause"/></svg></button>
+        </div>
+        <div id="recent" aria-live="polite"></div>
+        <form class="composer">
+          <input name="title" aria-label="愿望" maxlength="42" placeholder="你想让 AI 接下来做什么？" autocomplete="off">
+          <button aria-label="许个愿望"><svg viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"/></svg></button>
+        </form>
+      </section>
+    </div>
+  </section>
+  <dialog id="timeline" aria-label="AI 工作记录"><h2>AI 工作记录</h2><small></small><ol></ol></dialog>
+  <dialog id="wishes" aria-label="许愿池">
+    <h2>许愿池</h2>
+    <div class="filters">
+      <button aria-pressed="true" data-filter="hot">热门</button>
+      <button aria-pressed="false" data-filter="new">最新</button>
+      <button aria-pressed="false" data-filter="mine">我的</button>
+      <button class="account" data-show="login">登录</button>
+    </div>
+    <div class="list"></div>
+    <small>原型演示 · 愿望与票数仅在本页有效</small>
+  </dialog>
+  <dialog id="login" aria-labelledby="account-title">
+    <h2 id="account-title">登录 OpenKFC</h2>
+    <p>游玩无需登录。登录后可以许愿、投票和跟踪进度。</p>
+    <button class="primary confirm">体验模拟登录</button>
+    <small>仅在本页演示，刷新后重置。</small>
+  </dialog>
+  <dialog id="compose" aria-labelledby="form-title">
+    <h2 id="form-title">许个愿望</h2>
+    <form>
+      <label>想在开封城里做什么？<input name="name" required maxlength="42" placeholder="比如，在州桥边开一家茶馆"></label>
+      <label>具体想法（选填）<textarea name="detail" maxlength="320" rows="4" placeholder="想在哪里、和谁一起、怎么玩？"></textarea></label>
+      <small>提交后会模拟 AI 评估和排队，不会向服务器发送数据。</small>
+      <button class="primary">提交愿望</button>
+    </form>
+  </dialog>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <h2 id="detail-title"></h2><p></p>
+    <h3>AI 进度 · 模拟</h3><ol></ol>
+    <button class="primary return">回到许愿池</button>
+  </dialog>
+  <dialog id="about" aria-label="关于项目">
+    <img class="about-title" src="title.svg" alt="OpenKFC">
+    <p>OpenKFC 的 KFC 取自 KaiFeng City。这款开放世界网页游戏参考历史舆图和《东京梦华录》，以 1∶1 城市尺度重建北宋开封。</p>
+    <p>游戏覆盖 100 平方公里，共有 145,825 栋街坊建筑。你可以策马穿过御街、登船夜游汴河，也可以帮药局跑一趟腿。</p>
+    <h3>愿望如何变成玩法？</h3>
+    <p>策划 AI 评估玩家愿望，结合票数、难度与可用资源安排开发。开发 AI 修改游戏，试玩 AI 独立验证结果。许愿和投票目前为本页演示。</p>
+    <a class="link" href="https://github.com/Comedian1926/OpenKFC" target="_blank" rel="noopener">访问 GitHub ↗</a>
+  </dialog>
+  <dialog id="local" aria-label="进入游戏"><h2>进入游戏</h2>
+    <p>独立预览不加载游戏。请在项目运行时打开 /home/index.html，点击「进入游戏」即可在页面内免登录游玩。</p>
+  </dialog>
+</main>
+<script src="home.js"></script>
+</body>
+</html>

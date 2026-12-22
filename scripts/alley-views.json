@@ -1,0 +1,14 @@
+[
+ {"title": "西南坊里", "feet": [-1485, 37, 937], "yaw": -0.54, "pitch": -0.58, "place": 8, "phase": 1, "flight": true},
+ {"title": "两院夹巷", "feet": [-1507, 0, 917], "yaw": 0, "pitch": 0.03, "place": 8, "phase": 1, "flight": false},
+ {"title": "东南巷口", "feet": [1227, 0, 1372], "yaw": 0, "pitch": 0.015, "place": 8, "phase": 1, "flight": false},
+ {"title": "东南转折", "feet": [1249, 47, 1411], "yaw": -0.35, "pitch": -0.79, "place": 8, "phase": 1, "flight": true},
+ {"title": "北坊斜阳", "feet": [-1232, 0, -2945], "yaw": 0, "pitch": 0.02, "place": 8, "phase": 2, "flight": false},
+ {"title": "北厢连巷", "feet": [-1190, 68, -2901], "yaw": -0.5, "pitch": -0.72, "place": 8, "phase": 1, "flight": true},
+ {"title": "巷口细雨", "feet": [-1507, 0, 917], "yaw": -0.08, "pitch": 0.08, "place": 8, "phase": 1, "flight": false, "weather": "drizzle"},
+ {"title": "灯下归家", "feet": [1227, 0, 1372], "yaw": 0.05, "pitch": 0.04, "place": 8, "phase": 3, "flight": false},
+ {"title": "西南跨坊", "feet": [-1497, 72, 942], "yaw": -0.14, "pitch": -0.72, "place": 8, "phase": 1, "flight": true},
+ {"title": "坊间远眺", "feet": [1235, 124, 1484], "yaw": -0.18, "pitch": -0.69, "place": 8, "phase": 1, "flight": true},
+ {"title": "州桥夜市", "place": 3, "phase": 3, "feet": [17.65, 0, 19.48], "yaw": 1.169, "pitch": -0.12, "zoom": 1.19},
+ {"title": "御街斜照", "place": 4, "phase": 1, "feet": [-2.3, 0, -39.9], "yaw": 0.095, "pitch": 0.006}
+]

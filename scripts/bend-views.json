@@ -1,0 +1,19 @@
+[
+  {"title":"西南街坊","place":8,"feet":[-1390,145.5,1037],"yaw":0,"pitch":-1.5707963267948966,"phase":1,"flight":true},
+  {"title":"五丈河斜岸","place":8,"feet":[-538,145.5,-657],"yaw":0,"pitch":-1.5707963267948966,"phase":1,"flight":true},
+  {"title":"东城墙下","place":8,"feet":[3480,145.5,-1280],"yaw":0,"pitch":-1.5707963267948966,"phase":1,"flight":true},
+  {"title":"五丈河 · 朝市","place":8,"feet":[-590.8804,0,-685.5728],"yaw":2.44,"pitch":0.092,"phase":1,"flight":false},
+  {"title":"五丈河 · 两岸纵览","place":8,"feet":[-638.313,54,-727.291],"yaw":2.219,"pitch":-0.47,"phase":1,"flight":true},
+  {"title":"五丈河 · 北岸灯影","place":8,"feet":[-497.9896,0,-639.2672],"yaw":-0.66,"pitch":0.078,"phase":3,"flight":false},
+  {"title":"汴河 · 东水门上游","place":8,"feet":[2860,140,461],"yaw":0,"pitch":-1.5707963267948966,"phase":1,"flight":true},
+  {"title":"金水河 · 西段","place":8,"feet":[-2186,105,-324],"yaw":0,"pitch":-1.5707963267948966,"phase":1,"flight":true},
+  {"title":"城南 · 曲巷","place":8,"feet":[1090,143,1391],"yaw":0,"pitch":-1.5707963267948966,"phase":1,"flight":true},
+  {"title":"城北 · 旧坊","place":8,"feet":[-1270,91,-2856],"yaw":-0.41,"pitch":-0.95,"phase":1,"flight":true},
+  {"title":"五丈河 · 雨后西眺","place":8,"feet":[-503.2708,1,-619.0531],"yaw":-1.327,"pitch":-0.052,"phase":2,"flight":true,"weather":"drizzle"},
+  {"title":"五丈河 · 远厢","place":8,"feet":[-966.845,133,-982.54],"yaw":2.219,"pitch":-0.24,"phase":1,"flight":true},
+  {"title":"州桥夜市","place":3,"phase":3,"feet":[17.65,0,19.48],"yaw":1.169,"pitch":-0.12,"zoom":1.19},
+  {"title":"御街斜照","place":4,"phase":1,"feet":[-2.3,0,-39.9],"yaw":0.095,"pitch":0.006},
+  {"title":"五丈河 · 舟楫","place":8,"feet":[-516.84,0,-651.48],"yaw":3.138,"pitch":-0.276,"phase":1,"flight":false},
+  {"title":"挑布晾衣","feet":[1946.46538,0,2051.15629],"yaw":-0.3409,"pitch":-0.16,"phase":1,"place":8,"zoom":1.26},
+  {"title":"小雨收衣","feet":[1031.99483,0,-1396.71006],"yaw":2.91803,"pitch":-0.16,"phase":1,"place":8,"zoom":1.26,"weather":"drizzle"}
+]

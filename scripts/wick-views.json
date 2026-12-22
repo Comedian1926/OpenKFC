@@ -1,0 +1,14 @@
+[
+ {"title": "东巷晚灯", "feet": [1227, 0, 1371], "yaw": 0.54, "pitch": -0.055, "phase": 3, "place": 8},
+ {"title": "竹器人家", "feet": [-1506.6, 0, 875], "yaw": -1.08, "pitch": -0.14, "phase": 3, "place": 8},
+ {"title": "西南灯巷", "feet": [-1507, 0, 859], "yaw": 0, "pitch": -0.04, "phase": 3, "place": 8},
+ {"title": "雨夜归途", "feet": [-1507, 0, 850], "yaw": 0.93, "pitch": -0.07, "phase": 3, "place": 8, "weather": "drizzle"},
+ {"title": "北厢花棚", "feet": [-1231.6, 0, -2984], "yaw": -0.99, "pitch": -0.09, "phase": 3, "place": 8},
+ {"title": "北厢楼灯", "feet": [-951, 9, -2617], "yaw": -2.16, "pitch": -0.06, "phase": 3, "place": 8, "flight": true},
+ {"title": "东厢万家", "feet": [2183, 16, 1897], "yaw": -0.74, "pitch": -0.19, "phase": 3, "place": 8, "flight": true},
+ {"title": "西南屋脊", "feet": [-1322, 7, 1244], "yaw": 0.53, "pitch": -0.16, "phase": 3, "place": 8, "flight": true},
+ {"title": "绫罗夜市", "feet": [2211.6368382927726, 0, 1899.1957073676167], "yaw": -3.3838012406994133, "pitch": 0.123, "phase": 3, "place": 8},
+ {"title": "夕照入巷", "feet": [-1232, 0, -2974], "yaw": -0.18, "pitch": 0, "phase": 2, "place": 8},
+ {"title": "州桥夜市", "place": 3, "phase": 3, "feet": [17.65, 0, 19.48], "yaw": 1.169, "pitch": -0.12, "zoom": 1.19},
+ {"title": "御街斜照", "place": 4, "phase": 1, "feet": [-2.3, 0, -39.9], "yaw": 0.095, "pitch": 0.006}
+]

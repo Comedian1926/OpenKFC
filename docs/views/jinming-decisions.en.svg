@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 800 450" role="img" aria-labelledby="jinming-decisions-en-title jinming-decisions-en-desc" xml:lang="en" font-family="Arial, 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <title id="jinming-decisions-en-title">Maximum total distance by second move</title>
+  <desc id="jinming-decisions-en-desc">After rowing on turn one, switching lanes caps the distance at 31 zhang under A and is required to exceed 31 under C.</desc>
+  <rect x="0" y="0" width="800" height="450" fill="#fff"/>
+  <rect x="0" y="0" width="800" height="450" fill="#FAF8F5"/>
+  <text x="33" y="54" font-size="35" text-anchor="start" fill="#231F1D" font-weight="700">Maximum distance</text>
+  <text x="765" y="52" font-size="26" text-anchor="end" fill="#504942">zhang</text>
+  <text x="33" y="113" font-size="27" text-anchor="start" fill="#504942" font-weight="700">Turn 2</text>
+  <text x="335" y="113" font-size="27" text-anchor="middle" fill="#504942" font-weight="700">Pattern A</text>
+  <rect x="252" y="135" width="166" height="70" fill="#F6D8CB"/>
+  <text x="335" y="183" font-size="38" text-anchor="middle" fill="#A23420" font-weight="700">33</text>
+  <rect x="252" y="211" width="166" height="70" fill="#F6D8CB"/>
+  <text x="335" y="259" font-size="38" text-anchor="middle" fill="#A23420" font-weight="700">33</text>
+  <rect x="252" y="287" width="166" height="70" fill="#E6E0DA"/>
+  <text x="335" y="335" font-size="38" text-anchor="middle" fill="#504942" font-weight="700">31</text>
+  <text x="508" y="113" font-size="27" text-anchor="middle" fill="#504942" font-weight="700">Pattern B</text>
+  <rect x="425" y="135" width="166" height="70" fill="#F6D8CB"/>
+  <text x="508" y="183" font-size="38" text-anchor="middle" fill="#A23420" font-weight="700">33</text>
+  <rect x="425" y="211" width="166" height="70" fill="#A23420"/>
+  <text x="508" y="259" font-size="38" text-anchor="middle" fill="#fff" font-weight="700">35</text>
+  <rect x="425" y="287" width="166" height="70" fill="#F6D8CB"/>
+  <text x="508" y="335" font-size="38" text-anchor="middle" fill="#A23420" font-weight="700">33</text>
+  <text x="681" y="113" font-size="27" text-anchor="middle" fill="#504942" font-weight="700">Pattern C</text>
+  <rect x="598" y="135" width="166" height="70" fill="#E6E0DA"/>
+  <text x="681" y="183" font-size="38" text-anchor="middle" fill="#504942" font-weight="700">31</text>
+  <rect x="598" y="211" width="166" height="70" fill="#E6E0DA"/>
+  <text x="681" y="259" font-size="38" text-anchor="middle" fill="#504942" font-weight="700">31</text>
+  <rect x="598" y="287" width="166" height="70" fill="#F6D8CB"/>
+  <text x="681" y="335" font-size="38" text-anchor="middle" fill="#A23420" font-weight="700">33</text>
+  <text x="33" y="180" font-size="30" text-anchor="start" fill="#231F1D" font-weight="700">Row</text>
+  <text x="33" y="256" font-size="30" text-anchor="start" fill="#231F1D" font-weight="700">Sprint</text>
+  <text x="33" y="332" font-size="30" text-anchor="start" fill="#231F1D" font-weight="700">Switch lanes</text>
+  <path d="M33 378H765" fill="none" stroke="#CFC5BD" stroke-width="2" stroke-linejoin="round"/>
+  <text x="33" y="423" font-size="26" text-anchor="start" fill="#504942">Rival finishes at 31 zhang. A tie counts as a loss.</text>
+</svg>
