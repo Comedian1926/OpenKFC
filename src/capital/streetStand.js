@@ -19,9 +19,55 @@ export function streetStand({homes,materials,obstacle,structures}){
   }
   // Plinth, dressed curb and a flush landing. Clear the full six-metre road.
   m.box(0,.637,0,9.85,1.354,6.96,0xab9b80,'lime')
-  m.box(0,.143,0,10.08,.31,7.12,0x8c8371,'stone')
+  // Keep the landing and the rear intact. Recess only the street-facing
+  // strip so the joints between the facing stones have a solid dark bed.
+  function frontCourse(half,depth,y,height,inner,cuts,colors,bed,edge){
+    const strip=.12,front=-depth,back=front+strip
+    m.box(0,y,strip/2,half*2,height,depth*2-strip,colors[0],'stone')
+    m.box(0,y,front+strip/2,inner*2,height,strip,colors[0],'stone')
+    for(const s of sides){
+      const span=half-inner
+      m.box(s*(inner+span/2),y-.008,back-.037,span,height-.016,.074,bed,'stone')
+      let start=inner
+      for(const [i,end] of cuts.entries()){
+        const left=start+(i===0?0:.019),right=end-(end===half?0:.019)
+        const u=s*(left+right)/2,w=right-left
+        const tint=colors[i%colors.length]
+        const setback=i%2?.009:0
+        const face=front+setback
+        m.box(u,y-edge/2,(face+back)/2,w,height-edge,back-face,tint,'stone')
+        // A narrow sloping arris catches daylight above the rough face.
+        const a=u-w/2,b=u+w/2,top=y+height/2
+        m.quad('stone',0xc5b79d,[b,top-edge,face],[a,top-edge,face],
+          [a,top,face+edge],[b,top,face+edge],[0,0,w*.48,edge*1.414])
+        m.box(u,top-edge/2,(face+edge+back)/2,w,edge,back-face-edge,tint,'stone')
+        for(const side of sides){
+          const x=u+side*w/2
+          const p=[x,top-edge,face],q=[x,top-edge,face+edge],r=[x,top,face+edge]
+          if(side>0)m.quad('stone',tint,p,r,q,q)
+          else m.quad('stone',tint,p,q,r,r)
+        }
+        start=end
+      }
+    }
+  }
+  frontCourse(5.04,3.56,.143,.31,1.94,[2.74,3.69,4.53,5.04],
+    [0x8c8371,0x978c78,0x887f70,0xa09480],0x554e44,.038)
   m.box(0,1.262,0,10.04,.117,7.11,0x85755d,'stone')
-  m.box(0,1.37,0,10.2,.14,7.2,stone,'stone')
+  frontCourse(5.1,3.6,1.37,.14,1.94,[2.64,3.47,4.32,5.1],
+    [stone,0xb9ac94,0xa39783,0xb4a78e],0x594f42,.032)
+  for(const s of sides){
+    // Recessed neck below the coping and a projecting foot above the curb.
+    m.box(s*3.49,1.191,-3.505,3.04,.052,.092,0x716451,'stone')
+    m.box(s*3.485,.332,-3.51,3.03,.068,.094,0xa99c85,'stone')
+    // Alternate long and short returns around each street corner.
+    for(let row=0;row<3;row++){
+      const y=.498+row*.264,w=row===1?.34:.49,d=row===1?.49:.34
+      const tint=[0xa89a83,0x968a76,0xb0a18a][row]
+      m.box(s*(5.01-w/2),y,-3.495,w,.25,.108,tint,'stone')
+      m.box(s*4.969,y,-3.441+d/2,.082,.25,d,tint,'stone')
+    }
+  }
   block(0,0,10.2,7.2,floor)
   for(let i=0;i<7;i++){
     const v=-3.6-(6.5-i)*.34,h=(i+1)*.18
@@ -35,8 +81,11 @@ export function streetStand({homes,materials,obstacle,structures}){
   }
   for(const s of sides){
     m.beam([s*1.78,.354,-5.99],[s*1.78,1.636,-3.57],.293,.125,stone,'stone',true)
-    for(const u of [-4.66,-2.15,2.15,4.66])m.box(u,.78,s*3.462,.27,.96,.155,stone,'stone')
+    for(const u of (s<0?[-2.15,2.15]:[-4.66,-2.15,2.15,4.66])){
+      m.box(u,.78,s*3.462,.27,.96,.155,stone,'stone')
+    }
     for(let j=-5;j<=5;j++){
+      if(s<0&&Math.abs(j*.88)>1.94)continue
       m.box(j*.88,1.369,s*3.601,.016,.124,.009,0x746956,'detail:stone')
     }
     for(const v of [-3.17,0,3.17])m.box(s*4.906,.78,v,.157,.96,.28,stone,'stone')
