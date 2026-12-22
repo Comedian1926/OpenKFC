@@ -82,7 +82,22 @@ function gate(m,block){
   }
   m.box(0,3.414,-.03,3.53,.688,.44,lacquer)
   m.box(0,3.128,.198,3.65,.13,.19,dark)
-  for(const u of [-1.12,-.41,.41,1.12])m.box(u,3.34,.26,.174,.154,.24,oak)
+  // Bed each square shoulder in the lintel at z=.19, clear of the lower rail.
+  // Carry the grain along the tapered cheeks and across the broad bevel.
+  for(const u of [-1.12,-.41,.41,1.12]){
+    const y=3.38
+    m.box(u,y,.206,.32,.32,.056,dark)
+    const square=(r,z)=>[[u-r,y-r,z],[u+r,y-r,z],[u+r,y+r,z],[u-r,y+r,z]]
+    const root=square(.14,.23),rim=square(.13,.43),end=square(.094,.478)
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,shade=i===0 ? .72 : 1
+      m.quad('wood',0x995d35,root[i],root[j],rim[j],rim[i],
+        [0,0,0,.28,.1,.27,.1,.01],shade)
+      m.quad('wood',0xbc7c49,rim[i],rim[j],end[j],end[i],
+        [.1,.01,.1,.27,.13,.234,.13,.046],shade)
+    }
+    m.quad('wood',0xe9ba83,...end,[0,0,.094,.188])
+  }
   block(0,0,3.53,.48,3.82,3.07)
   roof(m,block,7.83,3.16,4.24,1.78,281)
 }
