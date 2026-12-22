@@ -116,10 +116,32 @@ function watch(m,block){
 function well(m){
   m.box(0,.04,0,4.32,.08,3.4,stone,'stone')
   m.lathe(0,.08,0,[[1,0],[.92,.19],[.92,.7],[1,.72],[1,.89],[.71,.89],[.71,0]],0x938b7d,'stone',10)
-  for(let i=0;i<10;i++){
-    const a=i*Math.PI/5,b=a+Math.PI/5
-    const pt=t=>[.855*Math.sin(t),.985,.855*Math.cos(t)]
-    m.beam(pt(a+.011),pt(b-.011),.29,.064,i%2?0x998f7f:0x867e70,'stone',true)
+  // Follow both decagons of the well body. Equal setbacks along the
+  // chords keep each radial joint 20 mm wide from the bore to the rim.
+  const count=10,step=2*Math.PI/count,inset=.01/Math.cos(step/2)
+  const bed=.08+.89,crown=.985+.064/2,groove=crown-.008
+  for(let i=0;i<count;i++){
+    const a=i*step,b=((i+1)%count)*step,mid=a+step/2
+    const dx=Math.cos(mid),dz=-Math.sin(mid)
+    const section=(angle,offset,y)=>{
+      const sx=Math.sin(angle),sz=Math.cos(angle)
+      const point=(r,h)=>[r*sx+offset*dx,h,r*sz+offset*dz]
+      return [point(1,bed),point(1,y),point(.71,y),point(.71,bed)]
+    }
+    // Outer return, upper face and inner return meet the existing bed.
+    const strip=(left,right,tint)=>{
+      for(let k=0;k<3;k++){
+        const face=[left[k],right[k],right[k+1],left[k+1]]
+        const uv=face.flatMap(([x,y,z])=>k===1?
+          [(1+x)*.5,(1-z)*.5]:[(1+x*dx+z*dz)*.5,y-bed])
+        m.quad('stone',tint,...face,uv)
+      }
+    }
+    const left=section(a,inset,crown),right=section(b,-inset,crown)
+    // The two recessed halves share the exact corner with the next stone.
+    strip(section(a,0,groove),left,0x625b50)
+    strip(left,right,i%2?0x998f7f:0x867e70)
+    strip(right,section(b,0,groove),0x625b50)
   }
   m.lathe(0,.23,0,[[.72,0],[0,0]],0x44655c,'glaze',10)
   for(const s of sides){
