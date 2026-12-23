@@ -151,13 +151,28 @@ const drawings={
     }
     lamp(m,shift-1.046,2.967,.614,.887)
   },
-  scroll(m,a,{at,shift,span}){
+  scroll(m,a,{at,shift,span},plotId){
     board(m,shift,2.916,1.721,'書畫',a,'墨香阁')
     hood(m,at,3.188,3.21,1.126,.328,.161,green)
+    const offset=span*.413,armY=2.701,armZ=.347
+    const y=1.619,z=.327,w=.637,h=1.882
+    const top=y+h*.49
+    // The temple shop has its hood beyond the right scroll. Exclude Panlou.
+    const templeBooks=at>shift+offset && plotId!==1471456079
     for(const s of hands){
-      const x=shift+s*span*.413
-      strut(m,x,2.701,.347,oak)
-      painting(m,x,1.619,.327,.637,1.882,s===1?2:0)
+      const x=shift+s*offset
+      strut(m,x,armY,armZ,oak)
+      painting(m,x,y,z,w,h,s===1?2:0)
+      if(!templeBooks)continue
+      // Seat the knot on the lower edge of the projecting gilt cap.
+      const knot=[x,armY-.062,armZ+.084]
+      m.box(...knot,.068,.062,.08,linen)
+      for(const side of hands){
+        // Wrap the exposed roller ends, clear of the mounted silk.
+        const u=x+side*(w*.5+.036)
+        m.box(u,top,z,.048,.088,.09,gold)
+        m.beam(knot,[u,top+.026,z+.026],.026,.032,linen)
+      }
     }
     for(let j=0;j<5;j++)m.box(at+(j-2)*.255,1.176,.126,.023,.348-.048*Math.abs(j),.032,dark)
     m.box(at+.768,.647,.107,.436,.069,.361,dark)
