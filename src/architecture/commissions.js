@@ -210,9 +210,11 @@ const drawings={
     rod(m,mid,railY,.494,railWidth,.074,dark)
     for(const s of hands)strut(m,mid+s*support,3.32,.477,dark)
     for(let i=-3;i<=3;i++){
-      const x=mid+i*pitch,t=cos(i)
-      const y=2.822-.029*t,h=.61+.058*t
-      rod(m,x,3.128,.49,.566,.033,reed)
+      // Shift the last gallery hanger right and lower its scroll clear of the carved beam end.
+      const cornerOffset=gallery&&i===3 ? .12 : 0
+      const x=mid+i*pitch+cornerOffset,t=cos(i)
+      const y=2.822-.029*t-cornerOffset,h=.61+.058*t
+      rod(m,x,3.128-cornerOffset,.49,.566,.033,reed)
       if(gallery){
         // Follow the actual upper roller height used by painting().
         const top=y+h*.49
