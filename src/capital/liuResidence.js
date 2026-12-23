@@ -746,11 +746,28 @@ export function liuResidence({homes,materials,obstacle,structures}){
     }
     m.box(0,3.362,0,5.47,.684,2.33,red)
     block(0,0,5.47,2.33,5.15,3.02)
-    // Unlettered private lintel. A carved grille lights the gate passage.
-    m.box(0,3.344,1.178,3.16,.51,.074,dark)
-    for(let i=-6;i<=6;i++){
-      const x=i*.227
-      for(const s of sides)m.beam([x-.112,3.34+s*.184,1.236],[x+.112,3.34-s*.184,1.236],.036,.043,0xa7794c,'wood',true)
+    // Unlettered lintel. Fit the rails between full-height end stiles.
+    const mid=3.344,halfW=1.47,halfH=.175
+    m.box(0,mid,1.178,3.16,.51,.074,dark)
+    const frame=0x985f3a,trim=0xbf8852
+    const bead=.026,bx=halfW+.01,by=halfH+.01
+    for(const s of sides){
+      m.box(s*(halfW+.05),mid,1.245,.1,.5,.094,frame)
+      m.box(0,mid+s*(halfH+.0375),1.24,2*halfW,.075,.084,frame)
+      // A narrow raised timber bead follows the inside of the frame.
+      m.box(s*(bx+bead/2),mid,1.292,bead,2*(by+bead),.026,trim)
+      m.box(0,mid+s*(by+bead/2),1.285,2*bx,bead,.028,trim)
+    }
+    // Extend each diagonal into the rails while keeping its slope.
+    // Stagger the two faces at the crossings over the dark backing.
+    const cells=13,pitch=2*halfW/cells
+    const rise=halfH+.02,run=pitch*rise/(2*halfH)
+    for(let i=0;i<cells;i++){
+      const x=(i+.5)*pitch-halfW
+      for(const s of sides){
+        const z=1.234+s*.005
+        m.beam([x-run,mid+s*rise,z],[x+run,mid-s*rise,z],.056,.044,s>0?0xc28c56:0xb37d4b)
+      }
     }
     cover(m,6.93,4.12,3.74,1.41)
   })
