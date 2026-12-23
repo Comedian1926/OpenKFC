@@ -43,10 +43,35 @@ function rail(m,w,y,z){
   }
 }
 function pail(m,x,z){
-  m.lathe(x,.07,z,[[.22,0],[.29,.55],[.25,.55],[.19,.06],[0,.06]],oak,'wood',12)
-  for(const h of [.16,.52])m.lathe(x,h,z,[[.224+h*.13,0],[.23+h*.13,.047]],0x40382f,'wood',12)
-  for(const s of sides)m.box(x+.26*s,.65,z,.04,.48,.065,dark)
-  m.box(x,.88,z,.57,.056,.055,oak)
+  const base=.07,shoulder=.525,rim=.22+.07*shoulder/.55
+  const staves=[0xf3c184,0xc18750,0xffd796,0xd59b5e]
+  // Pale cut wood around the mouth, with a darker return into the empty pail.
+  m.lathe(x,base,z,[[.248,.534],[.19,.06],[0,.06]],0x805033,'wood',12)
+  m.lathe(x,base,z,[[rim,shoulder],[.29,.55],[.25,.55],[.248,.534]],0xffe6b3,'wood',12)
+  // Divide each original chord into a joint and a stave. Both meet the
+  // same rim and carry the grain vertically along the tapered wall.
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,b=(i+1)*Math.PI/6
+    const ax=Math.sin(a),az=Math.cos(a),bx=Math.sin(b),bz=Math.cos(b)
+    const point=(t,r,h)=>[x+r*(ax+(bx-ax)*t),base+h,z+r*(az+(bz-az)*t)]
+    function strip(left,right,tint){
+      const u=(i+left)*.132,v=(i+right)*.132
+      m.quad('wood',tint,point(left,.22,0),point(right,.22,0),
+        point(right,rim,shoulder),point(left,rim,shoulder),
+        [0,u,0,v,.25,v,.25,u])
+    }
+    strip(0,.12,0x673d25)
+    strip(.12,1,staves[i%staves.length])
+  }
+  // Keep the original hoop heights and outer radii. The worn upper
+  // bevel catches the sky while the iron face separates the boards.
+  for(const h of [.16,.52]){
+    const r=.23+h*.13
+    m.lathe(x,h,z,[[r-.024,0],[r-.006,0],[r,.034]],0x4c4e50,'iron',12)
+    m.lathe(x,h,z,[[r,.034],[r-.005,.047],[r-.02,.047]],0xd6d2c2,'iron',12)
+  }
+  for(const s of sides)m.box(x+.26*s,.65,z,.04,.48,.065,0xf5c787)
+  m.box(x,.88,z,.57,.056,.055,0xffe4ad)
 }
 function wall(m,w,h){
   m.box(0,h/2,0,w,h,.35,white,'lime')
