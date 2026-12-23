@@ -664,6 +664,60 @@ function cookroom(m,block){
   block(-.591,-1.207,1.742,.389,2.359,1.613)
 }
 
+// A mitred wooden bead with an open centre and darker cut edges.
+// Local +Z faces the street, inside the depth of the masonry reveal.
+function westDiamond(m,x,y,front){
+  const ring=(r,z)=>[[x+r,y,z],[x,y+r,z],[x-r,y,z],[x,y-r,z]]
+  const outer=ring(.118,front+.012),inner=ring(.064,front+.012)
+  const rearOuter=ring(.124,.012),rearInner=ring(.058,.012)
+  function strip(a,b,col,length,width){
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4
+      m.quad('wood',col,a[i],a[j],b[j],b[i],[0,0,length,width])
+    }
+  }
+  strip(outer,inner,0xe8b975,.083,.038)
+  strip(inner,rearInner,oak,.045,front)
+  strip(rearInner,rearOuter,dark,.041,.047)
+  strip(rearOuter,outer,0xa56c3e,.088,front)
+}
+
+function westLattice(m,u){
+  const mid=1.548,w=2.18,h=.998
+  const rows=[[],[]]
+  let front=.04
+  // Keep the shared grille intact. Measure its local sloping members
+  // and the front of the rails while writing the original geometry.
+  const grille={...m,
+    box(x,y,z,width,height,depth,...style){
+      front=Math.max(front,z+depth/2)
+      m.box(x,y,z,width,height,depth,...style)
+    },
+    beam(a,b,depth,...style){
+      m.beam(a,b,depth,...style)
+      if(a[2]!==b[2])return
+      front=Math.max(front,a[2]+depth/2)
+      if(a[0]===b[0]||a[1]===b[1])return
+      const y=(a[1]+b[1])/2
+      rows[y<mid?0:1].push([(a[0]+b[0])/2,y])
+    }
+  }
+  screen(grille,u,mid,0,w,h,7,2)
+  // Register the four flowers of each course from left to right.
+  // The aperture proportions also define the layout for a plain grille.
+  for(const [i,row] of rows.entries()){
+    row.sort((a,b)=>a[0]-b[0])
+    const count=row.length/4
+    for(let j=0;j<4;j++){
+      const marks=row.slice(j*count,(j+1)*count)
+      const centre=(k,base)=>marks.length?marks.reduce((sum,p)=>sum+p[k],0)/marks.length:base
+      const x=centre(0,u+(j-1.5)*w*.18)
+      const y=centre(1,mid+sides[i]*h*.25)
+      westDiamond(m,x,y,front)
+    }
+  }
+}
+
 function boundary(m,x,z,w,d){
   const side=w>d?0:3,length=Math.max(w,d),edge=length/2
   m.face(side,x,z)
@@ -686,7 +740,7 @@ function boundary(m,x,z,w,d){
         m.box(u,1.548+k*.303,0,2.16,.041,.132,red)
       }
       for(let i=-8;i<=8;i++)m.box(u+i*.118,1.548,0,.025,1,.052,oak)
-    }else screen(m,u,1.548,0,2.18,.998,7,2)
+    }else westLattice(m,u)
   }else m.box(0,1.21,0,length,2.42,.31,plaster,'lime')
   m.box(0,.224,0,length+.07,.448,.411,ash,'stone')
   m.box(0,.461,0,length+.08,.074,.463,0x766954,'stone')
