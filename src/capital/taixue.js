@@ -34,12 +34,14 @@ function post(m,x,z,h){
   m.lathe(x,.19,z,[[.17,0],[.145,h-.19]],red,'wood',12)
   corbel(m,x,h-.22,z,true,false)
 }
-function rail(m,w,y,z){
-  for(const h of [.17,.84])m.box(0,y+h,z,w,.105,.11,red)
-  for(let j=0;j<=6;j++){
-    const x=w*(j/6-.5)
-    m.box(x,y+.48,z,.11,.96,.11,oak)
-    if(j<6)railPattern(m,x+w/12,y,z,w/6,true)
+function rail(m,w,y,z,sharedStart=null){
+  const left=sharedStart??-w/2,right=w/2
+  const span=right-left,center=(left+right)/2,bays=sharedStart===null?6:5
+  for(const h of [.17,.84])m.box(center,y+h,z,span,.105,.11,red)
+  for(let j=0;j<=bays;j++){
+    const x=center+span*(j/bays-.5)
+    if(j>0||sharedStart===null)m.box(x,y+.48,z,.11,.96,.11,oak)
+    if(j<bays)railPattern(m,x+span/(2*bays),y,z,span/bays,true)
   }
 }
 function pail(m,x,z){
@@ -126,7 +128,8 @@ function watch(m,block){
         corbel(m,x,13.43,2.42,true,false)
       }
     }
-    if(i!==1)rail(m,7,10.27,3.48)
+    // Face 2 reverses X. Share the side post at (2.462,-3.48) from watchStairs.
+    if(i!==1)rail(m,7,10.27,3.48,i===2?-2.462:null)
     m.box(0,13.44,2.47,5.3,.33,.34,red)
   }
   m.face(0)
