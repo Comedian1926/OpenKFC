@@ -14,9 +14,12 @@ import {table,porcelain} from '../architecture/shops.js'
 const oak=0x69422d, dark=0x39271f, red=0x78362a, ash=0x998c79, plaster=0xd6c9aa
 const brass=0xb28a52, paper=0xe0c897, green=0x41635d
 const sides=[-1,1]
-function post(m,x,z,h){
+function post(m,x,z,h,foot=.16){
   columnBase(m,x,0,z,true)
-  m.lathe(x,.16,z,[[.16,0],[.131,h-.16]],red,'wood',12)
+  // Trim the original taper without shifting the timber grain or the head.
+  const rise=h-.16,cut=foot-.16
+  const radius=.16-(.16-.131)*cut/rise
+  m.lathe(x,.16,z,[[radius,cut],[.131,rise]],red,'wood',12)
   corbel(m,x,h-.21,z,true,false)
 }
 function cover(m,w,d,h,r,style='slate'){
@@ -752,12 +755,22 @@ export function liuResidence({homes,materials,obstacle,structures}){
   part('刘廉访宅',-189.25,42,3,(m,block)=>{
     sill(m,block,2.89,0,.234,0x878277)
     for(const s of sides){
-      for(const z of [-1.09,1.09])post(m,s*2.02,z,3.74)
-      // The plain stone shoe carries the gate post and the iron-bound leaf.
+      const x=s*2.02,z=1.09,foot=.463
+      post(m,x,-z,3.74)
+      post(m,x,z,3.74,foot)
+      // A capped stone core carries the shaft even when the base trim is culled.
+      m.lathe(x,0,z,[[.19,.274],[.16,.424],[.171,foot],[0,foot]],ash,'stone',8)
       m.box(s*2.17,1.699,0,1.03,2.842,1.84,red)
-      m.box(s*2.17,.104,0,1.103,.208,1.916,0x736e61,'stone')
-      m.box(s*2.17,.232,0,1.061,.048,1.865,0x595445,'stone')
-      m.box(s*2.17,.268,0,1.096,.041,1.91,0xa39781,'stone')
+      // Continue each course of the shoe under the street-facing post only.
+      for(const [y,w,h,d,col,r] of [
+        [.104,1.103,.208,1.916,0x736e61,.209],
+        [.232,1.061,.048,1.865,0x595445,.19],
+        [.268,1.096,.041,1.91,0xa39781,.209]
+      ]){
+        m.box(s*2.17,y,0,w,h,d,col,'stone')
+        const back=d/2,front=z+r
+        m.box(x,y,(back+front)/2,2*r,h,front-back,col,'stone')
+      }
       m.box(s*1.55,.075,.389,.183,.15,.153,0x4a4038,'stone')
       for(let i=0;i<4;i++)m.box(s*1.55,.41+i*.68,.393,.15,.085,.024,0x493e32,'stone')
       m.box(s*1.55,1.46,-.41,.145,2.92,1.59,oak)
