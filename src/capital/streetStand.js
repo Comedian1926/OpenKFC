@@ -225,14 +225,48 @@ export function streetStand({homes,materials,obstacle,structures}){
   block(0,0,roof.hw*2,roof.hd*2,eave+roof.rise+.42,4.45,roof)
 
   // A person approaching from the street sees open bays, not a shop counter.
+  function streetDiamond(x,pitch){
+    // Four mitred timbers meet the rails at their upper and lower tips.
+    // Leave the centre and the spaces beside the posts completely open.
+    const y=floor+.473,rx=pitch*.32,ry=.314
+    const ring=(r,z)=>[[x+rx*r,y,z],[x,y+ry*r,z],
+      [x-rx*r,y,z],[x,y-ry*r,z]]
+    const front=ring(1,.029),back=ring(1,-.029)
+    const inner=ring(.68,.029),rearInner=ring(.68,-.029)
+    const run=Math.hypot(rx,ry)*.48
+    for(let i=0;i<4;i++){
+      const k=(i+1)%4,uv=[i*run,0,(i+1)*run,.058]
+      m.quad('wood',0xeec487,front[i],front[k],inner[k],inner[i],uv)
+      m.quad('wood',0xc18956,back[k],back[i],rearInner[i],rearInner[k],uv)
+      m.quad('wood',0xb77443,back[i],back[k],front[k],front[i],uv)
+      m.quad('wood',0x995731,inner[i],inner[k],rearInner[k],rearInner[i],uv)
+    }
+  }
   function balustrade(side,u,v,w,count){
     m.face(side,u,v)
-    for(const h of [.143,.819])m.box(0,floor+h,0,w,.097,.113,red)
-    for(let j=0;j<=count;j++){
-      const a=w*(j/count-.5)
-      m.box(a,floor+.482,0,.102,.938,.11,elm)
-      m.box(a,floor+.949,0,.136,.069,.133,ochre)
-      if(j<count)railPattern(m,a+w/count/2,floor,0,w/count,true)
+    if(side===2){
+      // Local +X points toward world -X. Start at the existing side-rail
+      // corner post and stop the inner cap two metres from the centreline.
+      const inward=Math.sign(u),inset=.113
+      const span=w-inset,pitch=span/count,centre=-inward*inset/2
+      // A projecting handrail above a darker neck, with a separate sill.
+      m.box(centre,floor+.143,.005,span,.096,.088,0xd48b53)
+      m.box(centre,floor+.788,.005,span,.066,.082,0xad5234)
+      m.box(centre,floor+.839,.005,span,.064,.096,0xe8b574)
+      for(let j=1;j<=count;j++){
+        const a=inward*(j*pitch-w/2)
+        m.box(a,floor+.464,0,.112,.928,.13,0xc56842)
+        m.box(a,floor+.949,0,.136,.069,.136,0xe8bc81)
+        streetDiamond(a-inward*pitch/2,pitch)
+      }
+    }else{
+      for(const h of [.143,.819])m.box(0,floor+h,0,w,.097,.113,red)
+      for(let j=0;j<=count;j++){
+        const a=w*(j/count-.5)
+        m.box(a,floor+.482,0,.102,.938,.11,elm)
+        m.box(a,floor+.949,0,.136,.069,.133,ochre)
+        if(j<count)railPattern(m,a+w/count/2,floor,0,w/count,true)
+      }
     }
     block(u,v,side%2?.14:w,side%2?w:.14,floor+.99,floor)
     m.face(0)
