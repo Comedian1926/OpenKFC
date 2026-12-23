@@ -40,11 +40,22 @@ function lattice(m,block,x,z,w,b,h){
   block(x,z,w,.19,h)
 }
 // A gauze shade on a bamboo frame. Shorten the drop under low passage beams.
-function lamp(m,x,z,y){
+function lamp(m,x,z,y,beamBottom=null){
   const k=Math.min(1,(y-2.11)/1.14)
   const base=y-.856*k,frame=0x61361f
   const profile=[[.125,0],[.208,.094],[.208,.451],[.125,.547]]
-  m.box(x,y-.15*k,z,.026*k,.30*k,.026*k,dark)
+  if(beamBottom===null){
+    m.box(x,y-.15*k,z,.026*k,.30*k,.026*k,dark)
+  }else{
+    // Keep the original foot inside the shade cap. The gate lamp axis
+    // sits 15 mm ahead of the beam face, so the seat reaches back into it.
+    const foot=y-.30*k,seat=beamBottom-.04,length=seat-foot
+    m.box(x,seat+.06,z-.04,.24,.12,.26,brass,'stone')
+    for(const s of sides)m.box(x+s*.08,seat+.06,z+.09,.038,.038,.022,deep,'stone')
+    // Flared collars overlap the cap below and the socket above.
+    m.lathe(x,foot,z,[[.07,0],[.07,.043],[.031,.075],
+      [.031,length-.07],[.07,length-.035],[.07,length+.02]],0xe9ba83,'stone',10)
+  }
   m.lathe(x,base,z,profile.map(([r,h])=>[r*k,h*k]),0xd6945c,'lantern',10)
   // Ten narrow ribs meet the upper and lower caps without crossing the shade.
   for(let i=0;i<10;i++){
@@ -83,7 +94,9 @@ function gate(m,block){
     for(const y of [.34,1.84,2.98])m.box(1.55*s,y,-.7,.093,.123,1.52,dark)
     dengStone(m,1.87*s)
     block(1.87*s,.47,.6,.6,.67)
-    lamp(m,s*2.61,1.58,3.69)
+    // Match the underside of the front beam in roof() without moving the shade.
+    const beamBottom=4.24-.244-.322/2
+    lamp(m,s*2.61,1.58,3.69,beamBottom)
   }
   m.box(0,3.414,-.03,3.53,.688,.44,lacquer)
   m.box(0,3.128,.198,3.65,.13,.19,dark)
