@@ -23,14 +23,15 @@ function strut(m,x,y,z,c){
   m.beam([x,y-.57,.053],[x,y-.027,z*.86],.072,.103,c)
   m.box(x,y,z+.084,.139,.124,.06,gold)
 }
-function board(m,x,y,w,text,art,style){
+function board(m,x,y,w,text,art,style,hangerInset=0){
   const h=.62
   m.box(x,y,.278,w+.145,h+.166,.173,dark)
   m.panel('plaque',x,y,.369,w,h,0xffffff,art.label(text,style))
   for(const s of hands){
     rod(m,x,y+s*.331,.389,w+.096,.032,gold)
     m.box(x+s*(w/2+.025),y,.39,.035,h+.063,.038,gold)
-    m.box(x+s*w*.337,y+.325,.189,.113,.244,.385,oak)
+    // Recess the street end while keeping the wall end fixed.
+    m.box(x+s*w*.337,y+.325,.189-hangerInset/2,.113,.244,.385-hangerInset,oak)
   }
 }
 function vertical(m,x,y,w,h,text,art,style,z=.263){
@@ -152,7 +153,8 @@ const drawings={
     lamp(m,shift-1.046,2.967,.614,.887)
   },
   scroll(m,a,{at,shift,span},plotId){
-    board(m,shift,2.916,1.721,'書畫',a,'墨香阁')
+    const hangerInset=plotId===1643658010 ? .04 : 0
+    board(m,shift,2.916,1.721,'書畫',a,'墨香阁',hangerInset)
     hood(m,at,3.188,3.21,1.126,.328,.161,green)
     const offset=span*.413,armY=2.701,armZ=.347
     const y=1.619,z=.327,w=.637,h=1.882
