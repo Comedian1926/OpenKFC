@@ -175,15 +175,47 @@ function well(m){
     m.beam([1.32*s,2.24,0],[.55*s,2.94,0],.14,.14,dark,'wood',true)
   }
   m.box(0,2.95,0,3.74,.21,.25,oak)
-  m.beam([-1.6,1.74,0],[1.74,1.74,0],.24,.24,oak,'wood',true)
+  // Hide the joint between the square shaft and its turned end inside the bearing.
+  const jointX=1.32
+  m.beam([-1.6,1.74,0],[jointX,1.74,0],.24,.24,oak,'wood',true)
   wellGear(m)
   for(const s of sides){
     m.box(s*1.32,.219,0,.326,.067,.316,dark)
     m.box(s*1.32,1.74,0,.352,.362,.392,red)
     m.box(s*1.32,2.769,0,.513,.151,.355,red)
   }
-  m.box(1.73,1.54,0,.094,.52,.098,dark)
-  m.box(1.88,1.31,0,.39,.076,.08,oak)
+  // Keep the original chamfered arm and expose the worn timber faces.
+  m.box(1.73,1.54,0,.094,.52,.098,0xf3c184)
+  // Both pieces turn about X within their original rectangular blanks.
+  // Each profile row ends a span. A zero radius closes the outer end.
+  const octagon=[[-.55,1],[.55,1],[1,.55],[1,-.55],[.55,-1],[-.55,-1],[-1,-.55],[-1,.55]]
+  const shade=[.86,1,1,1,.86,.38,.24,.38]
+  function turned(y,ry,rz,profile){
+    let previous
+    for(const [x,scale,tint,layer='wood'] of profile){
+      const ring=octagon.map(([dy,dz])=>[x,y+ry*scale*dy,rz*scale*dz])
+      if(previous)for(let i=0;i<octagon.length;i++){
+        const j=(i+1)%octagon.length,a=previous[j],b=previous[i]
+        // Run the fibres along the shaft and keep the lower facets dark.
+        const u0=a[0]*.5,u1=x*.5,v0=i*ry*.8,v1=(i+1)*ry*.8
+        const uv=scale?[u0,v1,u0,v0,u1,v0,u1,v1]:
+          [a[1]-y,a[2],b[1]-y,b[2],0,0,0,0]
+        m.quad(layer,tint,a,b,ring[i],ring[j],uv,scale?shade[i]:1)
+      }
+      previous=ring
+    }
+  }
+  // The iron collar meets the inner edge of the crank arm.
+  turned(1.74,.12,.12,[
+    [jointX,1],[1.61,1,0xe1ad71],[1.683,.75,0xf6ce91],
+    [1.74,.75,0xd6d2c2,'iron'],[1.74,0,0x8c8679,'iron']
+  ])
+  // A recessed neck separates the hand-worn grip from its end ferrule.
+  turned(1.31,.038,.04,[
+    [1.685,.5],[1.825,1,0xc9bfa9,'iron'],[1.97,1,0xffd796],
+    [2.01,.84,0xb07844],[2.035,1,0xd6d2c2,'iron'],
+    [2.075,1,0xc4bca9,'iron'],[2.075,0,0x877c6b,'iron']
+  ])
   pail(m,-1.52,-.84)
   eaves(m,4.52,3.42,3.05,.97,'porch')
 }
