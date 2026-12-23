@@ -64,6 +64,11 @@ function gate(m,block){
   for(const s of sides){
     for(const x of [1.62,3.61])for(const z of [-1.24,1.24])post(m,block,s*x,z,.087,4.24)
     m.box(2.86*s,1.91,-.22,2.54,3.82,.36,cream,'lime')
+    // Local +X points north. The street walls in grounds() end at
+    // +3.78 and -3.825 before their stone returns project into the bay.
+    const lip=.091/2,jamb=2.86-2.54/2,wallFront=-.22+.36/2
+    const end=(s>0?3.78:3.825)-lip
+    m.box(s*(jamb+end)/2,.225,wallFront+lip/2,end-jamb,.45,lip,ash,'stone')
     block(2.86*s,-.22,2.54,.36,4)
     for(let j=0;j<6;j++){
       const z=-.12-j*.232
