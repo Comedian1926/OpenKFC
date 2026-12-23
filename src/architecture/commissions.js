@@ -109,7 +109,15 @@ const drawings={
   brush(m,a,{at,shift,span}){
     const x=shift+span*.217
     hood(m,at,3.321,2.09,.894,.339,.165,dark)
-    vertical(m,at+.502,1.711,.328,1.037,'筆墨',a,'paper')
+    // Set the sign face in the brush plane, above the outer counter.
+    const signX=x+1.24,signY=2.25,signZ=.606,signH=1.28
+    // Both rear mounting blocks meet the stile beneath the eave bracket.
+    m.box(signX,2.51,0,.116,1.54,.2,dark)
+    strut(m,signX,3.201,signZ,dark)
+    for(const s of hands){
+      m.beam([signX,3.19,signZ],[signX+s*.2,signY+signH/2,signZ],.036,.04,gold)
+    }
+    vertical(m,signX,signY,.56,signH,'筆墨',a,'paper',signZ)
     strut(m,x,3.201,.659,dark)
     rod(m,x,3.152,.656,1.945,.083,oak)
     // A suspended set of oversize brush samples. Each hair bundle has a
