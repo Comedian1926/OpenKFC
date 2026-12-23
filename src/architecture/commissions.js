@@ -150,16 +150,36 @@ const drawings={
     }
     lamp(m,shift+span*.42,2.951,.587,.92)
   },
-  paper(m,a,{at,shift,span}){
+  paper(m,a,{at,shift,span},plotId){
+    const gallery=plotId===3859594114
+    const pitch=.746,railY=3.298
+    // Slide the complete gallery display two pitches clear of the street tree.
+    const mid=gallery?shift+2*pitch:shift
+    const railWidth=gallery?7*pitch+.1:span-.083
+    const support=gallery?2.5*pitch:span*.398
+    // Keep the outer verge over the lamp and clear the right end of the rail.
+    const hoodWidth=2.421
+    const trim=gallery?Math.max(0,mid+railWidth/2+.13-(at-hoodWidth/2)):0
     vertical(m,at-.84,1.823,.337,.982,'紙畫',a,'paper')
-    hood(m,at,3.438,2.421,.989,.447,.071,oak)
-    rod(m,shift,3.298,.494,span-.083,.074,dark)
-    for(const s of hands)strut(m,shift+s*span*.398,3.32,.477,dark)
+    hood(m,at+trim/2,3.438,hoodWidth-trim,.989,.447,.071,oak)
+    rod(m,mid,railY,.494,railWidth,.074,dark)
+    for(const s of hands)strut(m,mid+s*support,3.32,.477,dark)
     for(let i=-3;i<=3;i++){
-      const x=shift+i*.746
+      const x=mid+i*pitch,t=cos(i)
+      const y=2.822-.029*t,h=.61+.058*t
       rod(m,x,3.128,.49,.566,.033,reed)
-      m.box(x,3.154,.49,.018,.329,.02,linen)
-      painting(m,x,2.822-.029*cos(i),.492,.484,.61+.058*cos(i),(i+3)%3)
+      if(gallery){
+        // Follow the actual upper roller height used by painting().
+        const top=y+h*.49
+        m.box(x,railY,.494,.056,.09,.098,reed)
+        m.box(x,railY,.494,.024,.096,.106,linen)
+        for(const s of hands){
+          const u=x+s*.225
+          m.beam([x,railY-.024,.526],[u,top+.006,.526],.022,.024,linen)
+          m.box(u,top,.492,.038,.076,.096,gold)
+        }
+      }else m.box(x,3.154,.49,.018,.329,.02,linen)
+      painting(m,x,y,.492,.484,h,(i+3)%3)
     }
     lamp(m,at+.647,2.749,.65,.828)
   },
@@ -300,5 +320,5 @@ const drawings={
   }
 }
 export function commission(m,art,b){
-  drawings[b.design.type](m,art,b.design)
+  drawings[b.design.type](m,art,b.design,b.id)
 }
