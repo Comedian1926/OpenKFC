@@ -683,36 +683,15 @@ function westDiamond(m,x,y,front){
 }
 
 function westLattice(m,u){
-  const mid=1.548,w=2.18,h=.998
-  const rows=[[],[]]
-  let front=.04
-  // Keep the shared grille intact. Measure its local sloping members
-  // and the front of the rails while writing the original geometry.
-  const grille={...m,
-    box(x,y,z,width,height,depth,...style){
-      front=Math.max(front,z+depth/2)
-      m.box(x,y,z,width,height,depth,...style)
-    },
-    beam(a,b,depth,...style){
-      m.beam(a,b,depth,...style)
-      if(a[2]!==b[2])return
-      front=Math.max(front,a[2]+depth/2)
-      if(a[0]===b[0]||a[1]===b[1])return
-      const y=(a[1]+b[1])/2
-      rows[y<mid?0:1].push([(a[0]+b[0])/2,y])
-    }
-  }
-  screen(grille,u,mid,0,w,h,7,2)
-  // Register the four flowers of each course from left to right.
-  // The aperture proportions also define the layout for a plain grille.
-  for(const [i,row] of rows.entries()){
-    row.sort((a,b)=>a[0]-b[0])
-    const count=row.length/4
-    for(let j=0;j<4;j++){
-      const marks=row.slice(j*count,(j+1)*count)
-      const centre=(k,base)=>marks.length?marks.reduce((sum,p)=>sum+p[k],0)/marks.length:base
-      const x=centre(0,u+(j-1.5)*w*.18)
-      const y=centre(1,mid+sides[i]*h*.25)
+  const mid=1.548,w=2.18,h=.998,leaves=7,front=.04
+  screen(m,u,mid,0,w,h,leaves,2)
+  // Match the lozenge centres in screen's local leaf and crosspiece grid.
+  const left=u-w/2,bottom=mid-h/2,dx=w/leaves,dy=h/8
+  for(let i=0;i<leaves;i++){
+    if(i%4!==1&&i%4!==2)continue
+    const x=left+(i+.5)*dx
+    for(const j of [1,6]){
+      const y=bottom+(j+.5)*dy
       westDiamond(m,x,y,front)
     }
   }
