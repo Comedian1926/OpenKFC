@@ -114,12 +114,32 @@ const drawings={
     rod(m,x,3.152,.656,1.945,.083,oak)
     // A suspended set of oversize brush samples. Each hair bundle has a
     // separate tip, ferrule and dyed shank.
+    const z=.666,ferrule=.258
+    const taper=[[0,0],[.043,.084],[.067,.207]]
+    const paleProfile=[...taper,[.052,.251]],inkProfile=[...taper,[.06,ferrule]]
+    // Cooler outer fibres flank the ink core and converge at the same tip.
+    // Repeat the five tones on the opposite half of the ten-sided bundle.
+    const fibreTones=[ink,0x93a0a2,0xa2ada9,0x839195,0x485154]
+    function inkBundle(u,y){
+      const steps=fibreTones.length*2
+      const pt=(t,[r,v])=>[u+r*sin(t*2*PI),y+v,z+r*cos(t*2*PI)]
+      for(let j=0;j<steps;j++){
+        const s=j/steps,t=(j+1)/steps,c=fibreTones[j%fibreTones.length]
+        for(let k=1;k<inkProfile.length;k++){
+          const bot=inkProfile[k-1],top=inkProfile[k]
+          const lo=bot[1]*.5,hi=top[1]*.5
+          m.quad('wood',c,pt(t,top),pt(s,top),pt(s,bot),pt(t,bot),
+            [hi,t,hi,s,lo,s,lo,t])
+        }
+      }
+    }
     for(let i=-3;i<=3;i++){
-      const u=x+i*.252,h=.708+.203*cos(i*.94)
+      const u=x+i*.252,h=.708+.203*cos(i*.94),y=2.974-h
       m.box(u,3.067,.665,.021,.239,.024,linen)
-      m.lathe(u,2.974-h,.666,[[0,0],[.043,.084],[.067,.207],[.052,.251]],i%3?linen:ink,'wood',10)
-      m.lathe(u,2.974-h,.666,[[.059,.244],[.057,.319],[.037,.326],[.037,h+.024],[0,h+.024]],i%2?red:dark,'wood',10)
-      m.lathe(u,2.974-h+.258,.666,[[.061,0],[.061,.029]],gold)
+      if(i%3)m.lathe(u,y,z,paleProfile,linen,'wood',10)
+      else inkBundle(u,y)
+      m.lathe(u,y,z,[[.059,.244],[.057,.319],[.037,.326],[.037,h+.024],[0,h+.024]],i%2?red:dark,'wood',10)
+      m.lathe(u,y+ferrule,z,[[.061,0],[.061,.029]],gold)
     }
     lamp(m,shift-1.046,2.967,.614,.887)
   },
