@@ -21,8 +21,18 @@ export function watchStairs(m,block){
     for(const h of [.21,.95])m.box((x+a)/2,y+h,(z+b)/2,w||.113,.1,d||.113,red)
     for(let j=0;j<=n;j++)m.box(x+(a-x)*j/n,y+.5,z+(b-z)*j/n,.071,1,.071,ink)
   }
-  function flight(x,z,a,b,y,end,n){
+  function flight(x,z,a,b,y,end,n,jointColor=null){
     const dx=(a-x)/n,dz=(b-z)/n,rise=(end-y)/n
+    if(jointColor!==null){
+      // Bridge the chamfered edges from below, burying each end in a tread.
+      // The fillets stop inside the stringers and leave both landings alone.
+      const sx=Math.sign(dx),sz=Math.sign(dz)
+      for(let j=1;j<n;j++){
+        const u=x+dx*j,v=z+dz*j,h=y+rise*j
+        m.beam([u-sx*.02,h-.04,v-sz*.02],[u+sx*.04,h+.02,v+sz*.04],
+          1.44,.02,jointColor,'wood',true)
+      }
+    }
     for(let j=0;j<n;j++){
       const u=x+dx*(j+.5),v=z+dz*(j+.5),h=y+rise*(j+1)
       box(u,v,Math.abs(dx)||1.48,Math.abs(dz)||1.48,h,h-rise)
@@ -37,7 +47,7 @@ export function watchStairs(m,block){
   }
   flight(-3.45,3.19,-3.45,-2.4,0,3.83,19)
   flight(-2.24,-5,2.24,-5,3.83,7.05,16)
-  flight(3.45,-2.4,3.45,2.23,7.05,10.28,16)
+  flight(3.45,-2.4,3.45,2.23,7.05,10.28,16,ink)
   for(const [s,y] of [[-1,3.83],[1,7.05]]){
     box(0,-3.32,8.56,1.84,y,y-.2)
     box(s*3.26,-5,2.04,1.52,y,y-.2)
