@@ -71,8 +71,29 @@ export function streetStand({homes,materials,obstacle,structures}){
   block(0,0,10.2,7.2,floor)
   for(let i=0;i<7;i++){
     const v=-3.6-(6.5-i)*.34,h=(i+1)*.18
-    m.box(0,h/2-.014,v,3.32,h+.028,.34,stone,'stone')
-    m.box(0,h-.046,v-.167,3.36,.083,.056,0xb1a48c,'stone')
+    // Keep the original seat, tread width and 25 mm nose projection.
+    const half=1.66,lip=1.68,front=v-.195,joint=v-.139,back=v+.17
+    const bed=h-.0875,cut=h-.034,riser=0x897e6c
+    m.box(0,(bed-.028)/2,v,2*half,bed+.028,.34,riser,'stone')
+    m.box(0,(bed+h)/2,(joint+back)/2,2*half,h-bed,back-joint,0xb9ad97,'stone')
+
+    // The bevel meets the flat tread at its exact height. Carry the
+    // tread's stone grain over the arris, down the face and underneath.
+    const section=u=>[[u,h,joint],[u,cut,front],[u,bed,front],[u,bed,joint]]
+    const left=section(-lip),right=section(lip)
+    const u0=(half-lip)*.48,u1=(half+lip)*.48
+    let t=back-joint
+    const colors=[0xd6c9b0,0x928674,0x6f6454,riser]
+    for(const [j,tint] of colors.entries()){
+      const k=(j+1)%4
+      const next=t+Math.hypot(left[k][1]-left[j][1],left[k][2]-left[j][2])
+      m.quad('stone',tint,left[j],right[j],right[k],left[k],[u0,t,u1,next])
+      t=next
+    }
+    for(const cap of [left,right.slice().reverse()]){
+      const uv=cap.flatMap(([,y,z])=>[(z-front)*.48,y-bed])
+      m.quad('stone',riser,...cap,uv)
+    }
     block(0,v,3.32,.34,h)
     for(const s of sides){
       m.box(s*1.78,h/2+.107,v,.245,h+.26,.34,0x877d6d,'stone')
