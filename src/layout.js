@@ -4,6 +4,7 @@ import {lakeLoop,lakeGround} from './capital/jinmingPlan.js'
 import {marketEntry,onMarket} from './capital/stoneMarketPlan.js'
 import {rainbow} from './capital/bridgeMarket.js'
 import {courtDistrict} from './capital/courtPlan.js'
+import {imperialOpenings} from './capital/imperialGate.js'
 // All positions are in metres. North points toward -Z, the Bian River runs east.
 export const BANK=14
 import {bridges,surveyCircuit,circuit,palace,contains,portals} from './capital/plan.js'
@@ -11,6 +12,9 @@ export {bridges}
 export const deckY=(bridge,z)=>bridge.rise*Math.max(0,1-((z-bridge.z)/bridge.run)**2)
 export const nearBridge=(x,z)=>bridges.find(b=>Math.abs(x-b.x)<b.width/2-.36&&Math.abs(z-b.z)<b.run)
 const gate=name=>portals.find(p=>p.name===name)
+const xuande=gate('宣德门')
+const xuandeOpenings=imperialOpenings(xuande.w)
+const xuandeEndBays=[xuandeOpenings[0],xuandeOpenings.at(-1)]
 const south=gate('南薰门').z,west=gate('顺天门').x
 export const destinations=[
   {name:'听雨楼',desc:'南岸望汴',x:-32,z:18.5,yaw:Math.PI/2,pitch:-.12,marker:[-32,29.5]},
@@ -109,6 +113,11 @@ export const district=(x,z)=>{
   if(z<=-137&&z> -175&&x>28&&x<73)return '潘楼东曲'
   for(const p of portals)if(!p.water&&["南薰门","顺天门","陈桥门","新宋门","朱雀门"].includes(p.name)&&Math.hypot(x-p.x,z-p.z)<48)return p.name
   for(const p of portals)if(Math.hypot(x-p.x,z-p.z)<8)return p.name
+  // 两端净口超出门心半径，判名进深按舆图宫墙的5米线宽估算。
+  if(Math.abs(z-xuande.z)<2.5){
+    const dx=x-xuande.x
+    for(const [left,right] of xuandeEndBays)if(dx>left&&dx<right)return xuande.name
+  }
   if(Math.abs(x)>1390||z< -2130||z>570){
     for(const {x:a,z:b,axis:[c,s],name} of cornerWatches){
       const u=x-a,v=z-b
