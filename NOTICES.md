@@ -1,8 +1,8 @@
 # 素材与第三方声明
 
-项目原创代码尚未选定许可证。仓库中保留了以下独立来源和许可记录。构建时保留 public 中的声明。
+OpenKFC 的原创代码采用 [MIT 许可证](LICENSE)。网页构建包随附[许可证副本](public/OpenKFC-LICENSE.txt)。美术资源、字体、第三方程序与数据各自的授权范围见下文。
 
-项目维护者已确认原版 150 款人物、坐骑、百工建筑包及动作数据可随 OpenKFC 公开分发。这些素材保留原授权，日后选择的代码许可证不自动适用于它们。详见[随项目分发的素材](public/project-assets.txt)和[文件校验清单](docs/asset-checksums.json)。
+项目维护者已确认原版 150 款人物、坐骑、百工建筑包及动作数据可随 OpenKFC 公开分发。这些素材保留原授权，不在项目代码的 MIT 许可范围内。详见[随项目分发的素材](public/project-assets.txt)和[文件校验清单](docs/asset-checksums.json)。
 
 | 内容 | 来源与范围 |
 | --- | --- |

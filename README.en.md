@@ -595,4 +595,4 @@ Three.js renders Kaifeng using WebGPU or WebGL 2. Shaders written in Three.js Sh
 
 ## Licensing
 
-The original code has no selected license yet. Art, fonts, third-party software and data have their own terms. See [notices and asset credits](NOTICES.md).
+OpenKFC’s original code is licensed under the [MIT License](LICENSE). Art, fonts, third-party software and data have their own terms. See [notices and asset credits](NOTICES.md).
