@@ -54,7 +54,7 @@ function runModel(cwd,input,output,{skill='game-production',trace,images=[]}){
     }
   }
   const result=spawnSync(program,args.map(arg=>arg==='{output}'?output:arg),{
-    cwd,input,timeout:600000,encoding:'utf8',maxBuffer:16*1024*1024,
+    cwd,input,timeout:30*60*1000,encoding:'utf8',maxBuffer:16*1024*1024,
     stdio:['pipe',trace&&codex?'pipe':'ignore','inherit']
   })
   if(trace){

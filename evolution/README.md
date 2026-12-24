@@ -218,7 +218,7 @@ OPENKFC_MODEL_COMMAND='["/path/to/model-runner","{output}"]'
 
 若本机 Codex 还要求先读个人技能，可在 `.env.evolution.local` 设置 `OPENKFC_INLINE_SKILLS=1`。仅在上述故障下，生成时随附本机 `game-production`，复盘时随附 `production-learning`，审核时随附 `threejs-qa-release` 的 SKILL.md 正文。默认不附带个人手册。
 
-显式使用 `--generate` 会把观察、目标、相关源码和回放证据交给本机已配置的模型服务，使用相应额度。每次调用限时十分钟。本地实验不写远端。使用 `evolve:main -- --generate` 会将通过审核的补丁推送到主分支。临时目录和 Node 权限限制不提供抵御恶意代码的隔离。只运行可信代码。
+显式使用 `--generate` 会把观察、目标、相关源码和回放证据交给本机已配置的模型服务，使用相应额度。每次模型调用限时 30 分钟。本地实验不写远端。使用 `evolve:main -- --generate` 会将通过审核的补丁推送到主分支。临时目录和 Node 权限限制不提供抵御恶意代码的隔离。只运行可信代码。
 
 ## 探索性修复的选题范围
 
