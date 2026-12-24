@@ -134,7 +134,13 @@ export const district=(x,z)=>{
   }
   if(x>3200&&Math.abs(z)<1100&&!contains(circuit,x,z))return '东郊'
   if(!contains(circuit,x,z))return z>215?'南郊':z< -300?'北郊':x<0?'西郊':'东郊'
-  if(contains(palace,x,z))return courtDistrict(x,z)
+  if(contains(palace,x,z)){
+    // 宫内 drums 游线沿中轴望向宣德门以北80米处的大庆门。
+    // 按门柱间的空间估算判名范围，两侧接廊仍沿用宫院原名。
+    const daqingGateZ=xuande.z-80
+    if(Math.abs(x-xuande.x)<12&&Math.abs(z-daqingGateZ)<2.5)return '大庆门'
+    return courtDistrict(x,z)
+  }
   if(!contains(surveyCircuit,x,z)){
     if(Math.abs(x)<23&&z>190)return '南御街'
     return Math.abs(x)>Math.abs(z+60)?(x<0?'西厢':'东厢'):(z<0?'北厢':'南厢')
