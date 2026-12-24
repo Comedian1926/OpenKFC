@@ -85,7 +85,12 @@ export const district=(x,z)=>{
   if(x>=-209&&x<=-194&&z>=39&&z<=58)return '望火楼'
   if(x>=-191&&x<=-178&&z>=85&&z<=95)return '熟药惠民南局'
   if(x>=371&&x<385&&Math.abs(z+4182.78)<5)return '纸画铺'
-  if(Math.abs(x-369)<34&&Math.abs(z+4211)<70)return '新封丘门大街'
+  if(Math.abs(x-369)<34&&Math.abs(z+4211)<70){
+    // fengqiu.js 的两座营门沿街宽 9 米、东西进深 7 米。东西仅指游戏中的街侧。
+    if(Math.abs(x-355.97)<3.5&&Math.abs(z+4210.71)<4.5)return '新封丘门大街西营'
+    if(Math.abs(x-382.38)<3.5&&Math.abs(z+4211.59)<4.5)return '新封丘门大街东营'
+    return '新封丘门大街'
+  }
   if(Math.abs(x-3315.7)<10&&z>=-53&&z<=-23||Math.abs(x-3315.7)<3&&z> -23&&z<=-17)return '上清宫'
   if(x>896&&x<948&&z>1610&&z<1676&&(z>=1629||x>=925))return '南城明德书院'
   if(x>=-289.4&&x<=-262&&z>=-165&&z<=-110)return '西街踏歌瓦舍'
