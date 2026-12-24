@@ -81,7 +81,18 @@ if(wuzhang)sites.push({
   body:'立在南岸向北望，桥下便是五丈河。北宋末，五丈河从外城东壁新曹门以北的东北水门入京。汴河另走东水门。对照游戏舆图，沿五丈河先辨内外两重城墙。史载的入口在外城，里城旧曹门北的同名水口是游戏中的另一处。眼前这座桥连通南北两岸，桥址与形制为游戏推演。'
 })
 
-export function streetNote({p,yaw,pitch}){
+// The arrival fixes the reading range. The existing pagoda fixes the bearing.
+const kaibao=destinations.find(d=>d.name==='开宝寺')
+const ironTower=sites.find(note=>note.name==='褐釉铁塔')
+if(kaibao&&ironTower)sites.push({
+  name:'开宝寺与封丘门',x:kaibao.x,z:kaibao.z,r:1.8,
+  lookAt:{x:ironTower.x,z:ironTower.z,pitch:kaibao.pitch},
+  heading:'坊巷志　·　史地对照',source:'北宋末东京 · 城门与寺址',
+  body:'北宋末，开宝寺在两重城墙之间。寺在里城北壁旧封丘门外的斜街子，仍在外城新封丘门以内。游戏把开宝寺和眼前的铁塔借置于州桥东北的里城内。合卷后，可在舆图上辨认两重城墙，再追踪「新封丘门大街」。'
+})
+
+export function streetNote(state){
+  const {p,yaw,pitch}=state
   if(Math.abs(pitch)>.94)return null
   const upstairs=Math.abs(p.y-4.2335)<.08
   if(p.y>2.25&&!upstairs)return null
@@ -89,6 +100,16 @@ export function streetNote({p,yaw,pitch}){
     const dx=note.x-p.x,dz=note.z-p.z
     if(Math.abs(dx)>note.r||Math.abs(dz)>note.r)continue
     const r=Math.hypot(dx,dz)
+    if(note.lookAt){
+      // At the arrival itself the direction to the reading centre is zero.
+      // Test the actual landmark bearing even at very short range.
+      if(r>note.r||state.air||state.flight||state.ride||state.ragdoll||state.onPunt||
+        state.boatYaw!==undefined||state.swimming||Math.abs(p.y)>.45||
+        Math.abs(pitch-note.lookAt.pitch)>.45)continue
+      const tx=note.lookAt.x-p.x,tz=note.lookAt.z-p.z
+      if(tx*Math.sin(yaw)-tz*Math.cos(yaw)>.94*Math.hypot(tx,tz))return note
+      continue
+    }
     if(r<=note.r&&(r<3||dx*Math.sin(yaw)-dz*Math.cos(yaw)>.72*r))return note
   }
   return null
