@@ -4,6 +4,7 @@ import {freightLanding} from './freightLanding.js'
 import {boatFittings} from './boatFittings.js'
 import {bale} from './boatCargo.js'
 import {bianRail} from './architecture/bianRail.js'
+import {zhouRail} from './architecture/zhouRail.js'
 import {canalMaterials,deckWindow} from './architecture/canalMaterials.js'
 import {bianTraffic,grainCarrier} from './capital/bianTraffic.js'
 import {rainbow,berths} from './capital/bridgeMarket.js'
@@ -88,6 +89,7 @@ function lashing(root,x,y,z,radius){
 export function makeBridge(root,bridge,kit,lantern){
   const first=root.children.length
   const {x,width:w,run:r}=bridge
+  const zhou=x===0&&bridge.z===0
   const rich=x===0||bridge.name==='东埠桥'
   const masonry=x===-82||bridge.name==='金梁桥'
   const pickets=x===82||bridge.name==='东埠桥'
@@ -121,14 +123,15 @@ export function makeBridge(root,bridge,kit,lantern){
   }
   for(const s of [-1,1]){
     const u=x+s*(w*.5-.11)
-    for(const y of rich?[-.48,.105,.43,.96]:[-.48,.37,.93]){
+    if(zhou)zhouRail(root,kit.brick,u,s,r,h)
+    const levels=zhou?[-.48]:rich?[-.48,.105,.43,.96]:[-.48,.37,.93]
+    for(const y of levels){
       for(let i=0;i<24;i++){
         const a=(i/12-1)*r,b=((i+1)/12-1)*r
         beam(root,y<0?timber:masonry?stone:y>.8?red:ochre,v(u,h(a)+y,a),v(u,h(b)+y,b),y<0 ? .37 : y<.2 ? .185 : .125,true)
       }
     }
-    for(let i=-12;i<=12;i++){
-      const z=r*i/12,y=h(z)
+    function standardBay(i,z,y){
       box(root,masonry?stone:timber,u,y+.39,z,.2,1.58,.2)
       box(root,masonry?dark:gold,u,y+1.09,z,.235,.063,.235)
       if(rich&&i%6){
@@ -163,6 +166,12 @@ export function makeBridge(root,bridge,kit,lantern){
         for(const a of [1,-1])
           beam(root,red,v(u,y+(rich ? .705 : .65)+.23*a,z),v(u,h(z+r/12)+(rich ? .705 : .65)-.23*a,z+r/12),.057,true)
       }
+    }
+    for(let i=-12;i<=12;i++){
+      const z=r*i/12,y=h(z)
+      // Retain the timber connection below the original paving.
+      if(zhou)box(root,timber,u,y-.28,z,.2,.24,.2)
+      else standardBay(i,z,y)
       if(i%6===0&&rich){
         const p=u+s*.12
         box(root,timber,p,y+2,z,.153,4.3,.153)
