@@ -149,6 +149,8 @@ export const district=(x,z)=>{
     if(x>32)return '相国寺'
     return '御街'
   }
+  // 南岸街中线 z=19，宽 9 米。仅连接果子行与画肆的临街外缘，铺名与渡口优先。
+  if(x>=-73.5&&x<=-51.5&&Math.abs(z-19)<=4.5)return '州桥西街'
   if(z<43&&x<-19) return '听雨楼'
   if(z<43&&x>7)return '州桥夜市'
   return Math.abs(x)<14?'南门大街':'太平坊'
