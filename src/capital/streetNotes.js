@@ -1,3 +1,5 @@
+import {destinations} from '../layout.js'
+
 // The book supplies relative positions, not coordinates on this map.
 // Reuse stable objects so entering the reading range updates the HUD only once.
 const south='卷二 · 朱雀门外街巷'
@@ -70,6 +72,14 @@ const sites=[
     '井口上方的横轴用来收放井绳，木桶放在井栏旁。选这处屋檐外的空地，是为了让取水的人避开车马。现有资料没有记载太学北街这口井的具体位置。']
 ].map(([name,x,z,r,source,body,heading])=>({name,x,z,r,source,body,
   heading:heading??(name==='太学公井'?'坊巷志　·　街景推演':book)}))
+
+// Anchor the reading to the existing south-bank arrival point.
+const wuzhang=destinations.find(d=>d.name==='五丈河')
+if(wuzhang)sites.push({
+  name:'五丈河入京',x:wuzhang.x,z:wuzhang.z,r:3.2,
+  heading:'坊巷志　·　史地对照',source:'北宋末东京 · 城门与河道',
+  body:'立在南岸向北望，桥下便是五丈河。北宋末，五丈河从外城东壁新曹门以北的东北水门入京。汴河另走东水门。对照游戏舆图，沿五丈河先辨内外两重城墙。史载的入口在外城，里城旧曹门北的同名水口是游戏中的另一处。眼前这座桥连通南北两岸，桥址与形制为游戏推演。'
+})
 
 export function streetNote({p,yaw,pitch}){
   if(Math.abs(pitch)>.94)return null
