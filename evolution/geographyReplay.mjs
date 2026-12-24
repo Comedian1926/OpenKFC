@@ -140,8 +140,9 @@ async function atlasRoute(page,shot){
   return {pin,scale,panX,zoom,homeX,names,markers,targets}
 }
 
-async function streetsRoute(page,raw,shot){
-  for(const [x,z,stops] of streets){
+async function streetsRoute(page,raw,shot,indices){
+  for(const index of indices){
+    const [x,z,stops]=streets[index]
     await pose(page,x,z)
     if(!raw.atlas){
       await hud(page)
@@ -155,8 +156,9 @@ async function streetsRoute(page,raw,shot){
   }
 }
 
-async function bridgesRoute(page,raw,shot,supplement){
-  for(const [i,span] of crossings.entries()){
+async function bridgesRoute(page,raw,shot,indices,supplement){
+  for(const i of indices){
+    const span=crossings[i]
     const [,x,z]=span
     const lanes=[],rails=[]
     raw.spans.push({lanes,rails})
@@ -176,8 +178,10 @@ async function bridgesRoute(page,raw,shot,supplement){
   // Fixed bank view of the arch and a control for the shared lamp branch.
   await pose(page,-18,16,Math.atan2(18,16),.035,0)
   await hud(page,shot,'arch')
-  await pose(page,316,208,-.47,-.16)
-  await hud(page,shot,'east')
+  if(indices.includes(5)){
+    await pose(page,316,208,-.47,-.16)
+    await hud(page,shot,'east')
+  }
 }
 
 // Keep all full-size deck views on disk. Give the reviewer a compact sheet
@@ -276,9 +280,9 @@ export async function restoreLegacy(page){
 }
 
 export async function replayGeography(web,out,report,stage,build,supplement=false){
-  const {profile}=report.geography
+  const {profile,scope}=report.geography
   const raw={profile,stage,base:report.base,candidate:report.candidate,build,views:{},road:[],spans:[],voyages:[]}
-  console.log('地理专项回放',profile,stage)
+  console.log('地理专项回放',profile,stage,JSON.stringify(scope))
   let data
   try{
     await inCity(web,'&play=1#zhouqiao',async page=>{
@@ -293,18 +297,17 @@ export async function replayGeography(web,out,report,stage,build,supplement=fals
         raw.views[view]={camera,hash:sha(image),delta,drift:stable.drift}
       }
       await page.evaluate(()=>document.fonts.ready.then(()=>{}))
-      await streetsRoute(page,raw,shot)
-      if(profile==='bridge'){
-        await bridgesRoute(page,raw,shot,supplement)
-        await sailing(page,raw,shot)
-      }
-      raw.legacy=await restoreLegacy(page)
+      if(scope.streets.length)await streetsRoute(page,raw,shot,scope.streets)
+      else await hud(page)
+      if(scope.bridges.length)await bridgesRoute(page,raw,shot,scope.bridges,supplement)
+      if(scope.sail)await sailing(page,raw,shot)
+      if(scope.legacy)raw.legacy=await restoreLegacy(page)
       if(supplement&&profile==='bridge')raw.decks=await deckSheet(page,out,stage)
     })
   }finally{
     data=JSON.stringify(raw)
     writeFileSync(join(out,geoFile(stage)),data)
   }
-  const summary=geographySummary(raw)
+  const summary=geographySummary(raw,scope)
   return {build,digest:sha(data),summary}
 }

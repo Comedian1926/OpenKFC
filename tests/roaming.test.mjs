@@ -4,7 +4,18 @@ import {createTravel,ground} from '../src/travel.js'
 import {BANK,destinations,district} from '../src/layout.js'
 import {windStops} from '../src/game/windCompass.js'
 import {crowdEnabled} from '../src/market/cityLibrary.js'
+import {streetNote} from '../src/capital/streetNotes.js'
 import visitLinks from '../src/capital/visitLinks.json' with {type:'json'}
+
+test('坊巷志在御街、潘府及南局就地显示，离开地面后隐藏',()=>{
+  for(const [name,x,z] of [['御街杈子',0,-60],['潘府',-182.55,58.7],['熟药惠民南局',-184.7,88.9]]){
+    const at=y=>streetNote({p:{x,y,z},yaw:0,pitch:0})
+    const note=at(0)
+    assert.equal(note?.name,name)
+    assert.ok(note.source&&note.body)
+    assert.equal(at(8),null)
+  }
+})
 
 test('roaming, tours and quest arrivals include the street crowd by default',()=>{
   const enabled=(params='',hash='')=>crowdEnabled(new URLSearchParams(params),hash,visitLinks)

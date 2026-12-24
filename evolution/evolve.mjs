@@ -34,19 +34,26 @@ export async function runScenario(out,report,{candidate,generate,discover,supple
   report.stages=[]
   report.status='unobserved'
 
+  function repairPatch(){
+    const diff=spawnSync('git',['diff','--no-index','--no-prefix','--','a/'+scenario.file,'b/'+scenario.file],
+      {cwd:scratch,encoding:'utf8'})
+    if(diff.status!==1||!diff.stdout.startsWith('diff --git '))throw Error('Cannot create review patch')
+    return diff.stdout
+  }
+
   async function observe(stage,source){
     const dir=join(out,stage)
     mkdirSync(dir)
     if(source)writeFileSync(target,source)
     const checks=gameChecks(work,dir,scenario.id)
-    checks.gameplay()
+    const acceptance=discover?checks.gameplay():checks.accept(report,source?repairPatch():'')
     const results=checks.survey(!!source)
     checks.build()
     console.log(stage,'Chromium WebGL 2')
     const repair=supplement&&repairChecks(scenario)
     const views=await replay(checks.web,dir,{discover,cases:report.scenario.cases,repair})
     if(repair)verifyRepairChecks(scenario,views.controls)
-    return {...views,results}
+    return {...views,results,acceptance}
   }
 
   let previous
@@ -93,10 +100,7 @@ export async function runScenario(out,report,{candidate,generate,discover,supple
     }
     if(report.status==='review'){
       if(read(target)!==previous||sha(read(join(root,scenario.file)))!==report.base)throw Error('Source changed during replay')
-      const diff=spawnSync('git',['diff','--no-index','--no-prefix','--','a/'+scenario.file,'b/'+scenario.file],
-        {cwd:scratch,encoding:'utf8'})
-      if(diff.status!==1||!diff.stdout.startsWith('diff --git '))throw Error('Cannot create review patch')
-      writeFileSync(join(out,'review.patch'),diff.stdout)
+      writeFileSync(join(out,'review.patch'),repairPatch())
       if(generate)writeFileSync(join(out,'candidate.js'),previous)
       report.candidate=sha(previous)
     }

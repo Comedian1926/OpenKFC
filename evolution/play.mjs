@@ -20,7 +20,7 @@ import {copyGame,gameChecks} from './verification.mjs'
 import {gamePath} from './worldPlan.mjs'
 import {applyWorld,originals,source,worldChanges,worldPatch,worldPrompt} from './worldCandidate.mjs'
 import {worldReplay} from './worldReplay.mjs'
-import {geographyProfile,verifyGeography} from './geography.mjs'
+import {geographyScope,verifyGeography} from './geography.mjs'
 import {replayGeography,restoreLegacy} from './geographyReplay.mjs'
 import {replay as replaySession} from './replay.mjs'
 import {describeChecks,supplementChecks,verifySupplement} from './supplement.mjs'
@@ -172,7 +172,7 @@ async function playActivity(plan,supplied){
   snapshot()
   const file=activityFile(id)
   writeFileSync(join(work,file),code,{flag:'wx'})
-  checks.gameplay()
+  report.acceptance=checks.accept(report)
   checks.build()
   console.log('Chromium WebGL 2',title)
   report.play=await playReplay(web,out,plan,values.supplement)
@@ -193,22 +193,19 @@ async function world(plan,supplied){
   // The original build must still be available when changed lines select a
   // route. Diff only the modified sources in scratch, then check the actual
   // built patch again before accepting any of these observations.
-  let preview,extra=[]
-  if(values.supplement){
-    const draft=join(scratch,'b')
-    for(const [path,code] of Object.entries(changes)){
-      const file=join(draft,path)
-      mkdirSync(dirname(file),{recursive:true})
-      writeFileSync(file,code,{flag:'wx'})
-    }
-    preview=worldPatch(root,draft,base,changes).patch
-    extra=supplementChecks(report,preview)
+  const draft=join(scratch,'b')
+  for(const [path,code] of Object.entries(changes)){
+    const file=join(draft,path)
+    mkdirSync(dirname(file),{recursive:true})
+    writeFileSync(file,code,{flag:'wx'})
   }
+  const preview=worldPatch(root,draft,base,changes).patch
+  const extra=values.supplement?supplementChecks(report,preview):[]
   beforeBuild()
   // Never change an outstanding plan or trust its stated scope to choose
   // regression coverage. Rechecks also cover older screenshot-only drafts.
-  const profile=values.recheck&&geographyProfile(report.files,extra)
-  const beforeBuildId=(profile||!plan.frame)&&replayBuild(web)
+  const route=values.recheck&&geographyScope(report.files,preview,extra)
+  const beforeBuildId=(route||!plan.frame)&&replayBuild(web)
   async function replay(name,steps,build){
     report.routes??={}
     const key=report.routes[name]
@@ -234,15 +231,15 @@ async function world(plan,supplied){
     await replay('before',plan.play,beforeBuildId)
     assert.ok(!report.before.passed,'原版已满足行为目标')
   }
-  if(profile){
-    report.geography={profile}
+  if(route){
+    report.geography=route
     report.geography.before=await replayGeography(web,out,report,'before',beforeBuildId,values.supplement)
     saveReport(out,report)
   }
   applyWorld(work,base,changes)
-  checks.world()
+  report.acceptance=checks.accept(report,preview)
   checks.build()
-  const afterBuildId=(profile||!plan.frame)&&replayBuild(web)
+  const afterBuildId=(route||!plan.frame)&&replayBuild(web)
   if(plan.frame){
     console.log('同机位对照',plan.place)
     report.after=await captureView(web,out,plan.place,'after',plan.frame,values.supplement)
@@ -253,12 +250,12 @@ async function world(plan,supplied){
     await replay('control',plan.control,afterBuildId)
     await checkWorld(agent.tool.original,report)
   }
-  if(profile){
+  if(route){
     report.geography.after=await replayGeography(web,out,report,'after',afterBuildId,values.supplement)
-    verifyGeography(report,out,extra)
+    verifyGeography(report,out,extra,preview)
   }
   const {patch,digest}=worldPatch(root,work,base,changes)
-  if(values.supplement)assert.equal(sha(patch),sha(preview),'实际补丁与补测范围不一致')
+  assert.equal(sha(patch),sha(preview),'实际补丁与验收范围不一致')
   writeFileSync(join(out,'review.patch'),patch)
   report.patch=digest
 }

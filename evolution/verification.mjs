@@ -2,9 +2,10 @@
 // historical evidence or Git metadata into the game under test.
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {cpSync,readdirSync,writeFileSync} from 'node:fs'
+import {cpSync,lstatSync,readdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {acceptancePlan,acceptanceRecord} from './acceptance.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const inputs=['package.json','index.html','vite.config.js','src','public','scripts','tests','evolution','node_modules']
@@ -18,7 +19,7 @@ export function gameChecks(work,out,scenario){
   const env={PATH:process.env.PATH,HOME:work,LANG:'C.UTF-8'}
   if(scenario)env.OPENKFC_SCENARIO=scenario
   const permissions=['--permission','--allow-fs-read='+work]
-  const testArgs=[...permissions,'--experimental-test-isolation=none','--test']
+  const testArgs=[...permissions,'--experimental-test-isolation=none','--test','--test-reporter=tap']
   function run(name,args){
     const log=join(out,name+'.log')
     console.log(name)
@@ -47,11 +48,19 @@ export function gameChecks(work,out,scenario){
       assert.ok(files.length,'缺少游戏测试')
       run(scenario?'tests':'game-tests',[...testArgs,...files.map(name=>'tests/'+name)])
     },
-    world(){
+    accept(report,patch){
+      const selection=acceptancePlan(report,patch)
+      console.log('基础验收',JSON.stringify(selection))
       // Graphics suites configure module-level flags, so run each in a fresh process.
-      const files=tests().filter(name=>!['iteration.test.mjs','world-play.test.mjs'].includes(name))
-      assert.ok(files.length,'缺少城市测试')
-      for(const file of files)run(file,[...testArgs,'tests/'+file])
+      const logs=[]
+      for(const file of selection.tests){
+        assert.ok(lstatSync(join(work,'tests',file)).isFile(),'缺少基础验收文件 '+file)
+        const log=run(file,[...testArgs,'tests/'+file])
+        if(scenario)logs.push(log)
+      }
+      // The registered repair workflow also seals a combined log.
+      if(scenario)writeFileSync(join(out,'tests.log'),logs.join('\n'))
+      return acceptanceRecord(out,selection)
     },
     survey(candidate){
       const scan=JSON.parse(run('probe',[...permissions,'evolution/probe.mjs']))

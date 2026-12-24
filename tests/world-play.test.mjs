@@ -1,16 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {candidateFile,designPrompt,patchFiles,playPlan} from '../evolution/playPlan.mjs'
 import {gameChecks} from '../evolution/verification.mjs'
+import {acceptancePlan,verifyAcceptance} from '../evolution/acceptance.mjs'
 import {gamePath} from '../evolution/worldPlan.mjs'
 import {originals,worldChanges,worldPrompt,applyWorld,worldPatch} from '../evolution/worldCandidate.mjs'
 import {mismatch,observeWorld,trackPlace,verifyWorld} from '../evolution/worldReplay.mjs'
 import {checkRail,checkSail,checkWalk,crossings,geoFile,geoImage,geoViews,geographyImages,geographyProfile,
-  geographySummary,streets,verifyGeography} from '../evolution/geography.mjs'
+  geographyScope,geographySummary,streets,verifyGeography} from '../evolution/geography.mjs'
 import {frameSample,presentedView,stableFrame} from '../evolution/geographyReplay.mjs'
 import {cityViews,compareFrames,verifyView} from '../evolution/viewReplay.mjs'
 import {sha} from '../evolution/iteration.mjs'
@@ -54,6 +55,70 @@ test('地图与桥梁回放由实际补丁选择，旧画面计划不能省略�
   const shared={...report,files:['src/main.js']}
   assert.ok(geographyImages(shared,['bridge']).includes('geo-after-decks.jpg'))
   assert.throws(()=>verifyGeography(shared,'.',['bridge']),/缺少对应/)
+})
+
+test('局部专项只回放受影响的线路，共用数据、混改和补测保留完整对照',()=>{
+  const rail=['src/architecture/zhouRail.js'],boat=['src/game/boatPanel.js']
+  const all=geographyScope(['src/layout.js'])
+  assert.deepEqual(all.scope,{streets:[0,1,2,3],bridges:[0,1,2,3,4,5,6],sail:true,legacy:true})
+  assert.deepEqual(geographyScope(rail).scope,{streets:[0],bridges:[0],sail:true,legacy:false})
+  assert.deepEqual(geographyScope(boat).scope,{streets:[],bridges:[],sail:true,legacy:false})
+  assert.deepEqual(geographyScope(boat,'-nearBridge(x,z)'),all)
+  assert.deepEqual(geographyImages({plan,files:boat}),['geo-before-under.jpg','geo-after-under.jpg'])
+  assert.deepEqual(geographyScope(['src/atlas.js']).scope,{streets:[0],bridges:[],sail:false,legacy:false})
+  assert.deepEqual(geographyScope(['src/river.js']).scope,{...all.scope,streets:[0],legacy:false})
+  assert.deepEqual(geographyScope(rail,'',['bridge']),all)
+  assert.deepEqual(geographyScope([...rail,'src/atlas.js']),all)
+  assert.deepEqual(geographyScope(rail,'-saveGame()'),all)
+  assert.deepEqual(geographyScope(['src/main.js'],'-nearBridge(x,z)'),all)
+  assert.equal(geographyScope(['src/main.js'],' nearBridge(x,z)\n--- a/src/river.js'),undefined)
+})
+
+test('基础选测取真实改动、依赖和增删行的并集，未改文件和提案文字不能指定测试',()=>{
+  const rail='src/architecture/zhouRail.js',save='src/game/save.js'
+  const base={[rail]:'old',[save]:'existing'}
+  const changes=worldChanges(base,{edits:[{path:rail,find:'old',replace:'new'}]})
+  const report={plan:{...plan,goal:'saveGame',files:[rail,save],tests:['anything']},files:Object.keys(changes)}
+  const bridge=acceptancePlan(report,'--- a/saveGame\n+++ b/inventory\n createClock()')
+  assert.deepEqual(bridge,{tests:['bianPassenger.test.mjs','bianTravel.test.mjs','bridge-deck.test.mjs']})
+  const mixed=acceptancePlan(report,'-saveGame()\n+trackPlace()')
+  for(const name of ['atlas-camera','bridge-deck','game-clock','game-session','game-inventory','roaming'])
+    assert.ok(mixed.tests.includes(name+'.test.mjs'),name)
+  assert.deepEqual(mixed.tests,[...new Set(mixed.tests)].sort())
+  const shared=acceptancePlan({plan,files:['src/capital/survey.js']})
+  assert.ok(shared.tests.includes('cast150.test.mjs')&&shared.tests.includes('city-library.test.mjs'))
+  assert.ok(!shared.fallback)
+  const unknown=acceptancePlan({plan,files:[rail,'src/unknown.js']},'+makeBridge()')
+  assert.match(unknown.fallback,/unknown/)
+  assert.ok(unknown.tests.includes('pastime.test.mjs')&&!unknown.tests.includes('iteration.test.mjs'))
+  assert.ok(!unknown.tests.includes('world-play.test.mjs'))
+  assert.throws(()=>acceptancePlan({plan}),/缺少基础验收改动范围/)
+})
+
+test('独立玩法和登记修复选自己的测试，修复代码碰及读档时追加存档验证',()=>{
+  assert.deepEqual(acceptancePlan({plan:{id:'board'}},'+score=coins'),{tests:['pastime.test.mjs']})
+  const report={scenario:{file:'src/game/almanac.js'}}
+  assert.deepEqual(acceptancePlan(report).tests,['game-clock.test.mjs','game-time-wheel.test.mjs'])
+  assert.ok(acceptancePlan(report,'-loadGame()').tests.includes('game-session.test.mjs'))
+})
+
+test('依赖分析只读取原版，保留多级和动态导入，解析失败时回退且不执行测试代码',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'openkfc-graph-'))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  cpSync(new URL('../evolution',import.meta.url),join(root,'evolution'),{recursive:true})
+  symlinkSync(new URL('../node_modules',import.meta.url),join(root,'node_modules'),'dir')
+  const tests=join(root,'tests'),src=join(root,'src')
+  mkdirSync(tests)
+  mkdirSync(src)
+  writeFileSync(join(src,'leaf.js'),'export const x=1')
+  writeFileSync(join(src,'entry.js'),"import('./leaf.js?off')")
+  writeFileSync(join(tests,'selected.test.mjs'),"import '../src/entry.js';throw Error('不得执行')")
+  writeFileSync(join(tests,'other.test.mjs'),'')
+  const {acceptancePlan:choose}=await import(join(root,'evolution/acceptance.mjs'))
+  const report={plan,files:['src/leaf.js']}
+  assert.deepEqual(choose(report),{tests:['selected.test.mjs']})
+  writeFileSync(join(src,'entry.js'),"import './absent.js'")
+  assert.deepEqual(choose(report),{tests:['other.test.mjs','selected.test.mjs'],fallback:'无法解析测试依赖'})
 })
 
 test('宿主固定检查点与游戏中七座桥的基址及两座城门相符',async()=>{
@@ -145,7 +210,8 @@ test('地名与实测坐标绑定，拒绝漏走返程、传送代替追踪和�
 test('原版误报可修正，独立轨迹、机位、版本、照片和报告必须互相吻合',t=>{
   const out=mkdtempSync(join(tmpdir(),'openkfc-geography-'))
   t.after(()=>rmSync(out,{recursive:true,force:true}))
-  const report={files:['src/atlas.js'],base:sha('original'),candidate:sha('candidate'),geography:{profile:'map'}}
+  const files=['src/capital/walls.js']
+  const report={files,base:sha('original'),candidate:sha('candidate'),geography:geographyScope(files)}
   function record(stage,label,edit=()=>{}){
     const raw={...mapObservations(label),stage,base:report.base,candidate:report.candidate,build:sha(stage),views:{}}
     for(const view of geoViews('map')){
@@ -162,6 +228,7 @@ test('原版误报可修正，独立轨迹、机位、版本、照片和报告�
   record('before','景龙门')
   record('after','御街')
   check()
+  assert.throws(()=>verifyGeography({...report,files:['src/atlas.js']},out),/专项复验范围/)
   const shared={...report,files:['src/main.js']}
   verifyGeography(shared,out,['map'])
   assert.throws(()=>verifyGeography(shared,out,['bridge']),/缺少对应/)
@@ -193,6 +260,28 @@ test('排队和复验使用相同的补丁范围，旧提案保留原文件名',
   assert.equal(candidateFile(plan),'candidate.json')
   assert.deepEqual(patchFiles({plan,files:['src/controls.js']}),['src/controls.js'])
   assert.deepEqual(patchFiles({scenario:{file:'src/game/almanac.js'}}),['src/game/almanac.js'])
+})
+
+test('实际只执行入选文件，拒绝空跑、失败、删减清单和更改日志',t=>{
+  const out=mkdtempSync(join(tmpdir(),'openkfc-selection-'))
+  t.after(()=>rmSync(out,{recursive:true,force:true}))
+  const work=join(out,'copy'),tests=join(work,'tests')
+  mkdirSync(tests,{recursive:true})
+  const file=join(tests,'pastime.test.mjs')
+  writeFileSync(join(tests,'game-errand.test.mjs'),'throw Error("不应执行")')
+  writeFileSync(file,"import test from 'node:test';test('passed',()=>{})")
+  const checks=gameChecks(work,out),report={plan:{id:'board'}}
+  report.acceptance=checks.accept(report)
+  assert.ok(!existsSync(join(out,'game-errand.test.mjs.log')))
+  verifyAcceptance(report,out,'')
+  assert.throws(()=>verifyAcceptance({...report,acceptance:{tests:[]}},out,''),/选测范围/)
+  const log=join(out,'pastime.test.mjs.log')
+  writeFileSync(log,readFileSync(log,'utf8')+'changed')
+  assert.throws(()=>verifyAcceptance(report,out,''),/日志已改变/)
+  writeFileSync(file,"import test from 'node:test';test.skip('skip',()=>{})")
+  assert.throws(()=>checks.accept(report),/未完整通过/)
+  writeFileSync(file,"throw Error('selected failure')")
+  assert.throws(()=>checks.accept(report),e=>e.checkFailed===true&&/selected failure/.test(e.message))
 })
 
 test('共享验证限制测试读取范围，并保留巡检和构建失败的具体日志',t=>{

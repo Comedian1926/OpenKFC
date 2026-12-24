@@ -1071,6 +1071,20 @@ test('复盘进程中断后仅重试复盘，不把空输出当成回答，也�
 // boundaries. Only the expensive renderer and the model are test doubles.
 function reviewFixture(t){
   const f=automaticRound(t)
+  mkdirSync(join(f.root,'tests'))
+  for(const name of readdirSync(new URL('../tests',import.meta.url)))
+    if(name.endsWith('.test.mjs'))f.write('tests/'+name,'')
+  f.write('evolution/fixtureTests.mjs',`
+    import {writeFileSync} from 'node:fs'
+    import {acceptancePlan,acceptanceRecord} from './acceptance.mjs'
+    export function fixtureTests(report,out,patch){
+      const plan=acceptancePlan(report,patch)
+      for(const file of plan.tests)writeFileSync(out+'/'+file+'.log','# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n')
+      const record=acceptanceRecord(out,plan)
+      if(process.env.MODE==='omitTest')record.tests.pop()
+      return record
+    }
+  `)
   for(const file of ['src/capital/hall.js','src/capital/road.js','src/game/save.js'])f.write(file,'export const value=1\n')
   const candidate=(id,dir='artifacts/playtests/run-'+id,request)=>{
     mkdirSync(join(f.root,dir),{recursive:true})
@@ -1094,6 +1108,7 @@ function reviewFixture(t){
   `)
   f.write('evolution/play.mjs',`
     import {existsSync,appendFileSync,readFileSync,writeFileSync,cpSync,mkdirSync,mkdtempSync} from 'node:fs'
+    import {fixtureTests} from './fixtureTests.mjs'
     import {dirname} from 'node:path'
     import {sha} from './iteration.mjs'
     if(!process.argv.includes('--recheck')){
@@ -1136,8 +1151,9 @@ function reviewFixture(t){
         if(process.env.MODE==='regression')report.control.passed=false
         for(const key of ['before','play','control'])writeFileSync(out+'/'+key+'-2.jpg',key)
       }
-      writeFileSync(out+'/report.json',JSON.stringify(report))
       const patch=readFileSync(dir+'/review.patch','utf8')
+      report.acceptance=fixtureTests(report,out,patch)
+      writeFileSync(out+'/report.json',JSON.stringify(report))
       writeFileSync(out+'/review.patch',process.env.MODE==='different'?patch+'!':patch)
       for(const name of ['start','won','lost','narrow','landscape','progress','before','after'])
         if(!['lost','after'].includes(name)||process.env.MODE!=='missing')writeFileSync(out+'/'+name+'.png',name)
@@ -1154,6 +1170,7 @@ function reviewFixture(t){
     fs.appendFileSync(process.env.CALLS,'review ')
     if(mode==='down')process.exit(1)
     if(mode==='changed')fs.writeFileSync('won.png','changed')
+    if(mode==='changedTest')fs.appendFileSync('pastime.test.mjs.log','changed')
     if(supplement&&!input.includes('缺少读档证据'))throw Error('未传递上次缺口')
     const response={verdict:mode==='gap'?'retry':mode==='reject'?'reject':'approve',reason:mode==='gap'?'缺少读档证据':'核验了首局胜负和重试',
       scope:true,screenshots:mode!=='blind',regression:true,extra:'胜局归位，窄屏无溢出'}
@@ -1203,7 +1220,7 @@ test('明确拒绝保留证据并释放队列，不修改游戏或重写本轮�
 
 test('复验失败、证据变化、模型中断、格式或截图确认不全都保留待审，后续可以重试',t=>{
   const f=reviewFixture(t),c=f.candidate('one')
-  for(const mode of ['broken','different','missing','changed','down','bad','blind']){
+  for(const mode of ['broken','different','missing','changed','omitTest','changedTest','down','bad','blind']){
     const result=f.run(mode,'--review-only','--generate')
     assert.notEqual(result.status,0,mode)
     assert.match(result.stderr,/保留待审/)
@@ -1377,6 +1394,7 @@ function repairReviewFixture(t){
     import {mkdirSync,writeFileSync,copyFileSync,mkdtempSync,readFileSync} from 'node:fs'
     import assert from 'node:assert/strict'
     import {repairChecks} from './experiments.mjs'
+    import {fixtureTests} from './fixtureTests.mjs'
     assert.ok(process.argv.includes('--recheck')&&process.argv.includes('watchtower'))
     mkdirSync('artifacts/rechecks',{recursive:true})
     const out=mkdtempSync('artifacts/rechecks/run-')
@@ -1384,6 +1402,7 @@ function repairReviewFixture(t){
     const report=JSON.parse(readFileSync('${dir}/report.json'))
     for(const {stage:s,observation} of report.stages){
       mkdirSync(out+'/'+s)
+      observation.acceptance=fixtureTests(report,out+'/'+s,s==='before'?'':readFileSync(out+'/review.patch','utf8'))
       for(const name of ['desk','tower'])writeFileSync(out+'/'+s+'/'+name+'.jpg',name)
       if(process.argv.includes('--supplement')){
         const {controls,panel}=repairChecks(report.scenario)
@@ -1571,6 +1590,8 @@ test('低中风险复验通过自动放行，保留 Issue 和推送回执，不�
     assert.deepEqual(closed.request,approved)
     const audit=JSON.parse(f.read(c.dir+'/agent-review.json'))
     assert.equal(audit.method,'checks')
+    assert.ok(audit.tests.includes('roaming.test.mjs'))
+    assert.ok(audit.fallback.includes(file))
     assert.equal(audit.verdict,'approve')
     assert.equal(audit.requestMet,undefined)
     assert.equal(audit.regression,undefined)

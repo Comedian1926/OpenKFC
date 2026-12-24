@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {lstatSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {sha} from './iteration.mjs'
+import {changedSystems} from './impact.mjs'
 
 const bridgeFiles=new Set([
   'src/river.js','src/riverFlow.js','src/riverLights.js','src/travel.js','src/layout.js',
@@ -54,7 +55,45 @@ export const streets=[
 // The last target remains selected for the walk to Imperial Street.
 export const bearings=[['太学公井','西'],['东埠桥','东南'],['朱雀门','南'],['御街','北']]
 export const roundTrip=(z,stops)=>[...stops,...stops.slice(0,-1).reverse(),[z]]
-export const geoViews=profile=>profile==='bridge'?['atlas','street','arch','east','under']:['atlas','street']
+function fullRoute(profile){
+  const bridge=profile==='bridge'
+  return {streets:streets.map((_,i)=>i),bridges:bridge?crossings.map((_,i)=>i):[],sail:bridge,legacy:true}
+}
+
+// Narrow only known local changes. Shared coordinates, travel, mixed systems
+// and extra checks retain the complete route for their profile.
+export function geographyScope(files,patch='',checks=[]){
+  const {routes,save,deck,movement}=changedSystems(files,patch)
+  const profile=geographyProfile(files,[...routes,...checks])
+  if(!profile)return
+  const scope=fullRoute(profile)
+  if(!checks.includes(profile)&&!save){
+    if(profile==='map'&&!movement&&files.every(f=>mapFiles.has(f)&&
+      (f==='src/capital/streetNotes.js'||f==='src/atlas.js'||f.startsWith('src/game/atlas')))){
+      scope.streets=[0]
+      scope.legacy=false
+    }else if(profile==='bridge'&&!routes.includes('map')){
+      if(!deck&&!movement&&files.every(f=>['src/game/boatPanel.js','src/game/boat.css','src/capital/bianPassenger.js'].includes(f))){
+        scope.streets=[]
+        scope.bridges=[]
+        scope.legacy=false
+      }else if(files.every(f=>['src/river.js','src/architecture/zhouRail.js','src/architecture/bianRail.js'].includes(f))){
+        scope.streets=[0]
+        if(!deck&&!movement&&files.every(f=>f==='src/architecture/zhouRail.js'))scope.bridges=[0]
+        scope.legacy=false
+      }
+    }
+  }
+  return {profile,scope}
+}
+
+export function geoViews(profile,scope=fullRoute(profile)){
+  const views=scope.streets.length?['atlas','street']:[]
+  if(scope.bridges.length)views.push('arch')
+  if(scope.bridges.includes(5))views.push('east')
+  if(scope.sail)views.push('under')
+  return views
+}
 export const deckViews=crossings.map((_,i)=>'deck-'+i)
 export const geoImage=(stage,view)=>'geo-'+stage+'-'+view+'.jpg'
 export const geoFile=stage=>'geo-'+stage+'.json'
@@ -152,10 +191,10 @@ export function checkSail({from,to,points,landed,ashore},direction){
     shoreLane:lane,shoreSteps:[ashore.out,ashore.away,ashore.back,ashore.home].filter(Boolean).map(r=>[r.key,r.points.length-1])}
 }
 
-export function geographyImages({plan,files=[]},checks=[]){
-  const profile=plan?.kind==='world'&&geographyProfile(files,checks)
-  if(!profile)return []
-  const views=geoViews(profile)
+export function geographyImages({plan,files=[]},checks=[],patch=''){
+  const route=plan?.kind==='world'&&geographyScope(files,patch,checks)
+  if(!route)return []
+  const views=geoViews(route.profile,route.scope)
   if(checks.includes('bridge'))views.push('decks')
   return phases.flatMap(stage=>views.map(view=>geoImage(stage,view)))
 }
@@ -168,8 +207,7 @@ export function checkLegacy(legacy){
 
 // Validate the raw observations on the host. Only the compact result and
 // named views go to the reviewer; the complete traces stay beside the report.
-export function geographySummary(raw){
-  const {atlas,road,spans,voyages,legacy}=raw
+function mapSummary({atlas,road},indices){
   assert.ok(near(atlas.pin[0],480,1)&&near(atlas.pin[1],270,1)&&near(atlas.panX,384,1)&&
     near(atlas.homeX,480,1)&&atlas.zoom>atlas.scale&&atlas.scale>0,'舆图定位、缩放或平移异常')
   assert.ok(atlas.names.includes('州桥')&&atlas.names.includes('御街')&&atlas.names.includes('朱雀门')&&
@@ -186,10 +224,11 @@ export function geographySummary(raw){
     if(name==='御街')assert.ok(near(left,50,1)&&distance===54,'御街导航距离或方向异常')
   }
   const result={atlas:{pin:atlas.pin,panX:atlas.panX,homeX:atlas.homeX,scale:atlas.scale,zoom:atlas.zoom,
-    targets:atlas.targets},streets:[],legacy}
+    targets:atlas.targets},streets:[]}
   let i=0
   const checkpoints=[]
-  for(const [x,z,stops] of streets){
+  for(const index of indices){
+    const [x,z,stops]=streets[index]
     const stopsSeen=[]
     let start=z
     for(const [end,expected] of roundTrip(z,stops)){
@@ -211,10 +250,20 @@ export function geographySummary(raw){
   assert.equal(checkpoints.length,2)
   assert.equal(checkpoints[0],checkpoints[1],'御街往返地名不一致')
   result.imperial=checkpoints[0]
-  checkLegacy(legacy)
-  if(raw.profile==='bridge'){
-    assert.equal(spans.length,crossings.length,'缺少邻桥回放')
-    result.bridges=crossings.map((span,j)=>{
+  return result
+}
+
+export function geographySummary(raw,scope=fullRoute(raw.profile)){
+  const {spans,voyages,legacy}=raw
+  const result=scope.streets.length?mapSummary(raw,scope.streets):{}
+  if(scope.legacy){
+    checkLegacy(legacy)
+    result.legacy=legacy
+  }
+  if(scope.bridges.length){
+    assert.equal(spans.length,scope.bridges.length,'缺少邻桥回放')
+    result.bridges=scope.bridges.map((index,j)=>{
+      const span=crossings[index]
       const [name,x,z]=span
       const {lanes,rails}=spans[j]
       assert.equal(lanes.length,3)
@@ -228,6 +277,8 @@ export function geographySummary(raw){
       const edges=rails.map((rail,k)=>checkRail(rail,span,k?1:-1))
       return {name,x,z,paths,edges}
     })
+  }
+  if(scope.sail){
     assert.equal(voyages.length,2,'缺少往返航程')
     result.voyages=voyages.map((v,j)=>checkSail(v,j?-1:1))
   }
@@ -240,11 +291,13 @@ function regular(out,file){
   return readFileSync(path)
 }
 
-export function verifyGeography(report,out,checks=[]){
-  const profile=geographyProfile(report.files,checks)
-  if(!profile)return
+export function verifyGeography(report,out,checks=[],patch=''){
+  const route=geographyScope(report.files,patch,checks)
+  if(!route)return
+  const {profile,scope}=route
   const proof=report.geography
   assert.ok(proof?.profile===profile,'缺少对应的地图或桥梁专项复验')
+  assert.deepEqual(proof.scope,scope,'专项复验范围不符')
   const baseline={}
   for(const stage of phases){
     const data=regular(out,geoFile(stage))
@@ -253,8 +306,8 @@ export function verifyGeography(report,out,checks=[]){
     const raw=JSON.parse(data)
     assert.ok(raw.stage===stage&&raw.profile===profile&&raw.base===report.base&&raw.candidate===report.candidate&&
       digest.test(raw.build)&&raw.build===entry.build,'专项复验版本不符')
-    assert.deepEqual(geographySummary(raw),entry.summary,'专项观测与报告不一致')
-    const views=geoViews(profile)
+    assert.deepEqual(geographySummary(raw,scope),entry.summary,'专项观测与报告不一致')
+    const views=geoViews(profile,scope)
     if(checks.includes('bridge')){
       views.push(...deckViews)
       assert.equal(sha(regular(out,geoImage(stage,'decks'))),raw.decks,'邻桥对照图已改变')

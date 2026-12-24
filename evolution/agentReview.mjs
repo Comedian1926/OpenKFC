@@ -10,6 +10,7 @@ import {digest,reportDigest} from './learning.mjs'
 import {reviewCandidate,save} from './model.mjs'
 import {worldEvidence} from './worldDecision.mjs'
 import {geographyImages,verifyGeography} from './geography.mjs'
+import {verifyAcceptance} from './acceptance.mjs'
 import {describeChecks,supplementChecks,supplementImages,verifySupplement} from './supplement.mjs'
 import {maxReviewRetries,retryFile,retryState,reviewRisk} from './reviewPolicy.mjs'
 import {repairChecks,verifyRepairChecks} from './experiments.mjs'
@@ -48,7 +49,7 @@ export function reviewImages(report,supplement=false,patch=''){
     return ['before','attempt-1'].flatMap(stage=>frames.map(frame=>stage+'/'+frame+'.jpg'))
   }
   const checks=supplement?supplementChecks(report,patch):[]
-  const more=geographyImages(report,checks)
+  const more=geographyImages(report,checks,patch)
   if(supplement)more.push(...supplementImages(report,checks))
   if(plan.frame)return ['before.png','after.png',...more]
   if(plan.kind==='world'){
@@ -82,7 +83,7 @@ function evidence(out,row,original,supplement){
     assert.equal(report.patch,row.data.patch,'城市补丁摘要不一致')
     assert.deepEqual(report.files,original.files,'复验文件范围已改变')
     worldEvidence(report)
-    verifyGeography(report,out,supplement?supplementChecks(report,patch):[])
+    verifyGeography(report,out,supplement?supplementChecks(report,patch):[],patch)
   }else{
     const {won,lost,extra,next}=report.play
     const paths=[[won,report.plan.win,'won'],[lost,report.plan.lose,'lost']]
@@ -93,6 +94,7 @@ function evidence(out,row,original,supplement){
     }
     assert.equal(next.status,'playing','无法进入下一局')
   }
+  verifyAcceptance(report,out,patch)
   if(supplement&&!report.scenario)verifySupplement(report,patch)
   const frames=reviewImages(report,supplement,patch)
   const images=Object.fromEntries(frames.map(file=>{
@@ -119,8 +121,11 @@ function prompt({report,images},patch,publishing,request,retries){
     report.supplement?'宿主按实际补丁追加了'+describeChecks(report.supplement.checks)+'。按对应轨迹和图片核实上轮缺口，区分实测范围和未覆盖部分。':'',
     report.scenario&&retries.attempts?'两阶段的 controls 为宿主按登记源码选择的额外对照点，请核对对应界面和原有行为。':'',
     report.geography?[
-      '地理专项已分别实测原版和候选。按固定起点校准位置，以键盘输入按 60 Hz 推进移动控制器，沿途读取 HUD。每个 stops 项为实测 Z、地名、移动步数。imperial 是御街中段地名。legacy 为旧版存档导入。',
-      report.geography.profile==='bridge'?'桥梁 paths 依次是中线、西侧、东侧，steps 和 peaks 分别为往返步数和最高点。edges 是横向受阻位置相对桥心的偏移。客船经选站、连续航行、下船，under 是过桥时的 X、Z、镜头高度和桥面高度。':'',
+      '地理专项分别实测原版和候选。以各阶段 summary 实际列出的路线为准。按固定起点校准位置，以键盘输入按 60 Hz 推进移动控制器，沿途读取 HUD。',
+      report.geography.scope.streets.length?'每个 stops 项为实测 Z、地名、移动步数。imperial 是御街中段地名。':'',
+      report.geography.scope.legacy?'legacy 为旧版存档导入。':'',
+      report.geography.scope.bridges.length?'桥梁 paths 依次是中线、西侧、东侧，steps 和 peaks 分别为往返步数和最高点。edges 是横向受阻位置相对桥心的偏移。':'',
+      report.geography.scope.sail?'客船经选站、连续航行、下船，under 是过桥时的 X、Z、镜头高度和桥面高度。':'',
       report.supplement?.checks.includes('bridge')?'decks 按 bridges 顺序从左到右逐行列出七座桥，右下格为州桥侧面。':'',
       '核对附图，区分原有差异、实际变化和未覆盖部分。'
     ].join(''):'',
@@ -132,8 +137,8 @@ function decide(out,proof,target,audit,retries){
   if(audit.risk!=='high'){
     const tier=audit.risk==='low'?'低':'中'
     const check=proof.report.plan.frame?'同机位对照':'主路径与对照路径回放'
-    const extra=proof.report.geography?.profile
-    const routes=extra==='bridge'?'、地图与桥梁专项回放':extra?'、地图专项回放':''
+    const scope=proof.report.geography?.scope
+    const routes=scope?'、'+[scope.streets.length&&'地图',scope.bridges.length&&'桥梁',scope.sail&&'客船',scope.legacy&&'旧存档'].filter(Boolean).join('、')+'专项回放':''
     return {...audit,method:'checks',verdict:'approve',reason:tier+'风险，独立测试、构建和'+check+routes+'通过，按规则自动放行'}
   }
   const answer=reviewCandidate(out,prompt(proof,target.input,!!audit.base,audit.request,retries),
@@ -198,8 +203,10 @@ export function auditRound(row,state,refresh,publisher){
   }
   const out=replay(row,target,supplement)
   const proof=evidence(out,row,target.report,supplement)
+  const {tests,fallback}=proof.report.acceptance??proof.report.stages[1].observation.acceptance
   const coverage=proof.report.supplement?.checks??(supplement&&proof.report.scenario?[repairChecks(proof.report.scenario).system]:null)
-  const audit=decide(out,proof,target,{risk,retries:retries.attempts,...(coverage&&{coverage}),...(request&&{request}),base,candidate:target.report.candidate,
+  const audit=decide(out,proof,target,{risk,tests,...(fallback&&{fallback}),retries:retries.attempts,
+    ...(coverage&&{coverage}),...(request&&{request}),base,candidate:target.report.candidate,
     patch:row.data.patch,replay:relative(process.cwd(),out),report:reportDigest(proof.report),images:proof.images},retries)
   const current=refresh()
   assert.ok(!manual(),'审核期间有人接手')
