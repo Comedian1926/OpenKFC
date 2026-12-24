@@ -1,4 +1,5 @@
 import {destinations} from '../layout.js'
+import {rainbow} from './bridgeMarket.js'
 
 // The book supplies relative positions, not coordinates on this map.
 // Reuse stable objects so entering the reading range updates the HUD only once.
@@ -89,6 +90,15 @@ if(kaibao&&ironTower)sites.push({
   lookAt:{x:ironTower.x,z:ironTower.z,pitch:kaibao.pitch},
   heading:'坊巷志　·　史地对照',source:'北宋末东京 · 城门与寺址',
   body:'北宋末，开宝寺在两重城墙之间。寺在里城北壁旧封丘门外的斜街子，仍在外城新封丘门以内。游戏把开宝寺和眼前的铁塔借置于州桥东北的里城内。合卷后，可在舆图上辨认两重城墙，再追踪「新封丘门大街」。'
+})
+
+// Read from the existing south-bank arrival while facing the bridge.
+const hongqiao=destinations.find(d=>d.name==='虹桥')
+if(hongqiao&&hongqiao.z>rainbow.z)sites.push({
+  name:'虹桥与东水门',x:hongqiao.x,z:hongqiao.z,r:1.8,
+  lookAt:{x:rainbow.x,z:rainbow.z,pitch:hongqiao.pitch},
+  heading:'坊巷志　·　史地对照',source:'北宋末东京 · 汴河桥序',
+  body:'史载，北宋末从虹桥沿汴河西行，先经顺成仓桥，再过外城东水门，入城才到便桥。游戏省略了顺成仓桥，只记先后，不另定桥址。合卷看舆图，可沿汴河向西找东水门。此处面北，西在左手，左边的埠路通往虹桥西埠。直行过虹桥是北行，只到汴河北岸。'
 })
 
 export function streetNote(state){
