@@ -9,7 +9,7 @@ export function gamePath(path){
 }
 
 const flags=['onPunt','ride','flight','air','swimming','ragdoll','thirdPerson','dialog']
-const messages=['text','absent','status','statusAbsent']
+const messages=['text','absent','status','statusAbsent','location','tracking']
 const text=s=>typeof s==='string'&&s.trim()&&s.length<=80
 const key=s=>typeof s==='string'&&/^(?:[a-z0-9]|Enter|Space|Escape|Arrow(?:Up|Down|Left|Right)|Shift)$/.test(s)
 function route(steps){
@@ -20,7 +20,8 @@ function route(steps){
     assert.equal(Object.keys(input).length,1,'每步只能有一个输入')
     const [action]=Object.keys(input),v=input[action]
     switch(action){
-      case 'click':case 'tap':assert.ok(text(v));break
+      case 'click':case 'tap':case 'track':assert.ok(text(v));break
+      case 'face':assert.ok(['北','东','南','西'].includes(v),'仅允许四个基本朝向');break
       case 'key':assert.ok(key(v));break
       case 'hold':assert.ok(Array.isArray(v)&&v.length===2&&key(v[0]));break
       case 'wait':case 'move':break
@@ -35,7 +36,7 @@ function route(steps){
     assert.ok(typeof expect==='object'&&Object.keys(expect).length)
     for(const [field,value] of Object.entries(expect)){
       if(flags.includes(field))assert.equal(typeof value,'boolean')
-      else if(messages.includes(field))assert.ok(text(value))
+      else if(messages.includes(field))assert.ok(text(value)||field==='tracking'&&value===false)
       else if(field==='motion'){
         assert.ok(['still','moving'].includes(value)&&['hold','move','wait'].includes(action))
       }else if(field==='at'){
@@ -75,5 +76,6 @@ export const worldFormat=[
   '交互、移动和行为变化增加 play 和 control 两条操作回放，place 用可访问地标键。rules 写清限制、动作、状态、后果和恢复。不能用截图替代行为验证。',
   'play 和 control 各含 2 至 32 步，从同一地标重新开始，覆盖正常操作与取消、另一种选择或中断重试。主路径须验证原版缺失的效果。每步一个输入，可加 expect，末步必填，两路输入和预期结果必须不同。',
   '输入为 {"key":"c"}（小写字母、数字、Space、Enter、Escape、方向键、Shift）、{"click":"可见按钮文字片段"}、{"tap":"按钮文字"}、{"wait":100}（完整游戏推进毫秒，每路最多 120 帧，每帧最多 100ms）、{"move":2000} 或 {"hold":["w",500]}（仅移动系统推进毫秒，后者按住键）。操作间不自动走时。',
+  '地图路线可用 {"face":"北"} 在步行时校准朝向（北、东、南、西，不改位置），按 m 打开舆图后用 {"track":"御街"} 按地名追踪。expect.location 精确匹配可见当前位置，tracking 为可见追踪地名或 false（未追踪），仍须用 at 等验证实际位置或状态。',
   'expect 可查 text（可见文字片段）、absent（全页不含片段）、dialog（布尔）。区分操作结果与说明文字时，在 rules 要求结果单独使用 role="status" 或 aria-live，提示放在外面。status 精确匹配某个可见实时区域的全文，statusAbsent 要求有非空可见实时区域且所有可见实时区域均不含该片段。每路至少一项游戏状态：onPunt、ride、flight、air、swimming、ragdoll、thirdPerson（布尔），coins（整数），at（[x,z,半径米]），或推进步骤中的 motion（moving 或 still，水平位移阈值 0.1 米）。'
 ].join('\n')

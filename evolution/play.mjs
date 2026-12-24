@@ -20,6 +20,8 @@ import {copyGame,gameChecks} from './verification.mjs'
 import {gamePath} from './worldPlan.mjs'
 import {applyWorld,originals,source,worldChanges,worldPatch,worldPrompt} from './worldCandidate.mjs'
 import {worldReplay} from './worldReplay.mjs'
+import {geographyProfile,verifyGeography} from './geography.mjs'
+import {replayGeography} from './geographyReplay.mjs'
 import {replay as replaySession} from './replay.mjs'
 import {captureView,cityViews,verifyView} from './viewReplay.mjs'
 import {resumePlay,replayBuild,routeDigest} from './playRun.mjs'
@@ -188,6 +190,10 @@ async function world(plan,supplied){
   recordCandidate(plan,raw)
   report.files=Object.keys(changes)
   beforeBuild()
+  // Never change an outstanding plan or trust its stated scope to choose
+  // regression coverage. Rechecks also cover older screenshot-only drafts.
+  const profile=values.recheck&&geographyProfile(report.files)
+  const beforeBuildId=(profile||!plan.frame)&&replayBuild(web)
   async function replay(name,steps,build){
     report.routes??={}
     const key=report.routes[name]
@@ -210,22 +216,31 @@ async function world(plan,supplied){
     }else report.before=await captureView(web,out,plan.place,'before')
     saveReport(out,report)
   }else{
-    await replay('before',plan.play,replayBuild(web))
+    await replay('before',plan.play,beforeBuildId)
     assert.ok(!report.before.passed,'原版已满足行为目标')
+  }
+  if(profile){
+    report.geography={profile}
+    report.geography.before=await replayGeography(web,out,report,'before',beforeBuildId)
+    saveReport(out,report)
   }
   applyWorld(work,base,changes)
   checks.world()
   checks.build()
+  const afterBuildId=(profile||!plan.frame)&&replayBuild(web)
   if(plan.frame){
     console.log('同机位对照',plan.place)
     report.after=await captureView(web,out,plan.place,'after',plan.frame)
     verifyView(report)
     console.log('目标区域变化',report.after.difference)
   }else{
-    const digest=replayBuild(web)
-    await replay('play',plan.play,digest)
-    await replay('control',plan.control,digest)
+    await replay('play',plan.play,afterBuildId)
+    await replay('control',plan.control,afterBuildId)
     await checkWorld(agent.tool.original,report)
+  }
+  if(profile){
+    report.geography.after=await replayGeography(web,out,report,'after',afterBuildId)
+    verifyGeography(report,out)
   }
   const {patch,digest}=worldPatch(root,work,base,changes)
   writeFileSync(join(out,'review.patch'),patch)

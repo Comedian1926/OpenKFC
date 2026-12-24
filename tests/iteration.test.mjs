@@ -1214,6 +1214,15 @@ test('城市交互附上原版失败处、候选对应画面和两路终点，�
   const report={plan:{kind:'world',play:path,control:path},before:route(2),play:route(3),control:route(3)}
   assert.deepEqual(reviewImages(report),['before-2.jpg','play-2.jpg','play-3.jpg','control-2.jpg','control-3.jpg'])
   assert.deepEqual(reviewImages({plan:{kind:'world',frame:[10,10,20,10]}}),['before.png','after.png'])
+  const visual={plan:{kind:'world',frame:[10,10,20,10]},files:['src/river.js']}
+  const photos=reviewImages(visual,true)
+  assert.deepEqual(photos.slice(0,2),['before.png','after.png'])
+  assert.equal(new Set(photos).size,photos.length)
+  for(const name of ['geo-before-arch.jpg','geo-after-east.jpg','geo-after-under.jpg','desk.jpg','forecast.jpg'])
+    assert.ok(photos.includes(name),name)
+  const map=reviewImages({...report,files:['src/atlas.js']})
+  assert.ok(map.includes('control-3.jpg')&&map.includes('geo-before-atlas.jpg')&&map.includes('geo-after-street.jpg'))
+  assert.ok(!map.includes('geo-after-under.jpg'))
   assert.throws(()=>reviewImages({...report,control:route(50)}),/缺少世界回放终点/)
 })
 
@@ -1398,6 +1407,20 @@ test('低中风险复验通过自动放行，保留 Issue 和推送回执，不�
     assert.equal(audit.regression,undefined)
     assert.equal(f.review('ok').status,0)
     assert.equal(f.read('calls'),'replay ')
+  }
+})
+
+test('地图和桥梁候选缺少独立专项轨迹时不能自动放行或送给审核模型',t=>{
+  for(const file of ['src/layout.js','src/river.js','src/game/atlasView.js']){
+    const f=reviewFixture(t)
+    f.write(file,'export const value=1\n')
+    const c=sceneCandidate(f,file)
+    const run=f.run('ok','--review-only','--generate')
+    assert.notEqual(run.status,0)
+    assert.match(run.stderr,/缺少对应的地图或桥梁专项复验/)
+    assert.equal(f.read('calls'),'replay ')
+    assert.equal(f.read(file),c.before)
+    assert.ok(!existsSync(join(f.root,c.dir,'closed.json')))
   }
 })
 

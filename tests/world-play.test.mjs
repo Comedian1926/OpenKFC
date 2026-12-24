@@ -8,7 +8,10 @@ import {candidateFile,designPrompt,patchFiles,playPlan} from '../evolution/playP
 import {gameChecks} from '../evolution/verification.mjs'
 import {gamePath} from '../evolution/worldPlan.mjs'
 import {originals,worldChanges,worldPrompt,applyWorld,worldPatch} from '../evolution/worldCandidate.mjs'
-import {mismatch,verifyWorld} from '../evolution/worldReplay.mjs'
+import {mismatch,observeWorld,trackPlace,verifyWorld} from '../evolution/worldReplay.mjs'
+import {checkRail,checkSail,checkWalk,crossings,geoFile,geoImage,geoViews,geographyImages,geographyProfile,
+  geographySummary,streets,verifyGeography} from '../evolution/geography.mjs'
+import {frameSample,presentedView} from '../evolution/geographyReplay.mjs'
 import {cityViews,compareFrames,verifyView} from '../evolution/viewReplay.mjs'
 import {sha} from '../evolution/iteration.mjs'
 import {worldDecision} from '../evolution/worldDecision.mjs'
@@ -22,6 +25,156 @@ const plan={kind:'world',id:'river-fishing',place:'zhouqiao',title:'临河垂钓
   play:[{key:'z'},{click:'抛竿'},{hold:['w',1300],expect:{motion:'still',text:'等鱼上钩'}}],
   control:[{key:'z'},{key:'Escape'},{hold:['w',1300],expect:{motion:'moving',dialog:false}}]}
 const validate=changes=>playPlan({...plan,...changes},places,[])
+
+test('地图操作仅可校准基本朝向、按地名追踪，必须另查实际状态',()=>{
+  const play=[{face:'北'},{key:'m'},{track:'御街',expect:{tracking:'御街'}},
+    {hold:['w',500],expect:{at:[0,7.5,1],location:'州桥',tracking:false}}]
+  assert.deepEqual(validate({play}).play,play)
+  for(const bad of [{face:'西北'},{face:0},{track:''},{track:['御街']},{track:'州桥',key:'m'},
+    {key:'m',expect:{location:false}},{key:'m',expect:{tracking:true}}])
+    assert.throws(()=>validate({play:[bad,...play]}))
+  assert.throws(()=>validate({play:play.slice(0,-1)}),/世界状态/)
+  assert.equal(mismatch({location:'御街'},{location:'景龙门',text:'御街'}),'location')
+  assert.equal(mismatch({tracking:false},{tracking:null}),'tracking')
+})
+
+test('地图与桥梁回放由实际补丁选择，旧画面计划不能省略专项证据',()=>{
+  const report={plan:{...plan,frame:[0,0,40,40]},files:['src/river.js']}
+  assert.equal(geographyProfile(report.files),'bridge')
+  assert.equal(geographyProfile(['src/architecture/bianRail.js']),'bridge')
+  assert.equal(geographyProfile(['src/freightLanding.js']),'bridge')
+  assert.equal(geographyProfile(['src/game/atlasView.js','src/capital/survey.js']),'bridge')
+  assert.equal(geographyProfile(['src/capital/visitLinks.json']),'map')
+  assert.equal(geographyProfile(['src/architecture/commissions.js']),undefined)
+  assert.deepEqual(geographyImages({...report,files:['src/capital/hall.js']}),[])
+  assert.ok(geographyImages(report).includes('geo-before-east.jpg'))
+  assert.ok(geographyImages(report).includes('geo-after-under.jpg'))
+  assert.throws(()=>verifyGeography(report,'.'),/缺少对应/)
+})
+
+test('宿主固定检查点与游戏中七座桥的基址及两座城门相符',async()=>{
+  const {bridges,nearBridge,deckY}=await import('../src/layout.js')
+  const {portals}=await import('../src/capital/plan.js')
+  for(const [name,x,z,run,width,rise] of crossings){
+    const bridge=bridges.find(b=>b.x===x&&b.z===z)
+    assert.ok(bridge,name)
+    assert.deepEqual([bridge.name??name,bridge.run,bridge.width,deckY(bridge,z)],[name,run,width,rise])
+    for(const side of [-1,1])assert.equal(nearBridge(x+side*(width/2-.5),z),bridge)
+  }
+  for(const [x,,stops] of streets)for(const [z,name] of stops){
+    if(name?.endsWith('门'))assert.ok(portals.some(p=>p.name===name&&p.x===x&&p.z===z),name)
+  }
+})
+
+test('步行记录必须连续且有桥面承托，侧栏必须挡住侧移',()=>{
+  const span=crossings[0]
+  const points=Array.from({length:401},(_,i)=>{
+    const z=20-i/10
+    return [4,4.2*Math.max(0,1-(z/18)**2),z,false,0]
+  })
+  const walk=p=>checkWalk({points:p,key:'w'},4,20,-20,span)
+  assert.equal(walk(points),4.2)
+  for(const bad of [[4,0,0,false],[4,4.2,0,true],[4,4.2,5,false],[5,4.2,0,false],[4,4.2,null,false]])
+    assert.throws(()=>walk(points.with(200,bad)))
+  assert.throws(()=>walk(points.slice(0,-2)),/终点/)
+  assert.throws(()=>walk([...points.slice(0,200),...Array(61).fill(points[200]),...points.slice(201)]),/一秒未前进/)
+  const rail=Array.from({length:120},(_,i)=>[Math.min(4.12,(i+1)*.1),4.2,0,false,1])
+  assert.equal(checkRail({points:rail,key:'d'},span,1),4.12)
+  for(const bad of [[4.4,4.2,0,false,1],[4.12,4.2,0,false,0]])
+    assert.throws(()=>checkRail({points:rail.with(-1,bad),key:'d'},span,1))
+})
+
+test('通航须有连续桥下净空和干燥落点，不能直接靠岸或中途跳船',()=>{
+  const points=Array.from({length:491},(_,i)=>{
+    const x=i/10-32.5,z=-8.8*Math.max(0,Math.min(1,(Math.abs(x)-4.5)/10))
+    return [x,-.5,z,49-i/10,true,1.17,4.2]
+  })
+  const ramp=Array.from({length:55},(_,i)=>[31.4,0,-12.6-i/10,false])
+  const turn=Array.from({length:15},(_,i)=>[30+i/10,0,-12.6,false])
+  const ashore={offPier:true,returned:'州桥东埠',away:{points:ramp,key:'w'},back:{points:ramp.toReversed(),key:'s'},
+    out:{points:turn,key:'d'},home:{points:turn.toReversed(),key:'a'}}
+  const run={from:'州桥西埠',to:'州桥东埠',points,ashore,landed:{pier:'州桥东埠',x:30,z:-12.6,dry:true}}
+  assert.deepEqual(checkSail(run,1).under,[0,0,1.17,4.2])
+  const edge=points.map(([x,...rest])=>[x-.002,...rest.slice(0,5),Math.abs(x-.002)>=4.14?-1.06:4.2])
+  const sample=checkSail({...run,points:edge},1)
+  assert.deepEqual(JSON.parse(JSON.stringify(sample)),sample)
+  for(const change of [{points:[points[0],points.at(-1)]},{points:points.slice(100)},{landed:{...run.landed,dry:false}},
+    {ashore:{...ashore,returned:null}},{ashore:{...ashore,out:ashore.home}},{ashore:{...ashore,offPier:false}},
+    {points:points.with(325,[0,-.5,0,16.5,false,1.17,4.2])},
+    {points:points.with(325,[0,-.5,0,16.5,true,4.5,4.2])}])
+    assert.throws(()=>checkSail({...run,...change},1))
+})
+
+function mapObservations(label){
+  const road=[]
+  for(const [x,z,stops] of streets){
+    let start=z
+    for(const [end,expected] of [...stops,...stops.slice(0,-1).reverse(),[z]]){
+      const n=Math.abs(end-start)*10
+      const points=Array.from({length:n+1},(_,i)=>[x,0,start+(end-start)*i/n,false])
+      road.push({key:end<start?'w':'s',points,at:[x,end],location:expected??label,tracking:road.length?false:'御街'})
+      start=end
+    }
+  }
+  const targets=[
+    ['太学公井','西',167,[9,58]],['东埠桥','东南',367,[86,71]],['朱雀门','南',612,[50,92]],['御街','北',54,[50,10]]
+  ].map(([tracking,bearing,distance,pointer])=>({x:0,z:22,tracking,bearing,distance,pointer}))
+  return {profile:'map',road,atlas:{pin:[480,270],panX:384,homeX:480,scale:1.5,zoom:2,
+    names:['州桥','御街','朱雀门','东埠桥','太学公井'],markers:['州桥'],targets},
+    legacy:{appearance:'traveler',seconds:975,coins:0,x:-164,z:52,dry:true,location:'太学公井',met:['clerk','watchman']}}
+}
+
+test('地名与实测坐标绑定，拒绝漏走返程、传送代替追踪和旧存档丢失',()=>{
+  for(const change of [
+    r=>r.road.pop(),r=>r.road[2].at[1]=0,r=>r.road[4].location='景龙门',
+    r=>r.atlas.targets[3].z=-32,r=>r.atlas.targets[3].pointer[1]=70,r=>r.atlas.markers=[],
+    r=>r.atlas.targets.shift(),r=>r.atlas.targets[0].pointer=[85,50],r=>r.atlas.targets[1].bearing='东北',
+    r=>r.atlas.targets[2].tracking='州桥',r=>r.atlas.targets[3].distance=22,
+    r=>r.legacy.met.pop(),r=>r.legacy.seconds=81.25,r=>r.legacy.dry=false
+  ]){
+    const raw=mapObservations('御街')
+    change(raw)
+    assert.throws(()=>geographySummary(raw))
+  }
+})
+
+test('原版误报可修正，独立轨迹、机位、版本、照片和报告必须互相吻合',t=>{
+  const out=mkdtempSync(join(tmpdir(),'openkfc-geography-'))
+  t.after(()=>rmSync(out,{recursive:true,force:true}))
+  const report={files:['src/atlas.js'],base:sha('original'),candidate:sha('candidate'),geography:{profile:'map'}}
+  function record(stage,label,edit=()=>{}){
+    const raw={...mapObservations(label),stage,base:report.base,candidate:report.candidate,build:sha(stage),views:{}}
+    for(const view of geoViews('map')){
+      const file=geoImage(stage,view)
+      writeFileSync(join(out,file),file)
+      raw.views[view]={camera:Array(10).fill(1),hash:sha(file),delta:1}
+    }
+    edit(raw)
+    const data=JSON.stringify(raw)
+    writeFileSync(join(out,geoFile(stage)),data)
+    report.geography[stage]={build:raw.build,digest:sha(data),summary:geographySummary(raw)}
+  }
+  const check=()=>verifyGeography(JSON.parse(JSON.stringify(report)),out)
+  record('before','景龙门')
+  record('after','御街')
+  check()
+  report.geography.after.summary.imperial='其它地标'
+  assert.throws(check,/观测与报告/)
+  record('before','御街')
+  record('after','景龙门')
+  assert.throws(check,/地名回归/)
+  record('after','御街',r=>r.candidate=sha('other'))
+  assert.throws(check,/版本不符/)
+  record('after','御街',r=>r.views.street.camera[0]++)
+  assert.throws(check,/机位不一致/)
+  record('after','御街',r=>delete r.views.street.delta)
+  assert.throws(check,/当前渲染帧不符/)
+  record('after','御街')
+  writeFileSync(join(out,geoImage('after','street')),'changed')
+  assert.throws(check,/截图已改变/)
+  writeFileSync(join(out,geoFile('after')),'{}')
+  assert.throws(check,/轨迹已改变/)
+})
 
 test('排队和复验使用相同的补丁范围，旧提案保留原文件名',()=>{
   const legacy={id:'old-game'}
@@ -261,6 +414,52 @@ test('浏览器解码截图，只计算指定区域内可见的像素差异',asy
   assert.deepEqual(await compareFrames(blank,first,second,[0,0,10,30]),{changed:0,total:300})
   const crop=await page.screenshot({clip:{x:0,y:0,width:20,height:20}})
   await assert.rejects(compareFrames(blank,first,crop,scene.frame),/画面尺寸/)
+})
+
+test('专项截图须匹配当前渲染帧，机位更新后仍显示上一幅画面时不能通过',async t=>{
+  const browser=await launch(t)
+  if(!browser)return
+  const page=await browser.newPage({viewport:{width:960,height:540}})
+  await page.setContent('<canvas width="960" height="540" style="position:fixed;inset:0"></canvas>')
+  await page.evaluate(()=>{
+    const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+    window.__blade={renderer:{domElement:canvas},frame(){ctx.fillStyle='#325789';ctx.fillRect(0,0,960,540)}}
+  })
+  const reference=await page.evaluate(frameSample)
+  assert.ok((await presentedView(page,reference)).delta<2)
+  await page.evaluate(()=>document.querySelector('canvas').getContext('2d').clearRect(0,0,960,540))
+  await assert.rejects(presentedView(page,reference),/渲染帧不符/)
+})
+
+test('当前位置和追踪仅读取可见 HUD，地名选择不匹配说明或隐藏目标',async t=>{
+  const browser=await launch(t)
+  if(!browser)return
+  const page=await browser.newPage()
+  await page.setContent(`<div id="hud"><h1 id="location">御街</h1><button id="listenWind"><span>听风</span></button></div>
+    <p>州桥</p><dialog id="travel"><button>追踪</button>
+    <select aria-label="按地名追踪"><option value="">按地名追踪</option>
+    <option value="0">州桥西埠 · 州桥</option><option value="1">州桥 · 御街汴水</option></select></dialog>`)
+  await page.evaluate(()=>{
+    window.__blade={travel:{state:{p:{x:0,y:0,z:0}}},game:()=>({inventory:{coins:0}})}
+    const wind=document.querySelector('#listenWind'),panel=document.querySelector('dialog')
+    panel.querySelector('select').onchange=e=>{
+      wind.setAttribute('data-follow','')
+      wind.querySelector('span').innerText=e.target.selectedOptions[0].text.split(' · ')[0]
+      panel.close()
+    }
+  })
+  const here=()=>page.evaluate(observeWorld)
+  assert.equal((await here()).location,'御街')
+  assert.equal((await here()).tracking,false)
+  assert.equal(await trackPlace(page,'州桥'),false)
+  await page.evaluate(()=>document.querySelector('dialog').showModal())
+  assert.equal((await here()).location,null)
+  assert.equal(await trackPlace(page,'御街汴水'),false)
+  assert.equal(await trackPlace(page,'州桥'),true)
+  assert.equal((await here()).tracking,'州桥')
+  await page.locator('#hud').evaluate(el=>el.hidden=true)
+  assert.equal((await here()).tracking,null)
+  assert.equal((await here()).location,null)
 })
 
 test('离开弹窗后等待 HUD 恢复可见，真正隐藏的状态仍不可用',async t=>{
