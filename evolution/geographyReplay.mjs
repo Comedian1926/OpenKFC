@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {inCity} from './replay.mjs'
 import {observeWorld,settleHud,trackPlace} from './worldReplay.mjs'
 import {sha} from './iteration.mjs'
-import {crossings,bridgeLanes,streets,roundTrip,piers,bearings,geoFile,geoImage,geographySummary,maxFrameDelta} from './geography.mjs'
+import {crossings,bridgeLanes,deckViews,streets,roundTrip,piers,bearings,geoFile,geoImage,geographySummary,maxFrameDelta,maxFrameDrift} from './geography.mjs'
 
 async function pose(page,x,z,yaw=0,pitch=-.08,y){
   await page.evaluate(({x,z,yaw,pitch,y})=>{
@@ -39,14 +39,31 @@ export async function frameSample(jpeg){
   return Array.from(c.getImageData(0,0,32,18).data).filter((_,i)=>i%4!==3)
 }
 
+const difference=(a,b)=>a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length
+const presented=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+
+// Immediately after a long move the canvas and screenshot can *both* show
+// the last street. Render the new pose again on a separate presentation tick.
+// The manual clock stays at zero, including during the under-bridge shot.
+export async function stableFrame(page,previous){
+  for(let i=0;i<3;i++){
+    await presented(page)
+    const sample=await page.evaluate(frameSample)
+    const drift=difference(sample,previous)
+    if(drift<=maxFrameDrift)return {sample,drift}
+    previous=sample
+  }
+  throw Error('补测机位未稳定')
+}
+
 export async function presentedView(page,reference){
   // Wait for presentation, without advancing simulation or changing pose.
   for(let attempt=0;attempt<3;attempt++){
-    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+    await presented(page)
     const image=await page.screenshot({type:'jpeg',quality:90,animations:'disabled'})
     if(!reference)return {image} // The open atlas covers the 3D canvas.
     const shown=await page.evaluate(frameSample,image.toString('base64'))
-    const delta=shown.reduce((sum,v,i)=>sum+Math.abs(v-reference[i]),0)/shown.length
+    const delta=difference(shown,reference)
     if(delta<=maxFrameDelta)return {image,delta}
   }
   throw Error('专项截图与当前渲染帧不符')
@@ -138,8 +155,8 @@ async function streetsRoute(page,raw,shot){
   }
 }
 
-async function bridgesRoute(page,raw,shot){
-  for(const span of crossings){
+async function bridgesRoute(page,raw,shot,supplement){
+  for(const [i,span] of crossings.entries()){
     const [,x,z]=span
     const lanes=[],rails=[]
     raw.spans.push({lanes,rails})
@@ -151,12 +168,41 @@ async function bridgesRoute(page,raw,shot){
       await pose(page,x,z)
       rails.push(await walk(page,key))
     }
+    if(supplement){
+      await pose(page,x,z+9,0,-.14)
+      await hud(page,shot,deckViews[i])
+    }
   }
   // Fixed bank view of the arch and a control for the shared lamp branch.
   await pose(page,-18,16,Math.atan2(18,16),.035,0)
   await hud(page,shot,'arch')
   await pose(page,316,208,-.47,-.16)
   await hud(page,shot,'east')
+}
+
+// Keep all full-size deck views on disk. Give the reviewer a compact sheet
+// rendered outside the candidate page, in the same order as the walk results.
+async function deckSheet(page,out,stage){
+  const blank=await page.context().browser().newPage()
+  try{
+    const frames=[...deckViews,'arch'].map(view=>readFileSync(join(out,geoImage(stage,view)),'base64'))
+    const encoded=await blank.evaluate(async frames=>{
+      const canvas=document.createElement('canvas')
+      canvas.width=960
+      canvas.height=1080
+      const ctx=canvas.getContext('2d')
+      for(const [i,frame] of frames.entries()){
+        const data=Uint8Array.from(atob(frame),c=>c.charCodeAt(0))
+        const bitmap=await createImageBitmap(new Blob([data],{type:'image/jpeg'}))
+        ctx.drawImage(bitmap,(i%2)*480,Math.floor(i/2)*270,480,270)
+        bitmap.close()
+      }
+      return canvas.toDataURL('image/jpeg',.94).split(',')[1]
+    },frames)
+    const data=Buffer.from(encoded,'base64')
+    writeFileSync(join(out,geoImage(stage,'decks')),data)
+    return sha(data)
+  }finally{await blank.close()}
 }
 
 async function sailing(page,raw,shot){
@@ -219,7 +265,7 @@ async function sailing(page,raw,shot){
   }
 }
 
-async function restore(page){
+export async function restoreLegacy(page){
   const legacySave=readFileSync(new URL('../tests/fixtures/kaifeng-v1.json',import.meta.url))
   await page.keyboard.press('l')
   await page.locator('#journal input').setInputFiles({name:'kaifeng-v1.json',mimeType:'application/json',buffer:legacySave})
@@ -229,7 +275,7 @@ async function restore(page){
   return {x,z,location,seconds:gameSeconds,coins,appearance:player.appearance,met,dry:!air&&!onPunt&&!swimming}
 }
 
-export async function replayGeography(web,out,report,stage,build){
+export async function replayGeography(web,out,report,stage,build,supplement=false){
   const {profile}=report.geography
   const raw={profile,stage,base:report.base,candidate:report.candidate,build,views:{},road:[],spans:[],voyages:[]}
   console.log('地理专项回放',profile,stage)
@@ -237,21 +283,23 @@ export async function replayGeography(web,out,report,stage,build){
   try{
     await inCity(web,'&play=1#zhouqiao',async page=>{
       const shot=async(view,sample)=>{
+        const stable=supplement&&sample?await stableFrame(page,sample):{sample}
         const camera=await page.evaluate(()=>{
           const c=window.__blade.camera
           return [...c.position.toArray(),...c.quaternion.toArray(),c.fov,c.zoom,c.aspect]
         })
-        const {image,delta}=await presentedView(page,sample)
+        const {image,delta}=await presentedView(page,stable.sample)
         writeFileSync(join(out,geoImage(stage,view)),image)
-        raw.views[view]={camera,hash:sha(image),delta}
+        raw.views[view]={camera,hash:sha(image),delta,drift:stable.drift}
       }
       await page.evaluate(()=>document.fonts.ready.then(()=>{}))
       await streetsRoute(page,raw,shot)
       if(profile==='bridge'){
-        await bridgesRoute(page,raw,shot)
+        await bridgesRoute(page,raw,shot,supplement)
         await sailing(page,raw,shot)
       }
-      raw.legacy=await restore(page)
+      raw.legacy=await restoreLegacy(page)
+      if(supplement&&profile==='bridge')raw.decks=await deckSheet(page,out,stage)
     })
   }finally{
     data=JSON.stringify(raw)

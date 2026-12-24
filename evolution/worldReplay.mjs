@@ -2,6 +2,7 @@ import {appendFileSync} from 'node:fs'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {inCity} from './replay.mjs'
+import {sha} from './iteration.mjs'
 
 export function verifyWorld({before,play,control}){
   assert.ok(before.passed===false&&play.passed&&control.passed,'候选未通过全部回放')
@@ -81,7 +82,7 @@ export async function settleHud(){
 
 // Each path starts in a fresh browser. A normal unmet expectation is a
 // baseline observation. Exceptions, page errors and timeouts are never one.
-export async function worldReplay(web,out,plan,name,steps){
+export async function worldReplay(web,out,plan,name,steps,supplement=false){
   return inCity(web,'&play=1#'+plan.place,async page=>{
     page.setDefaultTimeout(45000)
     let time=0
@@ -142,6 +143,15 @@ export async function worldReplay(web,out,plan,name,steps){
       if(failed||expect)await capture(i+1)
       if(failed)return {origin,trace,passed:false}
       before=now
+    }
+    if(supplement&&name!=='before'){
+      // Observe both endings after releasing the controls. Retain the final
+      // checkpoint too, including any transient player feedback.
+      await draw(300)
+      await page.evaluate(settleHud)
+      const idle=await observe()
+      idle.digest=sha(await capture('idle'))
+      return {origin,trace,passed:true,idle}
     }
     return {origin,trace,passed:true}
   },true)

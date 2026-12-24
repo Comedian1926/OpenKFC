@@ -21,8 +21,9 @@ import {gamePath} from './worldPlan.mjs'
 import {applyWorld,originals,source,worldChanges,worldPatch,worldPrompt} from './worldCandidate.mjs'
 import {worldReplay} from './worldReplay.mjs'
 import {geographyProfile,verifyGeography} from './geography.mjs'
-import {replayGeography} from './geographyReplay.mjs'
+import {replayGeography,restoreLegacy} from './geographyReplay.mjs'
 import {replay as replaySession} from './replay.mjs'
+import {describeChecks,supplementChecks,verifySupplement} from './supplement.mjs'
 import {captureView,cityViews,verifyView} from './viewReplay.mjs'
 import {resumePlay,replayBuild,routeDigest} from './playRun.mjs'
 
@@ -174,7 +175,7 @@ async function playActivity(plan,supplied){
   checks.gameplay()
   checks.build()
   console.log('Chromium WebGL 2',title)
-  report.play=await playReplay(web,out,plan)
+  report.play=await playReplay(web,out,plan,values.supplement)
   const diff=spawnSync('git',['diff','--no-index','--','/dev/null',file],{cwd:work,encoding:'utf8'})
   assert.equal(diff.status,1)
   assert.equal(sha(read(join(work,file))),report.candidate)
@@ -189,10 +190,24 @@ async function world(plan,supplied){
   const changes=worldChanges(base,JSON.parse(raw))
   recordCandidate(plan,raw)
   report.files=Object.keys(changes)
+  // The original build must still be available when changed lines select a
+  // route. Diff only the modified sources in scratch, then check the actual
+  // built patch again before accepting any of these observations.
+  let preview,extra=[]
+  if(values.supplement){
+    const draft=join(scratch,'b')
+    for(const [path,code] of Object.entries(changes)){
+      const file=join(draft,path)
+      mkdirSync(dirname(file),{recursive:true})
+      writeFileSync(file,code,{flag:'wx'})
+    }
+    preview=worldPatch(root,draft,base,changes).patch
+    extra=supplementChecks(report,preview)
+  }
   beforeBuild()
   // Never change an outstanding plan or trust its stated scope to choose
   // regression coverage. Rechecks also cover older screenshot-only drafts.
-  const profile=values.recheck&&geographyProfile(report.files)
+  const profile=values.recheck&&geographyProfile(report.files,extra)
   const beforeBuildId=(profile||!plan.frame)&&replayBuild(web)
   async function replay(name,steps,build){
     report.routes??={}
@@ -205,7 +220,7 @@ async function world(plan,supplied){
     delete report.routes[name]
     saveReport(out,report)
     console.log('Chromium WebGL 2',name)
-    report[name]=await worldReplay(web,out,plan,name,steps)
+    report[name]=await worldReplay(web,out,plan,name,steps,values.supplement)
     report.routes[name]=routeDigest(build,plan,name,report[name],out)
     saveReport(out,report)
   }
@@ -213,7 +228,7 @@ async function world(plan,supplied){
     if(!saved&&report.inspection?.view?.place===plan.place){
       copyFileSync(join(out,'inspect.png'),join(out,'before.png'))
       report.before=report.inspection.view
-    }else report.before=await captureView(web,out,plan.place,'before')
+    }else report.before=await captureView(web,out,plan.place,'before',undefined,values.supplement)
     saveReport(out,report)
   }else{
     await replay('before',plan.play,beforeBuildId)
@@ -221,7 +236,7 @@ async function world(plan,supplied){
   }
   if(profile){
     report.geography={profile}
-    report.geography.before=await replayGeography(web,out,report,'before',beforeBuildId)
+    report.geography.before=await replayGeography(web,out,report,'before',beforeBuildId,values.supplement)
     saveReport(out,report)
   }
   applyWorld(work,base,changes)
@@ -230,7 +245,7 @@ async function world(plan,supplied){
   const afterBuildId=(profile||!plan.frame)&&replayBuild(web)
   if(plan.frame){
     console.log('同机位对照',plan.place)
-    report.after=await captureView(web,out,plan.place,'after',plan.frame)
+    report.after=await captureView(web,out,plan.place,'after',plan.frame,values.supplement)
     verifyView(report)
     console.log('目标区域变化',report.after.difference)
   }else{
@@ -239,10 +254,11 @@ async function world(plan,supplied){
     await checkWorld(agent.tool.original,report)
   }
   if(profile){
-    report.geography.after=await replayGeography(web,out,report,'after',afterBuildId)
-    verifyGeography(report,out)
+    report.geography.after=await replayGeography(web,out,report,'after',afterBuildId,values.supplement)
+    verifyGeography(report,out,extra)
   }
   const {patch,digest}=worldPatch(root,work,base,changes)
+  if(values.supplement)assert.equal(sha(patch),sha(preview),'实际补丁与补测范围不一致')
   writeFileSync(join(out,'review.patch'),patch)
   report.patch=digest
 }
@@ -276,8 +292,15 @@ try{
     if(plan.kind==='world')await world(plan,input.candidate)
     else await playActivity(plan,input.candidate)
     if(values.supplement){
-      console.log('高风险补测，核对交付、结算、存档恢复与跨日等待')
-      report.supplement=await replaySession(web,out)
+      const patch=read(join(out,'review.patch'))
+      const selected=supplementChecks(report,patch)
+      console.log('高风险补测',describeChecks(selected))
+      report.supplement={checks:selected}
+      if(selected.includes('delivery')||selected.includes('clock')){
+        const legacy=selected.includes('legacy')?restoreLegacy:undefined
+        Object.assign(report.supplement,await replaySession(web,out,{supplement:selected,legacy}))
+      }
+      verifySupplement(report,patch)
     }
     report.status='review'
   }

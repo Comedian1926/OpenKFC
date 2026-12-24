@@ -11,7 +11,7 @@ import {originals,worldChanges,worldPrompt,applyWorld,worldPatch} from '../evolu
 import {mismatch,observeWorld,trackPlace,verifyWorld} from '../evolution/worldReplay.mjs'
 import {checkRail,checkSail,checkWalk,crossings,geoFile,geoImage,geoViews,geographyImages,geographyProfile,
   geographySummary,streets,verifyGeography} from '../evolution/geography.mjs'
-import {frameSample,presentedView} from '../evolution/geographyReplay.mjs'
+import {frameSample,presentedView,stableFrame} from '../evolution/geographyReplay.mjs'
 import {cityViews,compareFrames,verifyView} from '../evolution/viewReplay.mjs'
 import {sha} from '../evolution/iteration.mjs'
 import {worldDecision} from '../evolution/worldDecision.mjs'
@@ -49,7 +49,11 @@ test('地图与桥梁回放由实际补丁选择，旧画面计划不能省略�
   assert.deepEqual(geographyImages({...report,files:['src/capital/hall.js']}),[])
   assert.ok(geographyImages(report).includes('geo-before-east.jpg'))
   assert.ok(geographyImages(report).includes('geo-after-under.jpg'))
+  assert.ok(!geographyImages(report).includes('geo-after-decks.jpg'))
   assert.throws(()=>verifyGeography(report,'.'),/缺少对应/)
+  const shared={...report,files:['src/main.js']}
+  assert.ok(geographyImages(shared,['bridge']).includes('geo-after-decks.jpg'))
+  assert.throws(()=>verifyGeography(shared,'.',['bridge']),/缺少对应/)
 })
 
 test('宿主固定检查点与游戏中七座桥的基址及两座城门相符',async()=>{
@@ -147,7 +151,7 @@ test('原版误报可修正，独立轨迹、机位、版本、照片和报告�
     for(const view of geoViews('map')){
       const file=geoImage(stage,view)
       writeFileSync(join(out,file),file)
-      raw.views[view]={camera:Array(10).fill(1),hash:sha(file),delta:1}
+      raw.views[view]={camera:Array(10).fill(1),hash:sha(file),delta:1,drift:0}
     }
     edit(raw)
     const data=JSON.stringify(raw)
@@ -158,6 +162,12 @@ test('原版误报可修正，独立轨迹、机位、版本、照片和报告�
   record('before','景龙门')
   record('after','御街')
   check()
+  const shared={...report,files:['src/main.js']}
+  verifyGeography(shared,out,['map'])
+  assert.throws(()=>verifyGeography(shared,out,['bridge']),/缺少对应/)
+  record('after','御街',r=>delete r.views.street.drift)
+  assert.throws(()=>verifyGeography(shared,out,['map']),/机位未稳定/)
+  check() // A regular recheck still accepts the original evidence format.
   report.geography.after.summary.imperial='其它地标'
   assert.throws(check,/观测与报告/)
   record('before','御街')
@@ -429,6 +439,30 @@ test('专项截图须匹配当前渲染帧，机位更新后仍显示上一幅�
   assert.ok((await presentedView(page,reference)).delta<2)
   await page.evaluate(()=>document.querySelector('canvas').getContext('2d').clearRect(0,0,960,540))
   await assert.rejects(presentedView(page,reference),/渲染帧不符/)
+})
+
+test('补测拒绝画布和截图同时滞留的旧帧，连续不稳定时停止取证',async t=>{
+  const browser=await launch(t)
+  if(!browser)return
+  const page=await browser.newPage({viewport:{width:960,height:540}})
+  await page.setContent('<canvas width="960" height="540" style="position:fixed;inset:0"></canvas>')
+  await page.evaluate(()=>{
+    const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+    let n=0
+    window.__blade={renderer:{domElement:canvas},frame(now){
+      if(now!==0)throw Error('补测推进了时间')
+      ctx.fillStyle=(window.unstable?n++%2:n++===0)?'#202020':'#e0e0e0'
+      ctx.fillRect(0,0,960,540)
+    }}
+  })
+  const stale=await page.evaluate(frameSample)
+  assert.ok((await presentedView(page,stale)).delta<2)
+  const {sample,drift}=await stableFrame(page,stale)
+  assert.notDeepEqual(sample,stale)
+  assert.equal(drift,0)
+  assert.ok((await presentedView(page,sample)).delta<2)
+  await page.evaluate(()=>{window.unstable=true})
+  await assert.rejects(stableFrame(page,await page.evaluate(frameSample)),/机位未稳定/)
 })
 
 test('当前位置和追踪仅读取可见 HUD，地名选择不匹配说明或隐藏目标',async t=>{

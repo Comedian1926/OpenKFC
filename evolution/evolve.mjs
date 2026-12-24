@@ -9,7 +9,7 @@ import {modelArgs,generateCandidate,finishRound,saveReport} from './model.mjs'
 import {round} from './round.mjs'
 import {replay} from './replay.mjs'
 import {lookup,baselineClear,improved,reading} from './catalog.mjs'
-import {discovery,proposal} from './experiments.mjs'
+import {discovery,proposal,repairChecks,verifyRepairChecks} from './experiments.mjs'
 import {sha} from './iteration.mjs'
 import {copyGame,gameChecks} from './verification.mjs'
 
@@ -24,7 +24,7 @@ export function scenarioDirectory(recheck=false){
 
 // The calling round owns its evidence directory and retrospective. Only a
 // standalone --generate invocation can generate another candidate here.
-export async function runScenario(out,report,{candidate,generate,discover}={}){
+export async function runScenario(out,report,{candidate,generate,discover,supplement}={}){
   const scratch=mkdtempSync(join(tmpdir(),'openkfc-'))
   const work=join(scratch,'b')
   if(discover)report.scenario={id:'discovery',cases:discovery}
@@ -43,7 +43,9 @@ export async function runScenario(out,report,{candidate,generate,discover}={}){
     const results=checks.survey(!!source)
     checks.build()
     console.log(stage,'Chromium WebGL 2')
-    const views=await replay(checks.web,dir,{discover,cases:report.scenario.cases})
+    const repair=supplement&&repairChecks(scenario)
+    const views=await replay(checks.web,dir,{discover,cases:report.scenario.cases,repair})
+    if(repair)verifyRepairChecks(scenario,views.controls)
     return {...views,results}
   }
 
@@ -108,7 +110,7 @@ export async function runScenario(out,report,{candidate,generate,discover}={}){
 }
 
 if(import.meta.main){
-  const {values}=parseArgs({args:modelArgs,options:{discover:{type:'boolean'},proposal:{type:'string'},scenario:{type:'string'},candidate:{type:'string'},generate:{type:'boolean'},recheck:{type:'boolean'},help:{type:'boolean',short:'h'}}})
+  const {values}=parseArgs({args:modelArgs,options:{discover:{type:'boolean'},proposal:{type:'string'},scenario:{type:'string'},candidate:{type:'string'},generate:{type:'boolean'},recheck:{type:'boolean'},supplement:{type:'boolean'},help:{type:'boolean',short:'h'}}})
   if(values.help){
     console.log('可用 --scenario watchtower|compass|forecast 选择已登记的场景')
     console.log('npm run evolve -- --discover           采集跨地点、时刻的手记、听风和观象')
@@ -119,6 +121,7 @@ if(import.meta.main){
     process.exit(0)
   }
   if(values.recheck&&!values.candidate)throw Error('独立复验需要现成候选')
+  if(values.supplement&&!values.recheck)throw Error('补测只用于复验')
   if(values.discover&&(values.scenario||values.proposal||values.generate||values.candidate))throw Error('探索仅作观察')
   if(values.proposal&&values.scenario)throw Error('自主目标和已登记目标互斥')
   if(values.candidate==='')throw Error('Missing candidate file')

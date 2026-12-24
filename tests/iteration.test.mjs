@@ -239,7 +239,7 @@ test('独立核对导航和跨日预报，拒绝仅修好目标却损坏邻近�
 })
 
 import {baselineClear,improved} from '../evolution/catalog.mjs'
-import {proposal,filesBySystem} from '../evolution/experiments.mjs'
+import {proposal,filesBySystem,fieldsBySystem,repairChecks,verifyRepairChecks} from '../evolution/experiments.mjs'
 
 const idea={system:'journal',goal:'提示周衡所在楼层',reason:'跨楼层时玩家难以找到目标',cases:[
   {place:'tower',seconds:4200,field:'guide',includes:'一楼'},
@@ -495,6 +495,7 @@ test('主机位正确时仍允许修复其他楼层的错误，检查完整采�
 
 import {snapshot,applyImprovement,revision,reportDigest,previousContext} from '../evolution/learning.mjs'
 import {reviewImages} from '../evolution/agentReview.mjs'
+import {supplementChecks,verifySupplement} from '../evolution/supplement.mjs'
 import {checkGame,checkWorld,preflight} from '../evolution/checkGame.mjs'
 
 test('回合制玩法预演从初态逐条走完，准确报告提前结算、未结算和禁用操作',async()=>{
@@ -1094,6 +1095,7 @@ function reviewFixture(t){
   f.write('evolution/play.mjs',`
     import {existsSync,appendFileSync,readFileSync,writeFileSync,cpSync,mkdirSync,mkdtempSync} from 'node:fs'
     import {dirname} from 'node:path'
+    import {sha} from './iteration.mjs'
     if(!process.argv.includes('--recheck')){
       if(process.argv.includes('--request')){
         const expected=JSON.parse(readFileSync('seed/report.json')).request
@@ -1110,9 +1112,25 @@ function reviewFixture(t){
       if(process.env.MODE==='broken')process.exit(1)
       const report=JSON.parse(readFileSync(dir+'/report.json'))
       if(process.argv.includes('--supplement')){
-        const inventory={coins:20}
-        report.supplement={signed:{inventory},restored:{inventory:{coins:process.env.MODE==='badSave'?0:20}}}
-        for(const name of ['tower','desk','compass','forecast'])writeFileSync(out+'/'+name+'.jpg',name)
+        if(report.plan.kind!=='world'){
+          report.supplement={checks:['pastime']}
+          report.play.touch={...report.play.won,record:'战绩　2 胜 · 1 负'}
+          if(process.env.MODE!=='missingTouch')writeFileSync(out+'/touch-win.png','touch')
+        }else{
+          for(const phase of ['before','after']){
+            const name=phase+'-alt.jpg'
+            report[phase].alternate={thirdPerson:false,camera:Array(10).fill(2),delta:1,drift:0,digest:sha(name)}
+            writeFileSync(out+'/'+name,process.env.MODE==='changedView'?'altered':name)
+          }
+          const inventory={coins:20,receipt:{instanceId:'one'}}
+          report.supplement={checks:['view','delivery','clock','legacy'],
+            legacy:{appearance:'traveler',seconds:975,coins:0,x:-164,z:52,dry:true,location:'太学公井',met:['clerk','watchman']},
+            tower:{action:'查看巡街图',inventory:{item:{instanceId:'one'}}},ground:{action:'交付药包'},compass:'一楼',
+            signed:{inventory},restored:{action:'查看收据',inventory:{...inventory,coins:process.env.MODE==='badSave'?0:20}},
+            hours:['23:00','明日00:00','明日01:00','明日02:00','明日03:00','明日04:00'],cancelled:39000,confirmed:43200}
+          if(process.env.MODE==='wrongChecks')report.supplement.checks=['view']
+          for(const name of ['tower','desk','compass','forecast'])writeFileSync(out+'/'+name+'.jpg',name)
+        }
       }
       if(report.plan.play){
         if(process.env.MODE==='regression')report.control.passed=false
@@ -1130,7 +1148,7 @@ function reviewFixture(t){
     if(args[0]==='sandbox')process.exit(1)
     const input=fs.readFileSync(0,'utf8')
     const world=input.includes('"kind":"world"'),supplement=input.includes('"supplement":')
-    const count=input.includes('"scenario":')?4:world?(supplement?6:2):(supplement?10:5)
+    const count=input.includes('"scenario":')?(input.includes('"controls":')?8:4):world?(supplement?8:2):(supplement?7:5)
     if(!input.includes('独立审核本地游戏补丁')||!input.includes('diff --git')||
         args.filter(s=>s==='--image').length!==count)throw Error('未交付独立复验材料')
     fs.appendFileSync(process.env.CALLS,'review ')
@@ -1218,15 +1236,134 @@ test('城市交互附上原版失败处、候选对应画面和两路终点，�
   const photos=reviewImages(visual,true)
   assert.deepEqual(photos.slice(0,2),['before.png','after.png'])
   assert.equal(new Set(photos).size,photos.length)
-  for(const name of ['geo-before-arch.jpg','geo-after-east.jpg','geo-after-under.jpg','desk.jpg','forecast.jpg'])
+  for(const name of ['geo-before-arch.jpg','geo-after-east.jpg','geo-after-under.jpg','geo-before-decks.jpg',
+    'geo-after-decks.jpg','before-alt.jpg','after-alt.jpg'])
     assert.ok(photos.includes(name),name)
+  for(const name of ['desk.jpg','forecast.jpg','tower.jpg','compass.jpg'])assert.ok(!photos.includes(name),name)
+  const mixed=reviewImages({...visual,files:['src/river.js','src/game/save.js']},true)
+  assert.ok(mixed.includes('geo-after-decks.jpg')&&mixed.includes('desk.jpg')&&mixed.includes('forecast.jpg'))
   const map=reviewImages({...report,files:['src/atlas.js']})
   assert.ok(map.includes('control-3.jpg')&&map.includes('geo-before-atlas.jpg')&&map.includes('geo-after-street.jpg'))
   assert.ok(!map.includes('geo-after-under.jpg'))
   assert.throws(()=>reviewImages({...report,control:route(50)}),/缺少世界回放终点/)
 })
 
-test('已登记修复按两次对比核验，开始前和审核期间的暂停都不能被自动合入绕过',t=>{
+test('补测按实际改动叠加，忽略提案范围、文字、上下文和未动的存档文件',()=>{
+  const plan={kind:'world',frame:[0,0,90,40],files:['src/game/save.js','src/river.js'],goal:'交付并存档'}
+  const checks=(files,patch)=>supplementChecks({plan,files},patch)
+  const context='--- a/src/game/save.js\n+++ b/src/game/save.js\n@@ -2 +2 @@\n inventory.coins++\n-old()\n+post()'
+  assert.deepEqual(checks(['src/architecture/zhouRail.js','src/river.js'],context),['view','bridge'])
+  assert.deepEqual(checks(['src/atlas.js'],context),['view','map'])
+  assert.deepEqual(checks(['src/capital/hall.js'],context),['view'])
+  assert.deepEqual(checks(['src/game/clock.js']),['view','clock'])
+  assert.deepEqual(checks(['src/game/errand.js']),['view','delivery'])
+  assert.deepEqual(checks(['src/game/inventory.js','src/game/forecast.js']),['view','delivery','clock'])
+  assert.deepEqual(checks(['src/river.js'],'-old.inventory.coins++'),['view','bridge','delivery'])
+  assert.deepEqual(checks(['src/atlas.js'],'+exportGame()'),['view','map','delivery','clock'])
+  assert.deepEqual(checks(['src/main.js'],'-state.gameSeconds=0'),['view','clock'])
+  assert.deepEqual(checks(['src/main.js'],'+weatherLabel(game.world.forecast.key)'),['view','clock'])
+  assert.deepEqual(checks(['src/main.js'],'-localStorage.clear()'),['view','delivery','clock','legacy'])
+  assert.deepEqual(checks(['src/main.js'],'+game.restore(blob)'),['view','delivery','clock','legacy'])
+  assert.deepEqual(checks(['src/main.js'],'-session.serialize()'),['view','delivery','clock','legacy'])
+  assert.deepEqual(checks(['src/main.js'],'+ctx.restore()'),['view'])
+  assert.deepEqual(checks(['src/game/save.js']),['view','delivery','clock','legacy'])
+  assert.deepEqual(checks(['src/main.js'],'-nearBridge(x,z)\n+inventory.coins++'),['view','bridge','delivery'])
+  assert.deepEqual(checks(['src/main.js'],'+atlasView(map)'),['view','map'])
+  assert.deepEqual(checks(['src/main.js'],' nearBridge(x,z)\n+drawRoof()'),['view'])
+  assert.deepEqual(checks(['src/atlas.js'],'+makeBridge(root)'),['view','bridge'])
+  assert.ok(reviewImages({plan,files:['src/main.js']},true,'-deckY(bridge,z)').includes('geo-before-decks.jpg'))
+  assert.throws(()=>checks([]),/缺少实际补丁范围/)
+  assert.deepEqual(supplementChecks({plan:{id:'old-board'}},'+inventory.coins++'),['pastime'])
+  const frames=reviewImages({plan,files:['src/game/almanac.js']},true)
+  assert.ok(frames.includes('forecast.jpg')&&!frames.includes('desk.jpg'))
+  assert.ok(reviewImages({plan,files:['src/main.js']},true,'+coins++').includes('desk.jpg'))
+})
+
+test('现场补充视角要切换成功、前后一致，并且来自当前渲染帧',()=>{
+  const camera=Array(10).fill(1)
+  const view=()=>({camera,alternate:{thirdPerson:true,camera:Array(10).fill(2),delta:1,drift:0}})
+  const report={plan:{kind:'world',frame:[0,0,25,25]},files:['src/portrait.js'],
+    before:view(),after:view(),supplement:{checks:['view']}}
+  verifySupplement(report,'')
+  for(const change of [alt=>alt.camera=camera,alt=>alt.camera[2]++,alt=>alt.thirdPerson=false,
+    alt=>alt.delta=999,alt=>alt.delta=null,alt=>delete alt.delta,alt=>alt.drift=10,alt=>delete alt.drift]){
+    const changed=structuredClone(report)
+    change(changed.after.alternate)
+    assert.throws(()=>verifySupplement(changed,''))
+  }
+})
+
+test('观象专测不依赖交付，缺时段、取消失效和提前跨日均不能放行',()=>{
+  const plan={kind:'world',frame:[0,0,25,25]}
+  const view=()=>({camera:Array(10).fill(1),alternate:{thirdPerson:true,camera:Array(10).fill(2),delta:1,drift:0}})
+  const report={plan,files:['src/game/almanac.js'],before:view(),after:view(),supplement:{
+    checks:['view','clock'],hours:['23:00','明日00:00','明日01:00','明日02:00','明日03:00','明日04:00'],
+    cancelled:39000,confirmed:43200}}
+  verifySupplement(report,'')
+  for(const change of [s=>s.hours.pop(),s=>s.hours[0]='明日23:00',s=>s.hours[1]='00:00',
+    s=>s.cancelled=43200,s=>s.confirmed=39000]){
+    const changed=structuredClone(report)
+    change(changed.supplement)
+    assert.throws(()=>verifySupplement(changed,''),/跨日/)
+  }
+})
+
+test('城市补测重算两路检查点并核对松手观测，不能用任务截图代替',()=>{
+  const plan={kind:'world',play:[{key:'w'},{move:50,expect:{motion:'moving'}}],
+    control:[{key:'s'},{move:50,expect:{motion:'still'}}]}
+  const run=x=>({origin:{x:0,z:0},trace:[{step:1,observed:{x:0,z:0}},{step:2,observed:{x,z:0}}],
+    idle:{x,y:0,z:0,coins:0,dialog:false,gameSeconds:2}})
+  const report={plan,files:['src/controls.js'],before:run(0),play:run(1),control:run(0),supplement:{checks:['interaction','map']}}
+  const frames=reviewImages(report,true)
+  assert.ok(frames.includes('play-idle.jpg')&&frames.includes('control-idle.jpg')&&!frames.includes('tower.jpg'))
+  verifySupplement(report,'')
+  for(const change of [r=>r.play.trace[1].observed.x=0,r=>r.control.trace[1].observed.x=1,
+    r=>delete r.play.idle,r=>r.control.idle.gameSeconds=null,r=>r.supplement.checks.pop()]){
+    const bad=structuredClone(report)
+    change(bad)
+    assert.throws(()=>verifySupplement(bad,''))
+  }
+})
+
+test('触屏补测重放同一胜局，结算计入额外路径，不接受错步或重复计分',()=>{
+  const plan={id:'board',extra:[{expect:'won'},{expect:'lost'}]}
+  const trace=[{status:'playing'},{status:'won'}]
+  const report={plan,play:{won:{trace},touch:{trace:structuredClone(trace),record:'战绩　3 胜 · 2 负'}},
+    supplement:{checks:['pastime']}}
+  assert.deepEqual(reviewImages(report,true).slice(5),['progress.png','touch-win.png','extra-1.png','extra-2.png'])
+  verifySupplement(report,'')
+  report.play.touch.record='战绩　4 胜 · 2 负'
+  assert.throws(()=>verifySupplement(report,''),/结算异常/)
+  report.play.touch.trace.pop()
+  assert.throws(()=>verifySupplement(report,''),/胜局不一致/)
+})
+
+test('登记补测以文件选择对应界面，避开原有案例并复核观测字段',()=>{
+  for(const [system,file] of Object.entries(filesBySystem)){
+    const item={id:'experiment',system,file,cases:[{seconds:4141,place:'tower'},{seconds:43140,place:'tower'}]}
+    const {panel,controls}=repairChecks(item)
+    const expected=({compass:'compass',journal:'journal',patrol:'journal',watchtower:'hud'})[system]??'forecast'
+    assert.equal(panel,expected)
+    assert.equal(controls.length,2)
+    assert.notEqual(controls[0].seconds,controls[1].seconds)
+    assert.ok(controls.every(c=>!item.cases.some(old=>old.seconds===c.seconds&&old.place===c.place)))
+    const fields=Object.fromEntries(fieldsBySystem[system].map(name=>[name,'观测值']))
+    const samples=controls.map(c=>({...c,...fields}))
+    verifyRepairChecks(item,samples)
+    assert.throws(()=>verifyRepairChecks(item,samples.toReversed()),/补测点不符/)
+    delete samples[0][fieldsBySystem[system][0]]
+    assert.throws(()=>verifyRepairChecks(item,samples),/缺少观测/)
+    const photos=reviewImages({scenario:item},true)
+    for(const stage of ['before','attempt-1'])for(const i of [0,1]){
+      assert.ok(photos.includes(stage+'/sample-'+i+'-'+panel+'.jpg'))
+      assert.ok(photos.includes(stage+'/control-'+i+'-'+panel+'.jpg'))
+    }
+  }
+  assert.throws(()=>repairChecks({file:'src/game/other.js',system:'clock'}),/没有对应/)
+  assert.equal(repairChecks({file:filesBySystem.compass,system:'clock'}).panel,'compass')
+})
+
+function repairReviewFixture(t){
   const f=reviewFixture(t),dir='artifacts/evolution/repair-check'
   mkdirSync(join(f.root,dir),{recursive:true})
   const file=scenario.file,patch='diff --git a/'+file+' b/'+file+'\n--- a/'+file+'\n+++ b/'+file+'\n@@ -1 +1 @@\n-old\n+fixed\n'
@@ -1237,20 +1374,36 @@ test('已登记修复按两次对比核验，开始前和审核期间的暂停�
   f.write(dir+'/improvement.json',JSON.stringify({status:'unchanged',recordedAt:Date.now(),
     report:reportDigest(report),outcome:'review',patch:sha(patch)}))
   f.write('evolution/evolve.mjs',`
-    import {mkdirSync,writeFileSync,copyFileSync,mkdtempSync} from 'node:fs'
+    import {mkdirSync,writeFileSync,copyFileSync,mkdtempSync,readFileSync} from 'node:fs'
     import assert from 'node:assert/strict'
+    import {repairChecks} from './experiments.mjs'
     assert.ok(process.argv.includes('--recheck')&&process.argv.includes('watchtower'))
     mkdirSync('artifacts/rechecks',{recursive:true})
     const out=mkdtempSync('artifacts/rechecks/run-')
-    for(const file of ['report.json','review.patch'])copyFileSync('${dir}/'+file,out+'/'+file)
-    for(const s of ['before','attempt-1']){
+    copyFileSync('${dir}/review.patch',out+'/review.patch')
+    const report=JSON.parse(readFileSync('${dir}/report.json'))
+    for(const {stage:s,observation} of report.stages){
       mkdirSync(out+'/'+s)
       for(const name of ['desk','tower'])writeFileSync(out+'/'+s+'/'+name+'.jpg',name)
+      if(process.argv.includes('--supplement')){
+        const {controls,panel}=repairChecks(report.scenario)
+        observation.controls=controls.map((c,i)=>{
+          writeFileSync(out+'/'+s+'/control-'+i+'-'+panel+'.jpg',panel)
+          return {...c,title:'送药',hint:'前往望火楼'}
+        })
+        if(s==='before'&&process.env.MODE==='badRepair')delete observation.controls[0].hint
+      }
     }
+    writeFileSync(out+'/report.json',JSON.stringify(report))
     if(process.env.MODE==='pause')writeFileSync('hold','1')
     console.log('Evidence:',out)
   `)
   const check=mode=>f.run(mode,'--review-only','--scheduled','--generate')
+  return {f,file,dir,check}
+}
+
+test('已登记修复按两次对比核验，开始前和审核期间的暂停都不能被自动合入绕过',t=>{
+  const {f,file,check}=repairReviewFixture(t)
   const late=check('pause')
   assert.match(late.stderr,/文件已暂停/)
   assert.equal(f.read(file),'old\n')
@@ -1259,6 +1412,22 @@ test('已登记修复按两次对比核验，开始前和审核期间的暂停�
   rmSync(join(f.root,'hold'))
   const ok=check('ok')
   assert.equal(ok.status,0,ok.stderr)
+  assert.equal(f.read(file),'fixed\n')
+  assert.equal(f.read('calls'),'review review ')
+})
+
+test('登记补测要求原版与候选都有额外观测，缺项不送审，补全后按登记文件交付',t=>{
+  const {f,file,dir,check}=repairReviewFixture(t)
+  assert.equal(check('gap').status,0)
+  assert.match(check('badRepair').stderr,/登记补测缺少观测/)
+  assert.equal(f.read(file),'old\n')
+  assert.equal(f.read('calls'),'review ')
+  const ok=check('ok')
+  assert.equal(ok.status,0,ok.stderr)
+  const audit=JSON.parse(f.read(dir+'/agent-review.json'))
+  assert.deepEqual(audit.coverage,['watchtower'])
+  assert.equal(audit.retries,2)
+  assert.equal(Object.keys(audit.images).length,8)
   assert.equal(f.read(file),'fixed\n')
   assert.equal(f.read('calls'),'review review ')
 })
@@ -1482,11 +1651,28 @@ test('高风险只对证据缺口跨巡检补测，原 Issue 无需重复授权�
   const audit=JSON.parse(f.read(c.dir+'/agent-review.json'))
   assert.equal(audit.risk,'high')
   assert.equal(audit.retries,2)
+  assert.deepEqual(audit.coverage,['view','delivery','clock','legacy'])
   assert.equal(audit.requestMet,true)
-  assert.equal(Object.keys(audit.images).length,6)
+  assert.equal(Object.keys(audit.images).length,8)
   assert.equal(f.read('calls'),'replay review replay replay review ')
   assert.equal(f.read(c.file),c.after)
   assert.equal(f.upstream('rev-parse','main'),f.git('rev-parse','HEAD'))
+})
+
+test('补测覆盖错配、图片被替换或缺失时不送审，不应用原补丁',t=>{
+  const f=reviewFixture(t),c=sceneCandidate(f,'src/game/save.js')
+  const audit=mode=>f.run(mode,'--review-only','--generate')
+  assert.equal(audit('gap').status,0)
+  assert.match(audit('wrongChecks').stderr,/补测项目与实际改动不符/)
+  assert.match(audit('changedView').stderr,/补充视角截图已改变/)
+  assert.equal(f.read('calls'),'replay review replay replay ')
+  assert.equal(f.read(c.file),c.before)
+  assert.ok(!existsSync(join(f.root,c.dir,'closed.json')))
+  const g=reviewFixture(t),game=g.candidate('board')
+  assert.equal(g.run('gap','--review-only','--generate').status,0)
+  assert.match(g.run('missingTouch','--review-only','--generate').stderr,/touch-win.png/)
+  assert.equal(g.read('calls'),'replay review replay ')
+  assert.ok(!existsSync(join(g.root,game.file)))
 })
 
 test('首审加三次高风险补测仍缺证据就归档，不能无限重审',t=>{

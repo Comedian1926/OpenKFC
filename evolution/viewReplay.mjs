@@ -1,9 +1,10 @@
 // Use the game's own named cameras. The proposal cannot supply a URL,
 // renderer script or a different camera for the candidate.
 import assert from 'node:assert/strict'
-import {existsSync,readFileSync,readdirSync} from 'node:fs'
+import {existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {inCity} from './replay.mjs'
+import {frameSample,presentedView,stableFrame} from './geographyReplay.mjs'
 import {sha} from './iteration.mjs'
 import {worldPlan} from './worldPlan.mjs'
 
@@ -42,7 +43,7 @@ export async function compareFrames(page,first,second,frame){
   },{images:[first,second].map(buffer=>buffer.toString('base64')),frame})
 }
 
-export function captureView(web,out,place,name,frame){
+export function captureView(web,out,place,name,frame,alternate=false){
   return inCity(web,'&play=1#'+place,async page=>{
     const camera=await page.evaluate(async()=>{
       await document.fonts.ready
@@ -57,6 +58,22 @@ export function captureView(web,out,place,name,frame){
     if(frame){
       const blank=await page.context().browser().newPage()
       result.difference=await compareFrames(blank,readFileSync(join(out,'before.png')),png,frame)
+      await blank.close()
+    }
+    if(alternate){
+      // Change perspective at the same landmark through the game's own input.
+      const initial=await page.evaluate(()=>window.__blade.travel.state.thirdPerson)
+      await page.keyboard.press('v')
+      const {sample,drift}=await stableFrame(page,await page.evaluate(frameSample))
+      const view=await page.evaluate(()=>{
+        const {camera:c,travel}=window.__blade
+        return {thirdPerson:travel.state.thirdPerson,
+          camera:[...c.position.toArray(),...c.quaternion.toArray(),c.fov,c.zoom,c.aspect]}
+      })
+      assert.equal(view.thirdPerson,!initial,'现场视角切换失败')
+      const {image,delta}=await presentedView(page,sample)
+      writeFileSync(join(out,name+'-alt.jpg'),image)
+      result.alternate={...view,delta,drift,digest:sha(image)}
     }
     return result
   })

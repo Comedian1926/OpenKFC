@@ -20,9 +20,9 @@ const mapFiles=new Set([
     'eastGatePlan','gateLeaves','gateReturnsPlan','northGateApproachPlan'].map(name=>'src/capital/'+name+'.js')
 ])
 
-export function geographyProfile(files){
-  if(files.some(file=>bridgeFiles.has(file)))return 'bridge'
-  if(files.some(file=>mapFiles.has(file)))return 'map'
+export function geographyProfile(files,checks=[]){
+  if(checks.includes('bridge')||files.some(file=>bridgeFiles.has(file)))return 'bridge'
+  if(checks.includes('map')||files.some(file=>mapFiles.has(file)))return 'map'
 }
 
 // Fixed control points in the shipped game, not historical coordinates.
@@ -55,10 +55,13 @@ export const streets=[
 export const bearings=[['太学公井','西'],['东埠桥','东南'],['朱雀门','南'],['御街','北']]
 export const roundTrip=(z,stops)=>[...stops,...stops.slice(0,-1).reverse(),[z]]
 export const geoViews=profile=>profile==='bridge'?['atlas','street','arch','east','under']:['atlas','street']
+export const deckViews=crossings.map((_,i)=>'deck-'+i)
 export const geoImage=(stage,view)=>'geo-'+stage+'-'+view+'.jpg'
 export const geoFile=stage=>'geo-'+stage+'.json'
 // Mean absolute error per RGB channel in the centre of a 3D screenshot.
 export const maxFrameDelta=12
+// Two raw renders of the same pose have no JPEG or HUD differences.
+export const maxFrameDrift=2
 const phases=['before','after']
 const near=(a,b,margin)=>Number.isFinite(a)&&Math.abs(a-b)<=margin
 const digest=/^[0-9a-f]{64}$/
@@ -149,9 +152,18 @@ export function checkSail({from,to,points,landed,ashore},direction){
     shoreLane:lane,shoreSteps:[ashore.out,ashore.away,ashore.back,ashore.home].filter(Boolean).map(r=>[r.key,r.points.length-1])}
 }
 
-export function geographyImages({plan,files=[]}){
-  const profile=plan?.kind==='world'&&geographyProfile(files)
-  return profile?phases.flatMap(stage=>geoViews(profile).map(view=>geoImage(stage,view))):[]
+export function geographyImages({plan,files=[]},checks=[]){
+  const profile=plan?.kind==='world'&&geographyProfile(files,checks)
+  if(!profile)return []
+  const views=geoViews(profile)
+  if(checks.includes('bridge'))views.push('decks')
+  return phases.flatMap(stage=>views.map(view=>geoImage(stage,view)))
+}
+
+export function checkLegacy(legacy){
+  assert.ok(legacy?.appearance==='traveler'&&legacy.seconds===975&&legacy.coins===0&&
+    near(legacy.x,-164,.15)&&near(legacy.z,52,.15)&&legacy.dry===true&&legacy.location==='太学公井','旧存档落点或状态异常')
+  assert.deepEqual(legacy.met,['clerk','watchman'],'旧存档相识记录异常')
 }
 
 // Validate the raw observations on the host. Only the compact result and
@@ -199,9 +211,7 @@ export function geographySummary(raw){
   assert.equal(checkpoints.length,2)
   assert.equal(checkpoints[0],checkpoints[1],'御街往返地名不一致')
   result.imperial=checkpoints[0]
-  assert.ok(legacy.appearance==='traveler'&&legacy.seconds===975&&legacy.coins===0&&
-    near(legacy.x,-164,.15)&&near(legacy.z,52,.15)&&legacy.dry===true&&legacy.location==='太学公井','旧存档落点或状态异常')
-  assert.deepEqual(legacy.met,['clerk','watchman'],'旧存档相识记录异常')
+  checkLegacy(legacy)
   if(raw.profile==='bridge'){
     assert.equal(spans.length,crossings.length,'缺少邻桥回放')
     result.bridges=crossings.map((span,j)=>{
@@ -230,8 +240,8 @@ function regular(out,file){
   return readFileSync(path)
 }
 
-export function verifyGeography(report,out){
-  const profile=geographyProfile(report.files)
+export function verifyGeography(report,out,checks=[]){
+  const profile=geographyProfile(report.files,checks)
   if(!profile)return
   const proof=report.geography
   assert.ok(proof?.profile===profile,'缺少对应的地图或桥梁专项复验')
@@ -244,11 +254,20 @@ export function verifyGeography(report,out){
     assert.ok(raw.stage===stage&&raw.profile===profile&&raw.base===report.base&&raw.candidate===report.candidate&&
       digest.test(raw.build)&&raw.build===entry.build,'专项复验版本不符')
     assert.deepEqual(geographySummary(raw),entry.summary,'专项观测与报告不一致')
-    for(const view of geoViews(profile)){
-      const {camera,hash,delta}=raw.views[view]
+    const views=geoViews(profile)
+    if(checks.includes('bridge')){
+      views.push(...deckViews)
+      assert.equal(sha(regular(out,geoImage(stage,'decks'))),raw.decks,'邻桥对照图已改变')
+    }
+    for(const view of views){
+      const {camera,hash,delta,drift}=raw.views[view]
       assert.equal(sha(regular(out,geoImage(stage,view))),hash,'专项截图已改变')
       if(view!=='atlas')assert.ok(near(delta,0,maxFrameDelta)&&delta>=0,'专项截图与当前渲染帧不符')
+      if(view!=='atlas'&&checks.includes(profile))
+        assert.ok(near(drift,0,maxFrameDrift)&&drift>=0,'补测机位未稳定')
       assert.ok(camera.length===10&&camera.every(Number.isFinite),'专项机位无效')
+      const span=crossings[deckViews.indexOf(view)]
+      if(span)assert.ok(near(camera[0],span[1],.16)&&near(camera[2],span[2]+9,.16),'桥面机位与基址不符')
       if(stage==='before')baseline[view]=camera
       else assert.deepEqual(camera,baseline[view],'专项对照机位不一致')
     }
