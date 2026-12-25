@@ -177,11 +177,69 @@ function slip(m,n,block,{w,d,bays}){
 }
 const oakTint=0x704531
 
+// 桥南立门。单间双柱、乌头和棂格的尺度取自游戏场地。
+function lingxingGate(m,n,block){
+  const half=3.55,span=2*half,black=0x392821
+  const low=3.8,high=4.22,mid=(low+high)/2,step=(half-.19)/12
+  // 横材只在实际高度占位，门下不铺台基或门槛。
+  function crosspiece(x,bottom,top,w,d,tint){
+    m.box(x,(bottom+top)/2,0,w,top-bottom,d,tint)
+    block(x,0,w,d,top,bottom)
+  }
+  for(const s of sides){
+    const x=s*half
+    // 方石座上收作圆柱础，底层略埋入岸土。
+    m.box(x,.05,0,.60,.18,.50,ash,'stone')
+    m.box(x,.17,0,.55,.07,.47,stone,'stone')
+    m.lathe(x,.20,0,[[.23,0],[.23,.044],[.198,.092],[.221,.14],[.221,.177],[.18,.22],[0,.22]],stone,'stone',16)
+    block(x,0,.60,.50,.42,-.04)
+    m.lathe(x,.41,0,[[.19,0],[.19,.19],[.172,2.8],[.164,4.12],[0,4.12]],red,'wood',16)
+    m.lathe(x,.41,0,[[.185,0],[.205,.018],[.205,.123],[.186,.15]],ink,'wood',16)
+    m.lathe(x,4.50,0,[[.16,0],[.209,.036],[.209,.103],[.148,.138],[.172,.192],[.149,.264],[.071,.338],[0,.42]],black,'wood',16)
+    block(x,0,.38,.38,4.92,.41)
+    for(const [y,r] of [[.52,.211],[3.122,.184],[4.546,.216]]){
+      n.lathe(x,y,0,[[r-.03,0],[r,.009],[r,.043],[r-.03,.052]],bronze,'gilt',16)
+    }
+    // 柱肩两侧短栱承托下枋，中央视线保持敞开。
+    crosspiece(x,3.18,3.31,.47,.43,pine)
+    crosspiece(x,3.31,3.39,.62,.36,red)
+    for(const t of sides){
+      const end=x+t*.46
+      m.beam([x+t*.2,3.34,0],[end,3.49,0],.24,.128,red,'wood',true)
+      crosspiece(end,3.44,3.55,.23,.35,pine)
+    }
+    n.box(s*(half+.50),3.65,0,.065,.216,.337,bronze,'gilt')
+    n.box(s*(half+.59),4.295,0,.061,.168,.296,bronze,'gilt')
+    n.box(0,3.61,s*.161,span-.44,.024,.018,bronze,'gilt')
+  }
+  crosspiece(0,3.55,3.75,span+1.24,.32,red)
+  crosspiece(0,3.75,low,span+1.10,.26,pine)
+  crosspiece(0,high,4.37,span+1.40,.28,red)
+  crosspiece(0,4.37,4.44,span+1.56,.36,black)
+  // 枋间直棂分成三组菱花，正反两面共用同一套穿透木构。
+  for(const s of sides){
+    for(const i of [3,4,5,11])m.box(s*i*step,mid,0,.054,high-low+.014,.095,red)
+    for(const i of [-8,0,8]){
+      const x=(i+2*s)*step
+      m.box(x,mid,0,.081,high-low+.014,.136,pine)
+      for(const y of [low,high]){
+        const a=[i*step,y,0],b=[x,mid,0]
+        m.beam(a,b,.119,.064,pine,'wood',true)
+        if(i===0)n.beam(a,b,.138,.021,bronze,'gilt',true)
+      }
+    }
+  }
+  block(0,0,span-.38,.138,high,low)
+}
+
 export function buildJinming(root,props,materials,solid){
-  for(const o of [...lakeLots,...lakeBridges]){
+  // 桥轴接路从 z=6 起，沿岸游路中线在 z=9，柱础止于 z=7.4。
+  const gate={id:'jinming/仙桥南棂星门',use:'lingxing',x:-4000,z:7.15}
+  for(const o of [...lakeLots,...lakeBridges,gate]){
     const m=meshWriter(materials),n=meshWriter(materials)
     const block=(x,z,w,d,h,min=0,roof)=>solid.push({x:x+o.x,z:z+o.z,w:w/2,d:d/2,h,min,roof})
     if(o.run)bridge(m,n,block,o)
+    else if(o.use==='lingxing')lingxingGate(m,n,block)
     else if(o.use==='stand')viewingStand(m,n,block,o)
     else if(o.use==='slip')slip(m,n,block,o)
     else{
