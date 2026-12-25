@@ -1,5 +1,6 @@
 import {destinations} from '../layout.js'
 import {rainbow} from './bridgeMarket.js'
+import {sluices,sluiceCircuit} from './sluicePlan.js'
 
 // The book supplies relative positions, not coordinates on this map.
 // Reuse stable objects so entering the reading range updates the HUD only once.
@@ -101,6 +102,17 @@ if(hongqiao&&hongqiao.z>rainbow.z)sites.push({
   body:'史载，北宋末从虹桥沿汴河西行，先经顺成仓桥，再过外城东水门，入城才到便桥。游戏省略了顺成仓桥，只记先后，不另定桥址。合卷看舆图，可沿汴河向西找东水门。此处面北，西在左手，左边的埠路通往虹桥西埠。直行过虹桥是北行，只到汴河北岸。'
 })
 
+// Share the guide's north-bank start and allow reading on the return walk.
+const jinshui=sluices.find(g=>g.title==='内城金水门·量水桥')
+if(jinshui){
+  const [x,z]=sluiceCircuit(jinshui)[0]
+  if(z<jinshui.z)sites.push({
+    name:'金水门辨名',x,z,r:1.8,footOnly:true,
+    heading:'坊巷志　·　史地对照',source:'北宋末东京 · 里城北门与金水河',
+    body:'沿金水河北岸向东望，眼前的「内城金水门」是游戏设在里城西壁的水口。史载，北宋末里城北壁由东向西依次是旧封丘门、景龙门、金水门。景龙门西的金水门是天波门的俗称。金水河入外城另经西北水门。合卷后打开舆图，选「天波门登北垣」游线，可到北壁对照。'
+  })
+}
+
 export function streetNote(state){
   const {p,yaw,pitch}=state
   if(Math.abs(pitch)>.94)return null
@@ -110,12 +122,12 @@ export function streetNote(state){
     const dx=note.x-p.x,dz=note.z-p.z
     if(Math.abs(dx)>note.r||Math.abs(dz)>note.r)continue
     const r=Math.hypot(dx,dz)
+    if((note.lookAt||note.footOnly)&&(r>note.r||state.air||state.flight||state.ride||
+      state.ragdoll||state.onPunt||state.boatYaw!==undefined||state.swimming||Math.abs(p.y)>.45))continue
     if(note.lookAt){
       // At the arrival itself the direction to the reading centre is zero.
       // Test the actual landmark bearing even at very short range.
-      if(r>note.r||state.air||state.flight||state.ride||state.ragdoll||state.onPunt||
-        state.boatYaw!==undefined||state.swimming||Math.abs(p.y)>.45||
-        Math.abs(pitch-note.lookAt.pitch)>.45)continue
+      if(Math.abs(pitch-note.lookAt.pitch)>.45)continue
       const tx=note.lookAt.x-p.x,tz=note.lookAt.z-p.z
       if(tx*Math.sin(yaw)-tz*Math.cos(yaw)>.94*Math.hypot(tx,tz))return note
       continue
