@@ -1,4 +1,5 @@
 import {destinations} from '../layout.js'
+import {portals} from './plan.js'
 import {rainbow} from './bridgeMarket.js'
 import {sluices,sluiceCircuit} from './sluicePlan.js'
 
@@ -112,6 +113,16 @@ if(jinshui){
     body:'沿金水河北岸向东望，眼前的「内城金水门」是游戏设在里城西壁的水口。史载，北宋末里城北壁由东向西依次是旧封丘门、景龙门、金水门。景龙门西的金水门是天波门的俗称。金水河入外城另经西北水门。合卷后打开舆图，选「天波门登北垣」游线，可到北壁对照。'
   })
 }
+
+// 以门内地标落脚处定阅读范围，以现有门洞定朝向。
+const chenArrival=destinations.find(d=>d.name==='陈桥门')
+const chenGate=portals.find(g=>!g.water&&g.name==='陈桥门')
+if(chenArrival&&chenGate&&chenArrival.z>chenGate.z)sites.push({
+  name:'陈桥门驿路',x:chenArrival.x,z:chenArrival.z,r:1.8,
+  lookAt:{x:chenGate.x,z:chenGate.z,pitch:chenArrival.pitch},
+  heading:'坊巷志　·　史地对照',source:'北宋末东京 · 北门与驿路',
+  body:'眼前的陈桥门是北宋末东京外城北壁最东的陆门。宋辽通使时，辽使循驿路经此门入京。西邻的外城新封丘门通北郊御路，旧封丘门则在里城北壁。向北出陈桥门，过桥便到北郊。门外驿院的位置为游戏推演。'
+})
 
 export function streetNote(state){
   const {p,yaw,pitch}=state
