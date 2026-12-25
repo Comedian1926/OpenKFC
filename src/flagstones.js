@@ -3,6 +3,7 @@ import {portals} from './capital/plan.js'
 import * as T from 'three'
 import {rng, place} from './craft.js'
 import {meshWriter} from './architecture/mesh.js'
+import {imperialRailRuns} from './market/imperialRails.js'
 
 // Interior samples from individual courses in bian-slate. Avoid projecting
 // a second set of mortar joints into the middle of each modelled stone.
@@ -105,7 +106,97 @@ export function flagstones(material,width,length,seed,verge=null){
   return bed
 }
 
+// 御沟随现有朱栏分段。沟宽、石沿高度和街口收头均为场景推演。
+// All coordinates below are local to the existing north-bank paving mesh.
+function imperialChannels(cut,originZ){
+  const half=.35,lip=.12,seat=.055
+  const m=meshWriter({slate:cut}),random=rng(3907)
+  const tones=[0xf1dfbf,0xe4d9c4,0xd9ccb7,0xeee4ce,0xd8c6aa]
+  const ring=(l,r,a,b,y,inset=0)=>[
+    [l+inset,y,b-inset],[r-inset,y,b-inset],
+    [r-inset,y,a+inset],[l+inset,y,a+inset]
+  ]
+  function band(from,to,tint,shade){
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4
+      m.quad('slate',tint,from[i],from[j],to[j],to[i],[.05,.93,.18,.96],shade)
+    }
+  }
+  // Separate coping stones leave the darker masonry bedding visible in joints.
+  function coping(l,r,a,b){
+    const tint=tones[Math.floor(random()*tones.length)],y=.082+.005*random()
+    const shoulder=ring(l,r,a,b,y-.011),top=ring(l,r,a,b,y,.011)
+    band(ring(l,r,a,b,seat),shoulder,tint,.65)
+    band(shoulder,top,tint,.91)
+    const [u,end,row]=patches[Math.floor(random()*patches.length)]
+    const v=1-(row+.5)/9,p=v-.015,q=v+.015
+    const h=Math.min(end,u+.24*Math.max(r-l,b-a))
+    const uv=b-a>r-l?[u,p,u,q,h,q,h,p]:[u,q,h,q,h,p,u,p]
+    m.quad('slate',tint,...top,uv,1.12)
+  }
+
+  // Indexed, opaque water shares vertices across ripples. Its lowest point
+  // clears the old paving, while its edges meet the recessed inner walls.
+  const pos=[],uv=[],rgb=[],indices=[]
+  const shade=new T.Color(0x274344),sky=new T.Color(0x92b6b7),c=new T.Color()
+  function water(l,r,a,b){
+    const cols=8,rows=Math.ceil((b-a)/.065),stride=cols+1
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      const x=l+(r-l)*i/cols,z=a+(b-a)*j/rows
+      const open=Math.min(1,.6*i,.6*(cols-i),.55*j,.55*(rows-j))
+      const wave=.62*Math.sin(z*11+x*3)+.38*Math.sin(z*19-x*5)
+      const light=.43+.13*wave+.07*Math.sin(z*3.5+x)+.24*Math.max(0,wave)**6
+      c.copy(shade).lerp(sky,open*light)
+      const k=pos.length/3
+      pos.push(x,.043+.0016*open*wave,z)
+      uv.push(x,z)
+      rgb.push(c.r,c.g,c.b)
+      if(i&&j)indices.push(k-1,k,k-stride,k-1,k-stride,k-stride-1)
+    }
+  }
+  for(const {x:rail,foot,a:start,b:end} of imperialRailRuns){
+    // Leave five centimetres inside each trestle foot and stop before openings.
+    const x=rail-Math.sign(rail)*(foot/2+.05+half)
+    const l=x-half,r=x+half,a=start-originZ+.08,b=end-originZ-.08
+    const from=a+lip,to=b-lip
+    const outer=ring(l,r,a,b,seat),inner=ring(l,r,a,b,seat,lip)
+    band(ring(l,r,a,b,-.006),outer,0xb4a58e,.72)
+    band(outer,inner,0xa59682,.56)
+    band(inner,ring(l,r,a,b,.023,lip),0x788883,.7)
+    coping(l,r,a,from)
+    coping(l,r,to,b)
+    const count=Math.max(1,Math.round((to-from)/.48))
+    for(const side of [l,r-lip]){
+      let prev=from
+      for(let n=1;n<=count;n++){
+        const next=n===count?to:from+(to-from)*n/count+(random()-.5)*.13
+        coping(side,side+lip,prev+.005,next-.005)
+        prev=next
+      }
+    }
+    water(l+lip,r-lip,from,to)
+  }
+  const group=m.finish('御街·杈内双沟'),geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  const surface=new T.Mesh(geo,new T.MeshStandardMaterial({
+    name:'御沟·水面',vertexColors:true,roughness:.24,metalness:0
+  }))
+  surface.name=surface.material.name
+  group.add(surface)
+  for(const mesh of group.children){
+    mesh.layers.set(1)
+    mesh.castShadow=false
+    mesh.receiveShadow=true
+  }
+  return group
+}
+
 export function pave(scene,road,paving){
+  let railBed
   const cut=road.clone()
   cut.name='青石·错缝'
   cut.vertexColors=true
@@ -123,6 +214,7 @@ export function pave(scene,road,paving){
     [18,20.6,24,11.6],[42,20.6,24,11.6],[0,33,10,24],[0,57,10,24],[0,81,10,24]].entries()){
     const verge=x===0&&z>30?meshWriter({sprout:grass}):null
     const bed=place(route,flagstones(cut,w,d,seed+300,verge),x,0,z)
+    if(x===0&&z<0&&imperialRailRuns.every(({a,b})=>a>=z-d/2&&b<=z+d/2))railBed=bed
     if(verge){
       const plants=verge.finish('石隙')
       for(const mesh of plants.children){
@@ -156,6 +248,8 @@ export function pave(scene,road,paving){
   }
   scene.add(route)
   if(paving)for(const bed of route.children)paving.push(new T.Box3().setFromObject(bed))
+  // Keep the original paving bounds and inherit this slab's visibility range.
+  if(railBed)railBed.add(imperialChannels(cut,railBed.position.z))
   return position=>{
     for(const bed of route.children)bed.visible=bed.position.distanceToSquared(position)<76*76
   }
