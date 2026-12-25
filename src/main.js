@@ -577,6 +577,7 @@ async function start(){
   if(location.search.includes('debug')){
     window.__blade={bodies,light,startup:{marks,hits,start,textures,preload,decode:packs.stats,vertexUpload},prefetch,backend,sunIndexStats,travel,scene,camera,renderer,city,walk:hud.walk,setTime,setWeather,setSeason,weather,frame,sky,low,probes,render,reflection}
     window.__blade.viewStats=enabled=>viewStats(renderer,enabled)
+    window.__blade.navigationPending=()=>navigation.pending
     window.__blade.profile=profile
     window.__blade.residentReady=async()=>{
       await Promise.all([library.roster.idle(),...groups150.map(g=>g.idle())])

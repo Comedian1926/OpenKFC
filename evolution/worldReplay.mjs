@@ -80,6 +80,26 @@ export async function settleHud(){
     a.effect.getComputedTiming().endTime<=1000).map(a=>a.finished))
 }
 
+// Manual frames cannot complete a pending Worker transfer. Yield to the
+// browser before drawing, leaving consecutive raw inputs free to cancel it.
+// Never wait for an expected label or position: those are assertions.
+export async function drawWorld(page,time,wait=0){
+  try{
+    await page.waitForFunction(()=>window.__blade.navigationPending()===false)
+  }catch(error){
+    if(error.name!=='TimeoutError')throw error
+    throw Error('等待目的地加载超时',{cause:error})
+  }
+  return page.evaluate(([now,ms])=>{
+    do{
+      const dt=Math.min(ms,100)
+      window.__blade.frame(now+=dt)
+      ms-=dt
+    }while(ms>0)
+    return now
+  },[time,wait])
+}
+
 // Each path starts in a fresh browser. A normal unmet expectation is a
 // baseline observation. Exceptions, page errors and timeouts are never one.
 export async function worldReplay(web,out,plan,name,steps,supplement=false){
@@ -87,16 +107,7 @@ export async function worldReplay(web,out,plan,name,steps,supplement=false){
     page.setDefaultTimeout(45000)
     let time=0
     const trace=[]
-    const draw=async (wait=0)=>{
-      await page.evaluate(([now,ms])=>{
-        do{
-          const dt=Math.min(ms,100)
-          window.__blade.frame(now+=dt)
-          ms-=dt
-        }while(ms>0)
-      },[time,wait])
-      time+=wait
-    }
+    const draw=async wait=>{time=await drawWorld(page,time,wait)}
     const observe=()=>page.evaluate(observeWorld)
     const capture=step=>page.screenshot({path:join(out,name+'-'+step+'.jpg'),quality:86})
     await draw()

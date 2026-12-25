@@ -9,7 +9,7 @@ import {gameChecks} from '../evolution/verification.mjs'
 import {acceptancePlan,verifyAcceptance} from '../evolution/acceptance.mjs'
 import {gamePath} from '../evolution/worldPlan.mjs'
 import {originals,worldChanges,worldPrompt,applyWorld,worldPatch} from '../evolution/worldCandidate.mjs'
-import {mismatch,observeWorld,trackPlace,verifyWorld} from '../evolution/worldReplay.mjs'
+import {drawWorld,mismatch,observeWorld,trackPlace,verifyWorld} from '../evolution/worldReplay.mjs'
 import {checkRail,checkSail,checkWalk,crossings,geoFile,geoImage,geoViews,geographyImages,geographyProfile,
   geographyScope,geographySummary,streets,verifyGeography} from '../evolution/geography.mjs'
 import {frameSample,presentedView,stableFrame} from '../evolution/geographyReplay.mjs'
@@ -552,6 +552,42 @@ test('补测拒绝画布和截图同时滞留的旧帧，连续不稳定时停�
   assert.ok((await presentedView(page,sample)).delta<2)
   await page.evaluate(()=>{window.unstable=true})
   await assert.rejects(stableFrame(page,await page.evaluate(frameSample)),/机位未稳定/)
+})
+
+test('传送先等异步落地再推进手动帧，不能把加载超时当作原版差异',async t=>{
+  const browser=await launch(t)
+  if(!browser)return
+  const page=await browser.newPage()
+  await page.setContent('<strong id="location">州桥</strong>')
+  await page.evaluate(()=>{
+    const p={x:0,y:0,z:8}
+    window.pending=true
+    window.drawTimes=[]
+    window.__blade={
+      travel:{state:{p}},game:()=>({inventory:{coins:0}}),
+      navigationPending(){window.checked=true;return window.pending},
+      frame(now){
+        window.drawTimes.push(now)
+        document.getElementById('location').textContent=p.x===-20?'樊楼':'州桥'
+      }
+    }
+  })
+  const drawing=drawWorld(page,200,1000)
+  await page.waitForFunction(()=>window.checked)
+  assert.deepEqual(await page.evaluate(()=>window.drawTimes),[])
+  await page.evaluate(()=>{
+    Object.assign(window.__blade.travel.state.p,{x:-20,z:-17.5})
+    window.pending=false
+  })
+  assert.equal(await drawing,1200)
+  const now=await page.evaluate(observeWorld)
+  assert.equal(mismatch({location:'樊楼',at:[-20,-17.5,.8]},now),undefined)
+  assert.equal(mismatch({location:'州桥'},now),'location')
+  assert.equal(await drawWorld(page,1200),1200)
+  await page.evaluate(()=>{window.pending=true})
+  page.setDefaultTimeout(200)
+  await assert.rejects(drawWorld(page,1200,100),/等待目的地加载超时/)
+  assert.deepEqual(await page.evaluate(()=>window.drawTimes),[300,400,500,600,700,800,900,1000,1100,1200,1200])
 })
 
 test('当前位置和追踪仅读取可见 HUD，地名选择不匹配说明或隐藏目标',async t=>{
