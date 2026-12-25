@@ -20,7 +20,7 @@ import './tourMenu.css'
 import {facingShop,notes} from './fairNotes.js'
 import {MathUtils,Vector3} from 'three'
 import {times} from './horizon.js'
-import {district,destinations} from './layout.js'
+import {district,destinations,pharmacyStreetRange} from './layout.js'
 import {createSound} from './sound.js'
 import {createAtlas} from './atlas.js'
 
@@ -57,6 +57,7 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
   }
   const pointers=new Map()
   const fronts=city.structures.map(b=>b.frontage).filter(Boolean)
+  const pharmacyStreet=pharmacyStreetRange(city.structures)
   const shops=city.structures.filter(b=>b.south)
   const letter=$('letter'),read=$('read')
   let merchant=null,log,calendar,trade
@@ -452,7 +453,7 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
       read.hidden=!merchant
       if(merchant)read.querySelector('span').textContent=merchant.heading?merchant.name+' · 坊巷志':merchant.ward?(merchant.trade||'人家')+' · '+merchant.ward+'坊志':merchant+' · '+notes[merchant][0]
     }
-    const where=state.ferry||district(x,z)
+    const where=state.ferry||district(x,z,pharmacyStreet)
     if($('location').textContent!==where)$('location').textContent=where
     if(state.splash)sound.step(state.splash)
     calendar?.update()

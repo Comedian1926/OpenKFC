@@ -66,7 +66,21 @@ export const destinations=[
   {name:'松月茶寮',desc:'州桥北岸 · 画屏后登楼',x:-41,z:-23.5,yaw:0,pitch:.13,marker:[-41,-34]},
   {name:'听雨楼正门',desc:'州桥南岸 · 临河茶楼',x:-32,z:21.6,yaw:Math.PI,pitch:.12,marker:[-32,24.5]},
 ]
-export const district=(x,z)=>{
+// 潘楼东的南北路按 surveyRoads 取宽，两端扣除横街各自的半幅。
+// wards.js 写入的占地已随朝向换算，d 是铺面在南北方向的跨度。
+export function pharmacyStreetRange(structures){
+  const axis=93,north=-211+6/2,south=-151-8/2
+  const shops=structures.filter(({x,z,frontage:f})=>
+    z>north&&z<south&&f?.ward==='马行街'&&
+    (x>73&&x<axis&&f.trade==='香藥'||x>axis&&x<122&&f.trade==='藥鋪'))
+  if(!shops.some(b=>b.x<axis)||!shops.some(b=>b.x>axis))return null
+  return {
+    x:axis,halfWidth:9/2,
+    north:Math.max(north,Math.min(...shops.map(b=>b.z-b.d/2))),
+    south:Math.min(south,Math.max(...shops.map(b=>b.z+b.d/2)))
+  }
+}
+export const district=(x,z,pharmacyStreet=null)=>{
   if(Math.abs(x+32)<2&&z>20.5&&z<24.5)return '听雨楼正门'
   if(Math.abs(x-28.2)<9&&z> -61&&z< -48.5)return '寺市素茶铺'
   if(Math.abs(x-67)<9&&z> -58.1&&z< -45.6)return '寺市花绢铺'
@@ -155,7 +169,11 @@ export const district=(x,z)=>{
   if(z< -224&&x<100&&x> -90)return x<10?'延福宫':'艮岳'
   if(x>136&&z< -153)return '开宝寺'
   if(x>132&&z>133)return '繁塔'
-  if(z< -110&&x>48&&x<122)return '潘楼'
+  if(z< -110&&x>48&&x<122){
+    if(pharmacyStreet&&Math.abs(x-pharmacyStreet.x)<=pharmacyStreet.halfWidth&&
+      z>pharmacyStreet.north&&z<pharmacyStreet.south)return '马行街'
+    return '潘楼'
+  }
   if(z< -119)return x<0?'西北坊':'景龙门'
   if(Math.abs(x)>134)return x<0?'西大街':z>15?'漕仓':'东大街'
   if(z>112)return z<140?'蔡河':'南御街'
