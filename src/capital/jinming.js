@@ -232,14 +232,129 @@ function lingxingGate(m,n,block){
   block(0,0,span-.38,.138,high,low)
 }
 
+// 门内两楼相对。开间、架空高度、帷色与架鼓均为游戏推演。
+function bridgeMusicLoft(m,n,block,s){
+  const side=s<0?1:3,a=1.1,b=1.12,floor=3.36,eave=6.52
+  const vermilion=0xbd3927,blue=0x246967,gold=0xe4af54,ivory=0xf1d9a2
+  // 局部 +Z 朝桥轴。碰撞与楼身使用同一旋转，交换宽深。
+  m.face(side)
+  n.face(side)
+  const hit=(u,v,w,d,h,min)=>block(-s*v,s*u,d,w,h,min)
+  function box(u,y,v,w,h,d,c,layer='wood'){
+    m.box(u,y,v,w,h,d,c,layer)
+    hit(u,v,w,d,y+h/2,y-h/2)
+  }
+
+  // 下层只落四座柱础，挑台及承枋从各自底标高起算。
+  box(0,floor-.11,.16,2.82,.22,3.10,elm)
+  box(0,floor-.315,.16,2.74,.19,3.02,blue)
+  n.box(0,floor-.207,.16,2.84,.042,3.12,gold,'gilt')
+  box(0,eave-.16,0,2.78,.32,3.24,blue)
+  n.box(0,eave-.24,0,2.8,.045,3.26,gold,'gilt')
+  for(const t of sides)for(const v of [-b,b]){
+    const u=t*a
+    m.box(u,.095,v,.46,.27,.46,ash,'stone')
+    m.lathe(u,.23,v,[[.19,0],[.19,.05],[.146,.12],[0,.12]],stone,'stone',12)
+    hit(u,v,.46,.46,.35,-.04)
+    m.lathe(u,.34,v,[[.14,0],[.13,2.58],[.116,eave-.62],[0,eave-.62]],red,'wood',12)
+    hit(u,v,.28,.28,eave-.28,.34)
+    for(const y of [floor-.41,eave-.32]){
+      box(u,y-.08,v,.42,.16,.44,red)
+      n.box(u,y-.106,v,.435,.042,.455,bronze,'gilt')
+    }
+    n.lathe(u,.4,v,[[.135,0],[.151,.012],[.151,.072],[.135,.084]],bronze,'gilt',12)
+  }
+
+  // 深色后屏只收住台后，南北两侧留空，便于从岸上和桥上看入。
+  const clear=eave-.32-floor,mid=floor+clear/2
+  box(0,mid,-b,2*a,clear,.074,0x254b49,'loom')
+  for(const t of sides){
+    box(t*a,mid,-b+.32,.074,clear,.64,0x962f25,'loom')
+    n.box(t*(a+.044),mid,-b+.55,.019,clear,.055,gold,'loom')
+    n.box(t*.88,mid,-b+.046,.052,clear,.022,gold,'loom')
+  }
+
+  // 三面低栏，正面的栏杆低于鼓面。
+  function rail(u,v,du,dv){
+    const w=2*du+.09,d=2*dv+.09
+    m.box(u,floor+.65,v,w,.09,d,red)
+    m.box(u,floor+.13,v,w,.084,d,pine)
+    for(let i=-3;i<=3;i++)m.box(u+du*i/4,floor+.33,v+dv*i/4,.063,.64,.063,red)
+    hit(u,v,w,d,floor+.695,floor)
+  }
+  const railX=1.26,railZ=1.56
+  rail(0,railZ,railX,0)
+  for(const t of sides){
+    const u=t*railX
+    rail(u,(railZ-b)/2,0,(railZ+b)/2)
+    for(const v of [-b,railZ]){
+      box(u,floor+.375,v,.13,.75,.13,red)
+      n.box(u,floor+.758,v,.165,.082,.165,gold,'gilt')
+    }
+  }
+
+  // 彩绢沿檐垂弧，正面分两幅收向柱边，露出中央表演面。
+  function swag(u,v,du,dv){
+    const at=(i,drop)=>[u+du*i/6,eave-.36-drop-.28*Math.sin(i*Math.PI/6),v+dv*i/6]
+    for(let i=0;i<6;i++){
+      m.beam(at(i,0),at(i+1,0),.09,.21,vermilion,'loom',true)
+      n.beam(at(i,.09),at(i+1,.09),.105,.041,gold,'loom',true)
+    }
+  }
+  for(const t of sides){
+    swag(0,1.59,t*1.33,0)
+    swag(t*1.36,-1.4,0,2.88)
+    for(let j=0;j<2;j++){
+      const v=1.3+j*.068,tie=[t*(1.01+.13*j),floor+1.02,v]
+      const dye=j?0x922b25:vermilion
+      m.beam([t*(.8+.31*j),eave-.29,v],tie,.09,.34,dye,'loom',true)
+      m.beam(tie,[t*(.87+.28*j),floor+.27,v],.09,.27,dye,'loom',true)
+    }
+    m.box(t*1.075,floor+1.02,1.34,.48,.11,.19,gold,'loom')
+  }
+
+  // 静置双面架鼓，鼓皮朝向对楼。鼓座、立木与鼓身分别占位。
+  const drumY=floor+1.5,drumZ=.8
+  const rim=(i,r,d)=>[r*Math.cos(i*Math.PI/8),drumY+r*Math.sin(i*Math.PI/8),drumZ+d]
+  for(const t of sides){
+    const u=t*.74
+    box(u,floor+.075,drumZ,.185,.15,.86,ink)
+    box(u,floor+.91,drumZ,.12,1.54,.14,red)
+    m.box(t*.64,drumY,drumZ,.23,.1,.094,bronze)
+    for(const q of sides)n.beam([u,floor+.12,drumZ+q*.36],[u,floor+.83,drumZ],.067,.08,elm)
+    const centre=rim(0,0,t*.375)
+    for(let i=0;i<16;i++){
+      const l=t*i,r=t*(i+1)
+      m.quad('wood',vermilion,rim(l,.62,0),rim(r,.62,0),rim(r,.54,t*.36),rim(l,.54,t*.36))
+      m.quad('wood',gold,rim(l,.54,t*.36),rim(r,.54,t*.36),rim(r,.48,t*.375),rim(l,.48,t*.375))
+      m.quad('wood',ivory,rim(l,.48,t*.375),rim(r,.48,t*.375),centre,centre)
+      if(t>0)n.box(...rim(l,.51,.374),.036,.036,.028,ink)
+    }
+  }
+  hit(0,drumZ,1.24,.76,drumY+.62,drumY-.62)
+
+  // 瓦顶按世界轴建造，屋面接触范围与瓦顶共用同一轮廓。
+  m.face(0)
+  n.face(0)
+  const roof={hw:2.16,hd:1.7,hip:.64,wing:.34,eave,rise:1.32,tint:0x55716a}
+  tiledRoof(m,2*roof.hw,2*roof.hd,roof.rise,'slate',eave,0,null,false,0,0,false,0,roof)
+  block(0,0,2*roof.hw,2*roof.hd,eave+roof.rise,eave-.28,roof)
+}
+
 export function buildJinming(root,props,materials,solid){
   // 桥轴接路从 z=6 起，沿岸游路中线在 z=9，柱础止于 z=7.4。
   const gate={id:'jinming/仙桥南棂星门',use:'lingxing',x:-4000,z:7.15}
-  for(const o of [...lakeLots,...lakeBridges,gate]){
+  // 桥轴两侧各八米处南岸为 z=3。柱础限于 z=3.57 至 6.23，留出门南岸路。
+  const musicLofts=sides.map(s=>({
+    id:'jinming/仙桥'+(s<0?'西':'东')+'彩楼',use:'musicLoft',s,
+    x:gate.x+s*8,z:gate.z-2.25
+  }))
+  for(const o of [...lakeLots,...lakeBridges,gate,...musicLofts]){
     const m=meshWriter(materials),n=meshWriter(materials)
     const block=(x,z,w,d,h,min=0,roof)=>solid.push({x:x+o.x,z:z+o.z,w:w/2,d:d/2,h,min,roof})
     if(o.run)bridge(m,n,block,o)
     else if(o.use==='lingxing')lingxingGate(m,n,block)
+    else if(o.use==='musicLoft')bridgeMusicLoft(m,n,block,o.s)
     else if(o.use==='stand')viewingStand(m,n,block,o)
     else if(o.use==='slip')slip(m,n,block,o)
     else{
