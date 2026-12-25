@@ -4,7 +4,7 @@ import {corbel,screen} from '../architecture/joinery.js'
 import {silkLamp} from '../architecture/silkLamp.js'
 import {branch,table,teaService} from '../architecture/shops.js'
 import {volumes} from '../architecture/sanctuary.js'
-import {royalWalkFloor as floor,royalWalkDeck as deck,royalWalkStair} from './royalWalkPlan.js'
+import {royalWalkFloor as floor,royalWalkDeck as deck,royalWalkStair,royalWalkPostZ} from './royalWalkPlan.js'
 
 const signs=[-1,1],red=0x913425,ink=0x43291e,elm=0x895133,pine=0x27524e,gold=0xc49952
 const lime=0xddcbae,paper=0xedd7a7,stone=0x998a75,blue=0x425a6f
@@ -14,7 +14,7 @@ const lime=0xddcbae,paper=0xedd7a7,stone=0x998a75,blue=0x425a6f
 // existing lamps and the through route underneath.
 export function royalWalkBracket(art,court){
   const m=meshWriter(art),n=meshWriter(art),pitch=court?3.94:3.65
-  const y=(court?4.46:4.12)-.62,z=1.06
+  const y=(court?4.46:4.12)-.62,z=royalWalkPostZ
   for(const k of signs){
     const x=k*pitch/2
     m.beam([x,y-.71,z],[x-k*.87,y-.025,z],.144,.14,court?red:elm)
@@ -31,6 +31,24 @@ export function royalWalkBracket(art,court){
   }
   m.box(0,y-.026,z,pitch,.084,.183,court?gold:red)
   return {body:m.finish('官廊·绰幕'),detail:n.finish('官廊·菱花')}
+}
+
+// Black lacquer on the avenue face. The pierced panels and their
+// proportions are a game interpretation of the recorded black barriers.
+// Both rails terminate inside the existing posts, above the stone feet.
+export function royalWalkRail(art,pitch){
+  const m=meshWriter(art),z=royalWalkPostZ,span=pitch-.14
+  const black=0x201e1f,edge=0x494440,brace=0x282526
+  m.box(0,.32,z,span,.114,.148,black)
+  m.box(0,.96,z,span,.144,.176,0x1c1b1d)
+  m.box(0,1.05,z,span-.02,.036,.146,edge)
+  const cell=(pitch-.38)/3
+  for(const k of signs)m.box(k*cell/2,.64,z,.105,.616,.134,black)
+  for(let j=-1;j<=1;j++)for(const k of signs){
+    const v=z+k*.034
+    m.beam([(j-k*.425)*cell,.32,v],[(j+k*.425)*cell,.96,v],.07,.091,brace)
+  }
+  return {body:m.finish('御街步廊·黑漆杈子')}
 }
 
 export function royalWalkBed(art){

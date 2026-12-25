@@ -1,10 +1,13 @@
 import {facing} from './bearing.js'
 import {shadeWalks} from './processionPlan.js'
+import {axis} from './scale.js'
+import {gatePaths} from './xuandePlan.js'
 
 // Fictional waiting rooms in the breaks behind the original avenue shops.
 // The existing yu/* walks own their posts and roofs, including the two
 // sections cut by the south boundary. Count only new addresses as lots.
 export const royalWalkTrim=shadeWalks.filter(l=>l.z-l.length/2>=-1350&&l.z+l.length/2<=-600)
+export const royalWalkPostZ=1.06
 export const royalWalkFloor=.16,royalWalkDeck=3.76
 export const royalWalkStair={z:-1.85,width:1.8,count:18,tread:.34}
 const forms={
@@ -193,3 +196,44 @@ export const royalWalkWalks=[
     [-14.1,-809.5],[-20.3,-809.5],[-20.3,-800,0,-818,.16]
   ])
 ]
+
+// Use the existing shade frames south of Xuande Gate, including any
+// outside the ornamental bracket district. Never reorder the source rows.
+export function royalWalkRailBays(){
+  const north=l=>l.z-l.length/2
+  const six=shadeWalks.filter(l=>l.bays===6&&north(l)>=axis.宣德门)
+    .sort((a,b)=>north(a)-north(b)||Math.abs(a.x)-Math.abs(b.x))
+  const [west,east]=[-1,1].map(side=>six.find(l=>side*l.x>0))
+  if(!west||!east||Math.abs(west.z-east.z)>=(west.length+east.length)/2)return []
+
+  // Preserve the paved crossings and allow a 1.1 m clear strip along
+  // the existing walking tour. Only the placement of the woodwork changes.
+  const routes=[...gatePaths,...royalWalkPaths]
+  for(const {path} of royalWalkWalks)for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1],[u,v]=path[i]
+    routes.push([a,b,u,v,1.1])
+  }
+  const rails=[]
+  for(const {id,x,z,s,length,bays} of [west,east]){
+    const pitch=length/bays,edge=x-s*royalWalkPostZ
+    const at=i=>z+length*((i+.5)/bays-.5)
+    function clear(i){
+      const mid=at(i)
+      return !routes.some(([a,b,u,v,width])=>{
+        // Test the route segment against the bay widened by its clearance.
+        const r=width/2+.1,h=pitch/2+r
+        if(edge<Math.min(a,u)-r||edge>Math.max(a,u)+r||
+           mid<Math.min(b,v)-h||mid>Math.max(b,v)+h)return false
+        const dx=u-a,dz=v-b
+        return Math.abs(dx*(mid-b)-dz*(edge-a))<=Math.abs(dx)*h+Math.abs(dz)*r
+      })
+    }
+    // Leave both end bays completely open and at least one opening in
+    // each interior pair. The spacing is a reconstruction for the game.
+    for(const choices of [[2,1],[4,3]]){
+      const i=choices.find(clear)
+      if(i!==undefined)rails.push({id:id+'/black-rail/'+i,x,z:at(i),s,pitch})
+    }
+  }
+  return rails
+}

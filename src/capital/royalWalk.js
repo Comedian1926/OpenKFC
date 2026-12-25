@@ -1,8 +1,8 @@
 import {Box3,DynamicDrawUsage,Group,InstancedMesh,Matrix4,Vector3} from 'three'
 import {datum} from './relief.js'
 import {facing,yawOf} from './bearing.js'
-import {royalWalkLots,royalWalkWalls,royalWalkBeds,royalWalkTrim} from './royalWalkPlan.js'
-import {royalWalkKit,royalWalkBed,royalWalkBracket} from './royalWalkKits.js'
+import {royalWalkLots,royalWalkWalls,royalWalkBeds,royalWalkTrim,royalWalkRailBays} from './royalWalkPlan.js'
+import {royalWalkKit,royalWalkBed,royalWalkBracket,royalWalkRail} from './royalWalkKits.js'
 import {lanternWardWallKit} from './lanternWardKits.js'
 import {linkWardParts,publishWard,streamedRigid} from './instanceRoom.js'
 import {packWards} from './wardBatches.js'
@@ -66,6 +66,12 @@ export function royalWalk(scene,art,low,solid,multiDraw=false){
       const {model}=add(court?'court':'street',id+'/bay/'+i,x,v,-s*Math.PI/2)
       model.kit??=royalWalkBracket(art,court)
     }
+  }
+  // Keep a separate shared prototype for the selected bays. The original
+  // procession retains ownership of all posts, lamps and contacts.
+  for(const {id,x,z,s,pitch} of royalWalkRailBays()){
+    const {model}=add('black-rail/'+pitch,id,x,z,-s*Math.PI/2)
+    model.kit??=royalWalkRail(art,pitch)
   }
   solid.push(...contacts)
 
