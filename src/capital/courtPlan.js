@@ -134,7 +134,8 @@ export function courtDistrict(x,z){
   const v=z-courtOffset
   const lot=courtAdditions.find(l=>Math.abs(l.x-x)<(l.side%2?l.d:l.w)/2+1&&Math.abs(l.z-v)<(l.side%2?l.w:l.d)/2+1)
   if(lot)return lot.name
-  if(Math.abs(v-cross)<8)return '东华门横街'
+  // 两华门共用一条横街。以右长庆门纵道为西端提示的分界，仅作游戏导引。
+  if(Math.abs(v-cross)<8)return x< -flank?'西华门横街':'东华门横街'
   if(v< -688&&x<100&&Math.hypot(x+104,v+746)>23)return '后苑'
   if(v> -186&&Math.abs(x)<46)return '宣德门内'
   if(v> -302&&v< -186&&Math.abs(x)<46)return '大庆殿'
