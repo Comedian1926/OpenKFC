@@ -1,4 +1,5 @@
 import {cornerWatches} from './capital/cornerPlan.js'
+import {onGateBridge} from './capital/moatPlan.js'
 import {countryVillages} from './capital/roadVillages.js'
 import {lakeLoop,lakeGround} from './capital/jinmingPlan.js'
 import {marketEntry,onMarket} from './capital/stoneMarketPlan.js'
@@ -80,7 +81,7 @@ export function pharmacyStreetRange(structures){
     south:Math.min(south,Math.max(...shops.map(b=>b.z+b.d/2)))
   }
 }
-export const district=(x,z,pharmacyStreet=null)=>{
+export const district=(x,z,pharmacyStreet=null,atGrade=true)=>{
   if(Math.abs(x+32)<2&&z>20.5&&z<24.5)return '听雨楼正门'
   if(Math.abs(x-28.2)<9&&z> -61&&z< -48.5)return '寺市素茶铺'
   if(Math.abs(x-67)<9&&z> -58.1&&z< -45.6)return '寺市花绢铺'
@@ -130,7 +131,11 @@ export const district=(x,z,pharmacyStreet=null)=>{
   if(z<=-97&&z> -137&&x< -12&&x> -73)return '樊楼北行'
   if(z<=-137&&z> -177&&x< -12&&x> -73)return '潘楼西勾栏'
   if(z<=-137&&z> -175&&x>28&&x<73)return '潘楼东曲'
-  for(const p of portals)if(!p.water&&["南薰门","顺天门","陈桥门","新宋门","朱雀门"].includes(p.name)&&Math.hypot(x-p.x,z-p.z)<48)return p.name
+  for(const p of portals)if(!p.water&&["南薰门","顺天门","陈桥门","新宋门","朱雀门"].includes(p.name)&&Math.hypot(x-p.x,z-p.z)<48){
+    // 南薰门区包含整座官桥。沿用通行系统的桥面边界，含两端搭岸的铺面。
+    if(p.name==='南薰门'&&atGrade&&onGateBridge(x,z))return '南薰门外·跨护龙河'
+    return p.name
+  }
   for(const p of portals)if(Math.hypot(x-p.x,z-p.z)<8)return p.name
   // 两端净口超出门心半径，判名进深按舆图宫墙的5米线宽估算。
   if(Math.abs(z-xuande.z)<2.5){

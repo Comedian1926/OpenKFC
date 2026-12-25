@@ -453,7 +453,9 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
       read.hidden=!merchant
       if(merchant)read.querySelector('span').textContent=merchant.heading?merchant.name+' · 坊巷志':merchant.ward?(merchant.trade||'人家')+' · '+merchant.ward+'坊志':merchant+' · '+notes[merchant][0]
     }
-    const where=state.ferry||district(x,z,pharmacyStreet)
+    // 濠桥通行面相对当地地形的高度为零，飞越及站在桥栏上时沿用原门区提示。
+    const atGrade=state.p.y===0&&!state.air&&!state.flight&&!state.swimming&&!state.onPunt
+    const where=state.ferry||district(x,z,pharmacyStreet,atGrade)
     if($('location').textContent!==where)$('location').textContent=where
     if(state.splash)sound.step(state.splash)
     calendar?.update()
