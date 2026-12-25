@@ -177,7 +177,17 @@ export const district=(x,z,pharmacyStreet=null)=>{
   if(z< -119)return x<0?'西北坊':'景龙门'
   if(Math.abs(x)>134)return x<0?'西大街':z>15?'漕仓':'东大街'
   if(z>112)return z<140?'蔡河':'南御街'
-  if(Math.abs(z)<16) return Math.abs(x)<8?'州桥':x>0?'汴河东岸':'汴河渡口'
+  if(Math.abs(z)<16){
+    if(Math.abs(x)<8)return '州桥'
+    if(x<0)return '汴河渡口'
+    // 州桥至东邻桥之间，按 travel.js 的止步线取石栏陆侧。
+    // 桥口和东埠缺口沿用 bianRail.js 的留距，水面与栈板保留原名。
+    if(x<82&&Math.abs(z)>=BANK+.5&&Math.abs(x-30)>=8&&
+      !bridges.some(b=>Math.abs(x-b.x)<b.width/2+1)){
+      return z<0?'汴河北岸':'汴河南岸'
+    }
+    return '汴河东岸'
+  }
   if(z<-87) return '御街'
   if(z>93) return '南御街'
   if(Math.abs(x+41)<5.8&&z<=-20&&z>=-39.5)return '松月茶寮'
