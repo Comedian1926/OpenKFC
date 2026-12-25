@@ -1,4 +1,4 @@
-import {destinations} from '../layout.js'
+import {destinations,nearBridge} from '../layout.js'
 import {portals} from './plan.js'
 import {rainbow} from './bridgeMarket.js'
 import {sluices,sluiceCircuit} from './sluicePlan.js'
@@ -122,6 +122,17 @@ if(chenArrival&&chenGate&&chenArrival.z>chenGate.z)sites.push({
   lookAt:{x:chenGate.x,z:chenGate.z,pitch:chenArrival.pitch},
   heading:'坊巷志　·　史地对照',source:'北宋末东京 · 北门与驿路',
   body:'眼前的陈桥门是北宋末东京外城北壁最东的陆门。宋辽通使时，辽使循驿路经此门入京。西邻的外城新封丘门通北郊御路，旧封丘门则在里城北壁。向北出陈桥门，过桥便到北郊。门外驿院的位置为游戏推演。'
+})
+
+// 从御街落点南望，用州桥地标所在的桥面取得实际桥心。
+const avenueArrival=destinations.find(d=>d.name==='御街')
+const zhouArrival=destinations.find(d=>d.name==='州桥')
+const zhouBridge=zhouArrival&&nearBridge(zhouArrival.x,zhouArrival.z)
+if(avenueArrival&&zhouBridge&&avenueArrival.z<zhouBridge.z)sites.push({
+  name:'州桥即天汉桥',x:avenueArrival.x,z:avenueArrival.z,r:1.8,
+  lookAt:{x:zhouBridge.x,z:zhouBridge.z,pitch:avenueArrival.pitch},
+  heading:book,source:'卷一 · 河道',
+  body:'北宋末，眼前的州桥正名天汉桥。御街在此南北跨汴河，州桥北对大内。史载桥身低平，仅西河平船可过。游戏为便于客船通航，抬高了桥拱。'
 })
 
 export function streetNote(state){
