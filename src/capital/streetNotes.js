@@ -2,6 +2,8 @@ import {destinations,nearBridge} from '../layout.js'
 import {portals} from './plan.js'
 import {rainbow} from './bridgeMarket.js'
 import {sluices,sluiceCircuit} from './sluicePlan.js'
+import {poolBridges} from './royalGardenPlan.js'
+import {legacyHallVisits} from './legacyHallVisits.js'
 
 // The book supplies relative positions, not coordinates on this map.
 // Reuse stable objects so entering the reading range updates the HUD only once.
@@ -144,6 +146,20 @@ if(prefectureArrival&&prefectureArrival.z>prefectureHallZ)sites.push({
   heading:'坊巷志　·　史地对照',source:'北宋末东京 · 御街以西',
   body:'站在前庭向北望，身后是府门，眼前是大堂。堂后再往北，是府后墙的方向。史载，北宋末东京御街以西，尚书省南门正对开封府后墙。后巷档房是游戏布置，不能据此指认省门实址。'
 })
+
+// 游线与桥心均已换算为世界坐标。取南岸正对西桥的转向点。
+const westGardenBridge=poolBridges.find(p=>p.x<0)
+const flowerWalk=legacyHallVisits.find(w=>w.id==='legacy-hall/flowers')
+if(westGardenBridge&&flowerWalk){
+  const {x,z}=westGardenBridge
+  const stop=flowerWalk.path.find(([u,v,a,b])=>u===x&&v>z&&a===x&&b===z)
+  if(stop)sites.push({
+    name:'金水入后苑',x,z:stop[1],r:1.8,
+    lookAt:{x,z,pitch:stop[4]},
+    heading:'坊巷志　·　史地对照',source:'北宋末东京 · 金水河与后苑',
+    body:'立在西桥南头向北望，桥下这池水从何而来？史载，北宋末金水河从外城西北水门入京，引入大内灌后苑池浦。游戏省略了金水河与后苑池浦相接的水道。五池双桥的布局属游戏推演，不能据此确定当年的渠线。'
+  })
+}
 
 export function streetNote(state){
   const {p,yaw,pitch}=state
