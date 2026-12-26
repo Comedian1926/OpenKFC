@@ -135,6 +135,16 @@ if(avenueArrival&&zhouBridge&&avenueArrival.z<zhouBridge.z)sites.push({
   body:'北宋末，眼前的州桥正名天汉桥。御街在此南北跨汴河，州桥北对大内。史载桥身低平，仅西河平船可过。游戏为便于客船通航，抬高了桥拱。'
 })
 
+// 府前街游线沿中路望向大堂。此处只取游戏视线，不给省门或府后墙定址。
+const prefectureArrival=destinations.find(d=>d.name==='开封府')
+const prefectureHallZ=-64
+if(prefectureArrival&&prefectureArrival.z>prefectureHallZ)sites.push({
+  name:'省门与府后墙',x:prefectureArrival.x,z:prefectureArrival.z,r:1.8,
+  lookAt:{x:prefectureArrival.x,z:prefectureHallZ,pitch:prefectureArrival.pitch},
+  heading:'坊巷志　·　史地对照',source:'北宋末东京 · 御街以西',
+  body:'站在前庭向北望，身后是府门，眼前是大堂。堂后再往北，是府后墙的方向。史载，北宋末东京御街以西，尚书省南门正对开封府后墙。后巷档房是游戏布置，不能据此指认省门实址。'
+})
+
 export function streetNote(state){
   const {p,yaw,pitch}=state
   if(Math.abs(pitch)>.94)return null
