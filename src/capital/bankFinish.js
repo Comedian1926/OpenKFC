@@ -1,4 +1,5 @@
 import {quayWall} from '../gpu/quayFinish.js'
+import {zhouBankRelief} from './zhouBankRelief.js'
 import {BufferAttribute,BufferGeometry,MathUtils} from 'three'
 import {waterAnchor} from '../swimWake.js'
 import {waters} from './survey.js'
@@ -91,7 +92,10 @@ export function finishBankWall(mesh,edge){
   const count=Math.ceil(width/pitch)
   // Retain five hard faces exactly. Only the face looking into the river
   // needs samples between corners. Reuse its four original corner slots.
-  const rows=7,vertices=20+(count+1)*rows
+  // Only the east-running north bank looks toward +Z here.
+  const relief=side===1&&u===1&&v===0
+    ? zhouBankRelief(at.x,at.z+face,half,y-top,y+top,level) : null
+  const rows=7,vertices=20+(count+1)*rows+(relief?.vertices.length??0)
   const wall=new BufferGeometry()
   for(const [name,a] of Object.entries(g.attributes)){
     const data=new Float32Array(vertices*a.itemSize)
@@ -100,7 +104,8 @@ export function finishBankWall(mesh,edge){
   }
   wall.setAttribute('color',new BufferAttribute(new Float32Array(vertices*3).fill(1),3))
   const {position,normal,uv,color}=wall.attributes
-  const indices=new Uint16Array(30+count*(rows-1)*6)
+  const Index=relief&&vertices>65535?Uint32Array:Uint16Array
+  const indices=new Index(30+count*(rows-1)*6+(relief?.indices.length??0))
   let cursor=0,next=24
   const corners=[]
   for(let i=0;i<24;i++)if(normal.getZ(i)===side)corners.push(i)
@@ -110,6 +115,12 @@ export function finishBankWall(mesh,edge){
   // integer number of tiles so all four PBR inputs agree at a join.
   const scale=1/Math.round(width/Math.abs(uv.getX(corners[1])-uv.getX(corners[0])))
   const origin=Math.floor(mid*scale)
+  // Continue the same bowed bed joints over the carved stone.
+  function stoneUV(k,s,altitude){
+    const along=s+.193*sin(.56*s)+.05*sin(1.47*s+.73*altitude)
+    const bed=altitude+.009*sin(.83*s+4.4*altitude)+.012*cos(.158*s)
+    uv.setXY(k,along*scale-origin,bed*scale)
+  }
   const previous=[]
   for(let i=0;i<=count;i++){
     const a=half*(2*i/count-1),s=mid+a
@@ -129,11 +140,7 @@ export function finishBankWall(mesh,edge){
       const k=corner?corners.find(t=>position.getX(t)*a>0&&position.getY(t)*b>0):next++
       position.setXYZ(k,a,b,face)
       normal.setXYZ(k,0,0,side)
-      // Bow the joints a few millimetres, with slower changes in the
-      // length of the blocks. Never restart UVs at a wet/dry boundary.
-      const along=s+.193*sin(.56*s)+.05*sin(1.47*s+.73*altitude)
-      const bed=altitude+.009*sin(.83*s+4.4*altitude)+.012*cos(.158*s)
-      uv.setXY(k,along*scale-origin,bed*scale)
+      stoneUV(k,s,altitude)
       color.setXYZ(k,...pigment(stain,altitude-level))
       const left=previous[j]
       if(i&&j){
@@ -144,6 +151,18 @@ export function finishBankWall(mesh,edge){
       leftBelow=left
       below=previous[j]=k
     }
+  }
+  if(relief){
+    const first=next
+    for(const [x,altitude,d,nx,ny,nz,gain] of relief.vertices){
+      const k=next++,a=x-at.x
+      position.setXYZ(k,a,altitude-y,face+d)
+      normal.setXYZ(k,nx,ny,nz)
+      stoneUV(k,mid+a,altitude)
+      const [r,g,b]=pigment(exposure(x,at.z+face,-1),altitude-level)
+      color.setXYZ(k,r*gain,g*gain,b*gain)
+    }
+    for(const i of relief.indices)indices[cursor++]=first+i
   }
   wall.setIndex(new BufferAttribute(indices,1))
   mesh.geometry=wall
