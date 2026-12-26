@@ -1,5 +1,5 @@
 import {planPlot} from './plots.js'
-import {roads,channels,distance} from './plan.js'
+import {roads,channels,distance,inner,contains} from './plan.js'
 
 // The boundaries are game coordinates. Each note distinguishes the textual
 // evidence from the art direction, including places extrapolated from it.
@@ -61,6 +61,10 @@ export function frontageFor({x,z,w,d,side,addressId,shop,street,depot,seed=0,f=1
   return {...plot,design:planPlot(plot)}
 }
 
+// 门内铺面沿用原条目的出处和正文。阅读别名不增加生成铺面时枚举的分区。
+Object.defineProperty(districts,'朱雀门内',{value:districts.朱雀门外,enumerable:false})
+const innerShopReadings=new WeakMap()
+
 export function facingWard(fronts,{p,yaw,pitch}){
   if(p.y>2.25||Math.abs(pitch)>.94)return null
   let best=8.8,found=null
@@ -71,5 +75,12 @@ export function facingWard(fronts,{p,yaw,pitch}){
     best=r
     found=b
   }
-  return found
+  if(!found?.trade||found.ward!=='朱雀门外'||!contains(inner,found.x,found.z))return found
+  // 按命中铺面的位置辨门内外，保留原铺面和陈设数据，复读时复用同一对象。
+  let reading=innerShopReadings.get(found)
+  if(!reading){
+    reading={...found,ward:'朱雀门内'}
+    innerShopReadings.set(found,reading)
+  }
+  return reading
 }
