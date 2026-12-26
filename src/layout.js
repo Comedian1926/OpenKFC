@@ -179,7 +179,8 @@ export const district=(x,z,pharmacyStreet=null,atGrade=true)=>{
       z>pharmacyStreet.north&&z<pharmacyStreet.south)return '马行街'
     return '潘楼'
   }
-  if(z< -119)return x<0?'西北坊':'景龙门'
+  // 沿用御街北横市和潘楼西街的8米分界，街心继续由下方的御街规则判名。
+  if(z< -119&&Math.abs(x)>8)return x<0?'西北坊':'景龙门'
   if(Math.abs(x)>134)return x<0?'西大街':z>15?'漕仓':'东大街'
   if(z>112)return z<140?'蔡河':'南御街'
   if(Math.abs(z)<16){
