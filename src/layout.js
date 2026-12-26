@@ -127,6 +127,8 @@ export const district=(x,z,pharmacyStreet=null,atGrade=true)=>{
   if(x< -4680&&x> -4835&&z<44&&z> -181)return '西郊渡口'
   if(x< -3750&&x> -4330&&z<20&&z> -68&&
     (Math.abs(x+4000)<31&&Math.abs(z+28)<43||contains(lakeLoop,x,z)||lakeGround(x,z)))return '金明池'
+  // 琼林苑楼心在金明池落点东4米、南43米。按既有20×12米楼身判名，含抬高的北门槛和楼板。
+  if(Math.abs(x+3996)<=10&&Math.abs(z-53)<=6)return '琼林苑'
   if(z<=-97&&z> -137&&x>12&&x<73)return '相国寺北书市'
   if(z<=-97&&z> -137&&x< -12&&x> -73)return '樊楼北行'
   if(z<=-137&&z> -177&&x< -12&&x> -73)return '潘楼西勾栏'
