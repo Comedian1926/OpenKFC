@@ -163,13 +163,95 @@ function ribbon(m,x,y,z,w,h,tone) {
   m.hanging()
 }
 
+// The corner newels belong to the long elevations. The short rails
+// return into them, leaving a continuous sill when viewed obliquely.
+function templeLoftRail(m,half,z,y,end,red,green) {
+  const n=end?2:6, pitch=2*half/n
+  const length=2*half+(end ? -.104 : .104)
+  m.box(0,y+.155,z,length,.08,.076,green)
+  m.box(0,y+.512,z,length,.092,.104,red)
+  m.box(0,y+.544,z+.053,length-.024,.023,.019,bronze,fine)
+  for(let i=0;i<=n;i++) {
+    const x=i*pitch-half
+    if(!end || (i>0 && i<n)) {
+      m.box(x,y+.291,z,.109,.582,.107,red)
+      m.box(x,y+.594,z,.137,.066,.137,gilt)
+    }
+    if(i<n)for(const s of sides)
+      m.box(x+pitch*(.5+s*.157),y+.325,z,.053,.312,.066,red)
+  }
+}
+
+// 三门上有阁. The bay divisions, depth and height are a game design.
+// The transverse ties carry two rows of posts from the existing gate frame.
+function templeGateLoft(m,{inner,floor,eave,width,depth,rise,red,green}) {
+  const wallZ=.74, posts=[-inner,-inner*.36,inner*.36,inner]
+  const cutX=inner+.46, cutZ=1.04
+  const deckX=cutX+.13, deckZ=cutZ+.19
+  m.face(0)
+  for(const x of posts)m.box(x,floor-.39,0,.286,.28,2*cutZ-.048,red)
+  m.box(0,floor-.26,0,2*cutX+.044,.19,2*cutZ+.034,green)
+  m.box(0,floor-.145,0,2*deckX,.172,2*deckZ,dark)
+  m.box(0,floor-.042,0,2*deckX+.064,.084,2*deckZ+.064,red)
+
+  // Close the room behind the recessed screens. Its head follows the
+  // jade roof pitch and terminates inside the timber soffit.
+  const hw=inner-.075, hd=wallZ-.075
+  const hip=(width*.5-hw)/(depth*.5*.72)
+  m.face(1)
+  profile(m,0,eave,0,2*hw,[-hd,-hd*.5,0,hd*.5,hd].map(u=>{
+    const t=Math.min(hip,1-2*Math.abs(u)/depth)
+    return [u,floor-eave,rise*t*(.53+.47*t)-.11]
+  }),dark)
+
+  const scale=.78, seat=eave-.276-.723*scale
+  const sill=floor+.61, top=seat-.16, h=top-sill
+  for(let side=0;side<4;side++) {
+    m.face(side)
+    const end=side%2===1, half=end?wallZ:inner, z=end?inner:wallZ
+    const marks=end?[-wallZ,wallZ]:posts
+    const tie=2*half+(end ? -.25 : .326)
+    m.box(0,seat-.08,z,tie,.19,.25,red)
+    m.panel('beamPaint',0,seat-.08,z+.129,tie-.08,.126,0xffefd2,[0,0,end?1:4,1])
+    m.box(0,sill-.047,z,2*half+(end ? -.18 : .23),.114,.18,red)
+    for(let i=1;i<marks.length;i++) {
+      const w=marks[i]-marks[i-1]-.177, x=(marks[i]+marks[i-1])*.5
+      const n=end?4:i===2?8:6
+      m.box(x,floor+.305,z-.039,w,.523,.104,green)
+      m.box(x,floor+.304,z+.015,w-.152,.326,.043,red)
+      m.panel('paper',x,sill+h*.5,z-.06,w,h,i===2?0xf0d5a5:0xe3c594,[0,.002,1,.248])
+      for(let k=1;k<n;k++) {
+        const middle=k*2===n
+        m.box(x+w*(k/n-.5),sill+h*.5,z-.029,middle ? .084 : .047,h,.076,middle?red:dark)
+      }
+      for(const s of sides)m.box(x,sill+h*(.5+s*.305),z+.013,w,.047,.046,dark)
+    }
+    if(end) {
+      dougong(m,0,seat,z,scale,red,green)
+    } else for(const x of posts) {
+      m.lathe(x,floor,z,[[.136,0],[.136,.115],[.113,.17],
+        [.104,seat-floor-.241],[.122,seat-floor-.165],[.122,seat-floor-.137]],red,'wood',12)
+      m.box(x,floor+.136,z,.269,.061,.267,bronze)
+      dougong(m,x,seat,z,scale,red,green)
+    }
+    const span=end?2*(wallZ+.54)-.2:width-.842
+    m.box(0,eave-.217,z+.54,span,.152,.2,green)
+    m.box(0,eave-.211,z+.648,span-.029,.044,.04,bronze,fine)
+    if(end)m.box(0,eave-.015,z+.54,span,.277,.23,dark)
+    const railX=deckX-.123, railZ=deckZ-.115
+    templeLoftRail(m,end?railZ:railX,end?railX:railZ,floor,end,red,green)
+  }
+  m.face(0)
+  return [2*cutX,2*cutZ]
+}
+
 export function gateAssembly(m,materials,w,sign,hang,plaque) {
   const temple=sign==='相国寺', market=sign==='州桥夜市', court=sign==='开封府'
   const ceremonial=temple||court, through=court||sign==='御街'||sign==='汴京'
   const red=temple ? 0x973e2b : court ? 0x674038 : market ? 0x994631 : 0x86432f
   const green=temple ? 0x41645b : market ? 0x48655c : 0x385458
   const inner=w*.21, outer=w*.46, span=outer-inner, flank=(outer+inner)*.5
-  const eave=temple?7.485:court?7.27:market?6.64:7.078
+  const head=temple?7.485:court?7.27:market?6.64:7.078
   const lower=temple?5.166:market?4.87:5.054
   const width=w*(ceremonial ? .566 : market ? .604 : .557)
   const depth=temple?3.28:market?2.75:3.08
@@ -180,14 +262,18 @@ export function gateAssembly(m,materials,w,sign,hang,plaque) {
   const wingDepth=ceremonial?2.45:2.29
   const wingRise=market ? .708 : temple ? .997 : .852
   const sill=market?4.854:4.982
-  const labelWidth=Math.min(inner*1.53,4.51)
+  const labelLimit=4.51, labelWidth=Math.min(inner*1.53,labelLimit)
+  // Restrict the upper room to the full-span temple entrance. Keep the
+  // smaller inscription spans and all other gate assemblies unchanged.
+  const loft=temple && labelWidth===labelLimit
+  const eave=loft ? head+2.64 : head
   const labelHeight=market ? .896 : 1.014
   const signY=sill+.777
   const beamTop=signY+labelHeight*.5+.174
 
   m.face(0)
   for(const s of sides) {
-    column(m,s*inner,eave-.43,red,green)
+    column(m,s*inner,head-.43,red,green)
     column(m,s*outer,lower-.31,red,green)
     const x=s*flank
     m.box(x,lower-.718,0,span+.414,.417,.432,green)
@@ -201,7 +287,7 @@ export function gateAssembly(m,materials,w,sign,hang,plaque) {
   m.box(0,sill,0,2*inner+.711,.302,.531,red)
   m.box(0,signY,0,2*inner,beamTop-sill-.016,.445,green)
   m.box(0,beamTop,0,2*inner+.578,.168,.609,red)
-  m.box(0,(eave+beamTop-.193)*.5,0,2*inner+.218,eave-beamTop-.187,.577,dark)
+  m.box(0,(head+beamTop-.193)*.5,0,2*inner+.218,head-beamTop-.187,.577,dark)
   for(const side of [0,2]) {
     m.face(side)
     // Mortises and painted scroll bands, laid out in complete repeats.
@@ -262,20 +348,27 @@ export function gateAssembly(m,materials,w,sign,hang,plaque) {
     const scale=market ? .676 : temple ? .927 : .876
     for(let k=-2;k<=2;k++) {
       const u=k*inner*.5
-      dougong(m,u,eave-.276-.723*scale,.213,scale,red,green)
+      dougong(m,u,head-.276-.723*scale,.213,scale,red,green)
     }
-    m.box(0,eave-.334,.868,width-.842,.126,.21,green)
-    m.box(0,eave-.277,.976,width-.804,.049,.087,bronze,fine)
+    if(!loft) {
+      m.box(0,eave-.334,.868,width-.842,.126,.21,green)
+      m.box(0,eave-.277,.976,width-.804,.049,.087,bronze,fine)
+    }
     rafters(m,0,eave,width,depth,rise,true)
     if(temple)for(const s of sides)bell(m,s*(width*.5-.086),6.665,depth*.5-.043)
   }
   // A temple gate carries a second, skirt-like pitch. The narrower gate
   // over the market has a single low crest so it reads below the shop roofs.
   if(temple) {
-    tiledRoof(m,width+.18,depth+.17,.536,'porch',6.721,0,[inner*2+.32,.764])
+    const inset=loft
+      ? templeGateLoft(m,{inner,floor:head,eave,width,depth,rise,red,green})
+      : [inner*2+.32,.764]
+    tiledRoof(m,width+.18,depth+.17,.536,'porch',6.721,0,inset)
   }
   for(const s of sides)tiledRoof(m,wingWidth,wingDepth,wingRise,'slate',lower,s*(flank+shift))
-  tiledRoof(m,width,depth,rise,'jade',eave)
+  // The raised centre uses the existing rolled tiles above the height
+  // cutoff for automatic eave caps. Its landing uses the same eave below.
+  tiledRoof(m,width,depth,rise,'jade',eave,0,null,loft)
   m.face(0)
   if(through)for(const s of sides)finial(m,s*(outer-.214),lower+wingRise+.103,red)
   if(temple) {
