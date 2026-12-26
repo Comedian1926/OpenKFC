@@ -4,7 +4,7 @@ import {tiledRoof} from '../architecture/roof.js'
 import {silkLamp} from '../architecture/silkLamp.js'
 import {colonnade,platform} from './forecourt.js'
 import {gardenHall} from './royalGarden.js'
-import {lakeBridges,lakeLots,spanLevel} from './jinmingPlan.js'
+import {lakeBridges,lakeLots,lakeRows,spanLevel} from './jinmingPlan.js'
 
 const red=0x8d3322,elm=0x895334,ink=0x4c2d1e,pine=0x36605b,bronze=0xba9253
 const stone=0xb3a795,ash=0x82796e,old=0x706455,sides=[-1,1]
@@ -341,6 +341,116 @@ function bridgeMusicLoft(m,n,block,s){
   block(0,0,2*roof.hw,2*roof.hd,eave+roof.rise,eave-.28,roof)
 }
 
+// 北岸奥屋的方位和藏船用途据题给记载。四开间、构架及尺度为游戏推演。
+// 局部 +Z 朝水心殿，后栈接岸，船位沿用原池水。
+function boathouse(m,n,block){
+  const outer=5.9,clear=3.55,col=5.6,pitch=3.3
+  const back=-7,head=-4.6,lip=7,floor=.096,eave=6.72
+  const roof={hw:6.72,hd:7.34,hip:.49,wing:.36,eave,rise:2.66,tint:0x5b6862}
+  const rope=0xc99757
+  function timber(x,z,w,d,low,high,color){
+    m.box(x,(low+high)/2,z,w,high-low,d,color)
+    block(x,z,w,d,high,low)
+  }
+  function walk(x,w,a,b){
+    const d=b-a,z=(a+b)/2,count=Math.ceil(d/.46)
+    m.box(x,floor-.21,z,w-.024,.24,d-.018,ink)
+    for(let i=0;i<count;i++){
+      m.box(x,floor-.045,a+(i+.5)*d/count,w,.09,d/count-.012,i%3?elm:0x996441)
+    }
+    block(x,z,w,d,floor,-1.52)
+  }
+  function rail(x,z,w,d){
+    m.box(x,.36,z,w,.11,d,ink)
+    m.box(x,.91,z,w,.14,d,red)
+    block(x,z,w,d,.98,floor)
+  }
+  // 临水柱上的缆绳只垂在柱前，不跨过船口。
+  function coil(x,z){
+    const peg=2.7
+    timber(x,z+.24,.12,.38,peg-.05,peg+.05,ink)
+    for(let k=0;k<3;k++){
+      const cord=k===1?m:n
+      const point=i=>{
+        const a=i*Math.PI/8
+        return [x+(.185+.035*k)*Math.sin(a)*(1-.42*Math.cos(a)),
+          peg+.073-(.52+.03*k)*(1-Math.cos(a)),z+.222+.052*k]
+      }
+      for(let i=0;i<16;i++)cord.beam(point(i),point(i+1),.05,.05,rope,'wood',true)
+    }
+    block(x,z+.274,.6,.16,peg+.1,peg-1.12)
+  }
+
+  // 一道横栈和两道边栈分别占位，中央水槽及南口不铺板。
+  walk(0,2*outer,back,head)
+  m.box(0,-.35,head-.16,2*outer,.28,.32,oakTint)
+  for(const s of sides){
+    const x=s*col,u=s*(clear+.21),v=s*(outer+clear)/2
+    const a=head+.24,b=lip-.24
+    walk(v,outer-clear,head,lip)
+    m.box(x,-.38,0,.33,.31,lip-back,ink)
+    m.box(u,-.38,(head+lip)/2,.32,.31,lip-head,ink)
+    m.box(s*(clear+.075),-.83,(head+lip)/2,.15,.19,lip-head,oakTint)
+    // 护舷桩下入水中，桩头绕缆。边栏只收住各自的栈头。
+    for(let j=0;j<=3;j++){
+      const z=a+(b-a)*j/3
+      m.lathe(u,-1.52,z,[[.18,0],[.165,2.5],[.2,2.54],[.2,2.66],[0,2.66]],ink,'wood',12)
+      block(u,z,.4,.4,1.14,-1.52)
+      for(let k=0;k<3;k++)n.lathe(u,.53+k*.074,z,[[.16,0],[.197,.017],[.197,.054],[.16,.074]],rope,'wood',12)
+    }
+    rail(u,(a+b)/2,.13,b-a)
+    rail(v,b,outer-clear,.14)
+
+    timber(x,0,.34,4*pitch+.43,eave-.68,eave-.22,pine)
+    m.box(s*(col+.38),eave-.015,0,.31,.39,4*pitch+.44,oakTint)
+    m.box(0,eave-.12,s*(2*pitch+.14),2*col+1.02,.32,.29,red)
+    // 靠岸两间下设板壁、上设透棂，临池两间敞开供斜向看入。
+    for(let j=-2;j<2;j++){
+      const z=(j+.5)*pitch
+      if(j>=0){
+        rail(x,z,.15,pitch)
+        continue
+      }
+      const sill=3.24,top=eave-.68
+      m.box(x,(floor+sill)/2,z,.15,sill-floor,pitch-.16,oakTint)
+      m.box(x,sill,z,.215,.17,pitch-.1,red)
+      for(let k=1;k<10;k++){
+        const q=(j+k/10)*pitch
+        n.box(x,(floor+sill)/2,q,.17,sill-floor,.028,ink)
+        m.box(x,(sill+top)/2,q,.105,top-sill,.089,elm)
+      }
+      block(x,z,.215,pitch-.1,top,floor)
+    }
+  }
+
+  // 五榀排架只在两边落柱。岸端与水端的中轴视线均留在高梁下。
+  for(let j=-2;j<=2;j++){
+    const z=j*pitch
+    timber(0,z,2*col+1.16,.34,eave-.7,eave-.17,Math.abs(j)===2?red:oakTint)
+    n.box(0,eave-.62,z,2*col+1.19,.042,.36,bronze,'gilt')
+    for(const s of sides){
+      const x=s*col,y=floor+.32
+      m.box(x,-.84,z,.4,1.36,.4,ink)
+      m.box(x,floor+.1,z,.5,.2,.5,ash,'stone')
+      m.lathe(x,floor+.2,z,[[.227,0],[.227,.051],[.187,.126],[0,.126]],stone,'stone',12)
+      block(x,z,.5,.5,floor+.326,floor)
+      m.lathe(x,y,z,[[.19,0],[.19,.16],[.163,eave-.52-y],[0,eave-.52-y]],red,'wood',12)
+      block(x,z,.38,.38,eave-.52,y)
+      timber(x,z,.55,.53,eave-1.05,eave-.7,pine)
+      const heel=eave-2.12,reach=1.5
+      m.beam([x,heel,z],[x-s*reach,heel+reach,z],.22,.23,elm,'wood',true)
+      // 斜撑分段占位，避免将整片梁下空间封死。
+      for(let k=0;k<4;k++){
+        const t=(k+.5)*reach/4,r=reach/8+.082
+        block(x-s*t,z,2*r,.22,heel+t+r,heel+t-r)
+      }
+      if(j===2)coil(x,z)
+    }
+  }
+  tiledRoof(m,2*roof.hw,2*roof.hd,roof.rise,'slate',eave,0,null,false,0,0,false,0,roof)
+  block(0,0,2*roof.hw,2*roof.hd,eave+roof.rise,eave-.31,roof)
+}
+
 export function buildJinming(root,props,materials,solid){
   // 桥轴接路从 z=6 起，沿岸游路中线在 z=9，柱础止于 z=7.4。
   const gate={id:'jinming/仙桥南棂星门',use:'lingxing',x:-4000,z:7.15}
@@ -349,7 +459,11 @@ export function buildJinming(root,props,materials,solid){
     id:'jinming/仙桥'+(s<0?'西':'东')+'彩楼',use:'musicLoft',s,
     x:gate.x+s*8,z:gate.z-2.25
   }))
-  for(const o of [...lakeLots,...lakeBridges,gate,...musicLofts]){
+  // 取仙桥与水心殿共轴的北岸站点。横栈后缘在岸线以北一米，留出原岸路。
+  // 独立建造，避免触发原三坞的接路、护桩与植被生成规则。
+  const [,north]=lakeRows.find(([x])=>x===gate.x)
+  const shelter={id:'jinming/北岸奥屋',use:'boathouse',x:gate.x,z:north+6}
+  for(const o of [...lakeLots,...lakeBridges,gate,...musicLofts,shelter]){
     const m=meshWriter(materials),n=meshWriter(materials)
     const block=(x,z,w,d,h,min=0,roof)=>solid.push({x:x+o.x,z:z+o.z,w:w/2,d:d/2,h,min,roof})
     if(o.run)bridge(m,n,block,o)
@@ -357,6 +471,7 @@ export function buildJinming(root,props,materials,solid){
     else if(o.use==='musicLoft')bridgeMusicLoft(m,n,block,o.s)
     else if(o.use==='stand')viewingStand(m,n,block,o)
     else if(o.use==='slip')slip(m,n,block,o)
+    else if(o.use==='boathouse')boathouse(m,n,block)
     else{
       m.box(0,-.79,0,o.w+.76,1.59,o.d+.76,ash,'stone')
       // Carry the water-facing flight down to the bed.
