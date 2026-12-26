@@ -71,11 +71,11 @@ export async function trackPlace(page,name){
   return !await panel.isVisible()
 }
 
-// Closing a modal fades the HUD back in. Wait only for the actual opacity
-// transition, without advancing the game's manual clock or relaxing visibility.
+// The HUD and its sibling toast fade independently, including after a tour.
+// Wait only for short opacity transitions, never for an expected message.
 export async function settleHud(){
   if(document.querySelector('dialog[open]'))return
-  const animations=document.getElementById('hud')?.getAnimations()??[]
+  const animations=['hud','note'].flatMap(id=>document.getElementById(id)?.getAnimations()??[])
   await Promise.allSettled(animations.filter(a=>a.transitionProperty==='opacity'&&a.playState==='running'&&
     a.effect.getComputedTiming().endTime<=1000).map(a=>a.finished))
 }
@@ -146,7 +146,8 @@ export async function worldReplay(web,out,plan,name,steps,supplement=false){
         }finally{if(hold)await page.keyboard.up(hold[0])}
       }
       if(wait||expect||move||hold||face||track)await draw(wait)
-      if(before.dialog)await page.evaluate(settleHud)
+      // Keep consecutive raw inputs immediate, settle UI at assertion points.
+      if(before.dialog||expect)await page.evaluate(settleHud)
       const now=await observe()
       if(!failed&&expect)failed=mismatch(expect,now,before)
       trace.push({step:i+1,observed:now,failed})

@@ -9,7 +9,7 @@ import {gameChecks} from '../evolution/verification.mjs'
 import {acceptancePlan,verifyAcceptance} from '../evolution/acceptance.mjs'
 import {gamePath} from '../evolution/worldPlan.mjs'
 import {originals,worldChanges,worldPrompt,applyWorld,worldPatch} from '../evolution/worldCandidate.mjs'
-import {drawWorld,mismatch,observeWorld,trackPlace,verifyWorld} from '../evolution/worldReplay.mjs'
+import {drawWorld,mismatch,observeWorld,trackPlace,verifyWorld,worldReplay} from '../evolution/worldReplay.mjs'
 import {checkRail,checkSail,checkWalk,crossings,geoFile,geoImage,geoViews,geographyImages,geographyProfile,
   geographyScope,geographySummary,streets,verifyGeography} from '../evolution/geography.mjs'
 import {frameSample,presentedView,stableFrame} from '../evolution/geographyReplay.mjs'
@@ -643,6 +643,40 @@ test('离开弹窗后等待 HUD 恢复可见，真正隐藏的状态仍不可用
   assert.deepEqual((await page.evaluate(observeWorld)).statuses,[])
 })
 
+test('非弹窗操作须等 HUD 与独立提示淡入，淡出后仍有文字也不能通过',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'openkfc-hud-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  // Stagger the two real opacity transitions so waiting only for the HUD fails.
+  writeFileSync(join(dir,'index.html'),`<!doctype html><meta charset="utf-8"><style>
+    #hud{transition:opacity 50ms}#hud.hide,#note{opacity:0}
+    #note{transition:opacity 50ms 250ms}#note.on{opacity:1}
+    </style><div id="hud" class="hide"><span id="location">西大街</span></div>
+    <div role="status" id="note">已停止游览</div>
+    <script>
+      window.__blade={travel:{state:{p:{x:0,y:0,z:0}}},game:()=>({inventory:{coins:0}}),
+        navigationPending:()=>false,frame(now){if(now!==0)throw Error('等待淡入时推进了模拟时间')}}
+      addEventListener('keydown',event=>{
+        if(event.key!=='g')return
+        document.getElementById('hud').classList.toggle('hide')
+        document.getElementById('note').classList.toggle('on')
+      })
+    </script>`)
+  const show={key:'g',expect:{status:'已停止游览',location:'西大街'}}
+  let run
+  try{run=await worldReplay(dir,dir,plan,'control',[show,show])}catch(error){
+    if(!error.message.includes("Executable doesn't exist"))throw error
+    return t.skip('本机没有 Chromium')
+  }
+  const [shown,hidden]=run.trace
+  assert.equal(shown.failed,undefined)
+  assert.deepEqual(shown.observed.statuses,['已停止游览'])
+  assert.equal(shown.observed.location,'西大街')
+  assert.equal(hidden.failed,'status')
+  assert.match(hidden.observed.text,/已停止游览/)
+  assert.deepEqual(hidden.observed.statuses,[])
+  assert.equal(hidden.observed.location,null)
+  assert.equal(run.passed,false)
+})
 
 test('只恢复已中断的原候选，拒绝运行中、已结束、替换目标与软链接',t=>{
   const root=mkdtempSync(join(tmpdir(),'openkfc-resume-'))
