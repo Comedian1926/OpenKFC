@@ -51,7 +51,7 @@ export function grandWalks(walks){
       avenue[0],...country('east','flank','huamen','old-fengqiu','bend','paper','ledger','relay','guards','new-fengqiu'),
       route('north-groves/2'),route('road-village/fq-farm')
     ]),
-    tour('west','西郊畅游 · 州桥到金明池',2160,[
+    tour('west','西郊畅游 · 从宣德门前经州桥、旧郑门、顺天门（新郑门）到金明池',2160,[
       ...avenue,...country('tea','west-bend','cross','zheng','inn','bundle','mat','shuntian'),
       route('wall-passage/顺天池路'),...country('lake'),saddle
     ]),
