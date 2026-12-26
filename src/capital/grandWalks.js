@@ -47,7 +47,7 @@ export function grandWalks(walks){
       route('south-avenue/walk/gate'),...country('cloud'),
       route('nanxun/walk/avenue'),route('nanxun/walk/axis'),route('nanxun/walk/fair'),...country('fields')
     ]),
-    tour('north','北郊畅游 · 封丘门到织厢',2160,[
+    tour('north','北郊畅游 · 从宣德门前经旧封丘门、新封丘门到织厢',2160,[
       avenue[0],...country('east','flank','huamen','old-fengqiu','bend','paper','ledger','relay','guards','new-fengqiu'),
       route('north-groves/2'),route('road-village/fq-farm')
     ]),
