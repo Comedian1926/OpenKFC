@@ -6,6 +6,7 @@ import {colonnade,platform} from './forecourt.js'
 import {gardenHall} from './royalGarden.js'
 import {lakeBridges,lakeLots,lakeRows,spanLevel} from './jinmingPlan.js'
 import {islandRails} from './lakeCourt.js'
+import {plantQionglinApproach} from './qionglinApproach.js'
 
 const red=0x8d3322,elm=0x895334,ink=0x4c2d1e,pine=0x36605b,bronze=0xba9253
 const stone=0xb3a795,ash=0x82796e,old=0x706455,sides=[-1,1]
@@ -556,4 +557,5 @@ export function buildJinming(root,props,materials,solid){
   }
   // 旧岛与仙桥共轴，岛心沿用 lakeCourt 和 twinBridgeWalk 的位置。
   place(root,islandStoneFacing(materials),gate.x,0,-28)
+  plantQionglinApproach(root,materials,solid,gate)
 }
