@@ -224,7 +224,7 @@ export const wallPassages=[
     stairs(post(bao,-1),true).reverse()),
   passage('朱雀西关','朱雀马道望蔡河，过门楼栈下广利水门',165,
     fromRamp(zhu,cai),stairs(cai,true).reverse(),canal(cai).reverse()),
-  passage('崇明西巷','崇明门入值房，望西南角楼下巡铺',165,
+  passage('崇明西巷','崇明门（新门）在朱雀门以西，入值房，望西南角楼下巡铺',165,
     [[-1100,555],chong.point(0,11.44)],stairs(chong,true),between(chong,post(chong,1)),
     stairs(post(chong,1)).reverse()),
   corner(1,3,'崇明转角','崇明门西铺绕西南角，登警钟亭回望城内',165),
