@@ -1,7 +1,7 @@
 import {atlasCategories,categoryOf,toggleCategory} from './atlasCategories.js'
 import {atlasCamera,mapGestures} from './atlasCamera.js'
 import {landmark,finishChart} from './atlasArt.js'
-import {channels,circuit,inner,palace} from '../capital/plan.js'
+import {channels,circuit,inner,palace,portals} from '../capital/plan.js'
 
 // Show the major gates and waterways first. As streets separate, smaller
 // destinations can claim space without changing the geographic anchors.
@@ -20,6 +20,25 @@ export function atlasView({paper,core,world,detail,state,destinations,go,preview
   let tracking=false,inspecting=null,width,height,ratio,frame=0,timer,patch,opened=false
   let selected=new Set(atlasCategories)
   const action=()=>tracking?'追踪':'传送'
+  // 大舆图以主门为锚，传送、追踪和里程沿用门外观景点。
+  const gateMarks=new Map()
+  for(const p of portals){
+    if(!p.water&&(p.name==='南薰门'||p.name==='顺天门'))gateMarks.set(p.name,p)
+  }
+  const stopDescription=d=>gateMarks.has(d.name)?d.desc+'（门外观景点）':d.desc
+  const gateStatus=document.createElement('span')
+  gateStatus.setAttribute('role','status')
+  const bearings=['北','东北','东','东南','南','西南','西','西北']
+  let gateReading=''
+  function gateOffset(name,east,north){
+    const metres=Math.hypot(east,north)
+    if(metres>100)return ''
+    if(metres<1)return name+' · 距主门不足1米'
+    const direction=Math.abs(east)<.5?(north>0?'正北':'正南'):
+      Math.abs(north)<.5?(east>0?'正东':'正西'):
+      bearings[(Math.round(Math.atan2(east,north)*4/Math.PI)+8)%8]
+    return name+' · 主门在'+direction+'约'+Math.round(metres)+'米处'
+  }
   const legend=document.createElement('div')
   legend.className='chartLegend'
   legend.setAttribute('role','group')
@@ -56,7 +75,7 @@ export function atlasView({paper,core,world,detail,state,destinations,go,preview
       block.label=group.name
       for(const i of group.places){
         const d=destinations[i]
-        block.append(new Option(d.name+' · '+d.desc,String(i)))
+        block.append(new Option(d.name+' · '+stopDescription(d),String(i)))
       }
       picker.append(block)
     }
@@ -65,7 +84,12 @@ export function atlasView({paper,core,world,detail,state,destinations,go,preview
   function describe(i){
     inspecting=i
     const d=destinations[i],p=state.p
-    readout.textContent=d?d.name+'　·　'+d.desc+'　　'+Math.round(Math.hypot(p.x-d.x,p.z-d.z))+' 米':
+    if(!d&&opened&&gateReading){
+      if(gateStatus.parentNode!==readout)readout.replaceChildren(gateStatus,'　·　菱形标主门，选点指向门外观景处')
+      if(gateStatus.textContent!==gateReading)gateStatus.textContent=gateReading
+      return
+    }
+    readout.textContent=d?d.name+'　·　'+stopDescription(d)+'　　'+Math.round(Math.hypot(p.x-d.x,p.z-d.z))+' 米':
       matchMedia('(pointer:coarse)').matches?'单指拖动　双指缩放':'拖动平移　·　滚轮缩放'
   }
   function choose(i){
@@ -118,6 +142,7 @@ export function atlasView({paper,core,world,detail,state,destinations,go,preview
     })
   }
   function labels(){
+    gateReading=''
     const [px,py]=camera.project(state.p.x,state.p.z)
     pin.hidden=px<0||py<0||px>width||py>height
     pin.style.left=px+'px';pin.style.top=py+'px'
@@ -131,7 +156,8 @@ export function atlasView({paper,core,world,detail,state,destinations,go,preview
     const filtered=selected.size!==atlasCategories.length
     for(const i of order){
       const d=destinations[i],spot=spots[i]
-      const [ax,ay]=camera.project(d.x,d.z)
+      const gate=gateMarks.get(d.name),anchor=gate??d
+      const [ax,ay]=camera.project(anchor.x,anchor.z)
       const hw=Math.max(25,d.name.length*font*.55)+6,hh=small?26:35
       let pos
       const visible=filtered?selected.has(categoryOf.get(i)):major.includes(i)||camera.scale>=(districts.includes(i) ? .12 : 3.6)||Math.hypot(ax-px,ay-py)<50
@@ -159,6 +185,9 @@ export function atlasView({paper,core,world,detail,state,destinations,go,preview
       ctx.strokeStyle=categoryOf.get(i).color+'b0';ctx.lineWidth=1;ctx.stroke()
       ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.PI/4)
       ctx.fillStyle=categoryOf.get(i).color;ctx.fillRect(-3.5,-3.5,7,7);ctx.restore()
+      if(gate&&!gateReading&&!pin.hidden&&camera.scale>=.65){
+        gateReading=gateOffset(d.name,(ax-px)/camera.scale,(py-ay)/camera.scale)
+      }
     }
     if(inspecting===null){
       if(!selected.size)readout.textContent='地标已隐藏　·　点选类别显示'
