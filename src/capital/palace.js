@@ -22,6 +22,7 @@ import {localHalls as halls,localGates as courtGates,garden,galleries,towers,pro
 const red=0x953421,ox=0x68291e,ink=0x392622,green=0x325950,blue=0x477375
 const gold=0xb08950,stone=0xc3b69f,ash=0x897d70,cream=0xdfcea9
 const {PI,abs,sin,cos}=Math
+const xuandePavilion={offset:18,z:-99.25,cap:6}
 
 // Each court assembly has a local front. All collision is transformed with it.
 export function buildPalace(context){
@@ -48,6 +49,40 @@ export function buildPalace(context){
   mountPassages(props,materials,context.obstacle)
   if(props!==root)for(const o of props.children.slice(start))o.position.z+=courtOffset
   for(const b of structures)context.structures.push({...b,z:b.z+courtOffset})
+  // Install one pair after either the archived or live court has been built.
+  pavilionTrestles(root,materials,context.obstacle)
+}
+
+// The short runs, fork joints and dimensions are game interpretations.
+// Only the inner shoulder beside each south stair receives a trestle.
+function pavilionTrestles(root,materials,obstacle){
+  const {offset,z,cap}=xuandePavilion
+  const span=1.44,foot=.68
+  const lacquer=0xb33b25,shade=0x842d1e,iron=0x493b31,wear=0xc35e38
+  const m=meshWriter(materials)
+  m.box(0,.83,0,span-.08,.16,.14,lacquer)
+  m.box(0,.919,0,span-.106,.021,.116,wear)
+  m.box(0,.376,0,span-.24,.09,.094,shade)
+  for(const side of [-1,1]){
+    const x=side*(span/2-.18)
+    m.box(side*(span/2-.024),.83,0,.048,.178,.158,iron)
+    m.box(x,.064,0,.212,.128,foot,shade)
+    // A transverse bearer seats the lower tie between the splayed legs.
+    m.box(x,.31,0,.15,.08,.446,shade)
+    for(const t of [-1,1]){
+      const u=x+side*t*.049
+      m.beam([u,.105,t*.27],[u,1.09,-t*.15],.099,.1,lacquer,'wood',true)
+      m.box(u,.14,t*.255,.109,.065,.119,iron)
+    }
+    m.box(x,.72,0,.23,.08,.16,iron)
+  }
+  // Align the inner end with the coping and set the feet south of it.
+  const center=offset-(cap-span)/2,front=z+(cap+foot)/2
+  const rail=m.finish('阙亭·台下朱红杈子')
+  for(const s of [-1,1]){
+    place(root,rail.clone(),s*center,0,front).name=(s<0?'西':'东')+rail.name
+    obstacle(s*center,front+courtOffset,span,foot,1.11)
+  }
 }
 
 function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structures,low,palace}){
@@ -430,9 +465,10 @@ function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structu
   // The two gate-side pavilions return towards the city, flanking the
   // five unobstructed passages. Each door is depicted folded open.
   for(const s of [-1,1]){
-    const q=frame(18*s,-99.25)
+    const {offset,z,cap}=xuandePavilion
+    const q=frame(offset*s,z)
     q.m.box(0,1.1,0,5.7,2.2,5.7,ash,'stone')
-    q.m.box(0,2.2,0,6,.23,6,stone,'stone')
+    q.m.box(0,2.2,0,cap,.23,cap,stone,'stone')
     for(let f=0;f<4;f++){
       q.m.face(f)
       for(const u of [-2.4,-.8,.8])post(q.m,u,2.4,2.3,6.74,.154,true)
