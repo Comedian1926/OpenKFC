@@ -5,6 +5,7 @@ import {silkLamp} from '../architecture/silkLamp.js'
 import {colonnade,platform} from './forecourt.js'
 import {gardenHall} from './royalGarden.js'
 import {lakeBridges,lakeLots,lakeRows,spanLevel} from './jinmingPlan.js'
+import {islandRails} from './lakeCourt.js'
 
 const red=0x8d3322,elm=0x895334,ink=0x4c2d1e,pine=0x36605b,bronze=0xba9253
 const stone=0xb3a795,ash=0x82796e,old=0x706455,sides=[-1,1]
@@ -451,6 +452,75 @@ function boathouse(m,n,block){
   block(0,0,2*roof.hw,2*roof.hd,eave+roof.rise,eave-.31,roof)
 }
 
+// 四岸石砌据题给记载。砌层、石长和削棱尺度均为游戏推演。
+// 方区取 lakeCourt 的旧岛预留范围，南侧收口取现有栏杆内端。
+function islandStoneFacing(materials){
+  const half=10,back=half-.022
+  const beds=[-.08,-.39,-.84,-1.31]
+  const tones=[
+    [0xd8ccb3,0xbcb49f,0xcfc4ae,0xb1ad9f,0xc7bba3],
+    [0xbdb7a4,0x98998c,0xafa995,0x8e9289,0xa6a08f],
+    [0x909487,0x69746e,0x7d8479,0x606d6b,0x767d74]
+  ]
+  // 贴面共用原石材的纹理。深度偏移只属于这组临水石面。
+  const facing=materials.stone.clone()
+  facing.name='金明池·水心殿岸石'
+  facing.vertexColors=true
+  facing.polygonOffset=true
+  facing.polygonOffsetFactor=-.75
+  facing.polygonOffsetUnits=-2
+  const m=meshWriter({stone:facing})
+
+  function ashlar(l,r,low,high,tint){
+    const left=l===-half,right=r===half
+    const u=left?-half:l+.057,v=right?half:r-.057
+    const rearL=left?-back:l,rearR=right?back:r
+    // 石面留在方区边线上，四道斜棱向内退至缝底。
+    // 转角两片在同一条斜接线上相交，角部不切竖缝。
+    const a=[u,low+.058,half],b=[v,low+.058,half]
+    const c=[v,high-.044,half],d=[u,high-.044,half]
+    const e=[rearL,low,back],f=[rearR,low,back]
+    const g=[rearR,high,back],h=[rearL,high,back]
+    function surface(p,q,s,t,shade=1){
+      const uv=[p,q,s,t].flatMap(([x,y])=>[x*.48,y])
+      m.quad('stone',tint,p,q,s,t,uv,shade)
+    }
+    surface(a,b,c,d)
+    surface(e,f,b,a,.42)
+    surface(d,c,g,h,1.09)
+    if(!left)surface(e,a,d,h,.62)
+    if(!right)surface(b,f,g,c,.51)
+  }
+
+  islandRails(0,0,(x,z,w,d)=>{
+    const side=d>w?(x>0?1:3):(z>0?0:2)
+    const start=side===0&&x>0?x-w/2:-half
+    const end=side===0&&x<0?x+w/2:half
+    m.face(side)
+    for(let row=0;row<tones.length;row++){
+      // 相邻岸面及上下两层交替使用长、短角石。
+      // 整面先排缝，再按桥口截断，保持两段南岸的砌层一致。
+      const count=9+(side+row)%2,cuts=[-half]
+      for(let j=0;j<=count;j++){
+        const shift=j===0||j===count?0:.115*Math.sin(2.41*j+1.37*side+3.6*row)
+        cuts.push((j-count/2)*1.84+shift)
+      }
+      cuts.push(half)
+      for(let j=1;j<cuts.length;j++){
+        const l=Math.max(start,cuts[j-1]),r=Math.min(end,cuts[j])
+        if(r<=l)continue
+        const corner=l===-half||r===half
+        const tone=corner?0:1+(j+Math.floor(j/4)+2*side+row)%4
+        ashlar(l,r,beds[row+1],beds[row],tones[row][tone])
+      }
+    }
+  })
+  const group=m.finish('jinming/水心殿临水石岸')
+  // 原台体继续承担投影和通行，岸石只接收场景光影。
+  for(const mesh of group.children)mesh.castShadow=false
+  return group
+}
+
 export function buildJinming(root,props,materials,solid){
   // 桥轴接路从 z=6 起，沿岸游路中线在 z=9，柱础止于 z=7.4。
   const gate={id:'jinming/仙桥南棂星门',use:'lingxing',x:-4000,z:7.15}
@@ -484,4 +554,6 @@ export function buildJinming(root,props,materials,solid){
     place(root,m.finish(o.id),o.x,0,o.z)
     place(props,n.finish(o.id+'·彩檐'),o.x,0,o.z)
   }
+  // 旧岛与仙桥共轴，岛心沿用 lakeCourt 和 twinBridgeWalk 的位置。
+  place(root,islandStoneFacing(materials),gate.x,0,-28)
 }
