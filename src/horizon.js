@@ -1,3 +1,4 @@
+import {wardShadowLayer} from './capital/wardShadows.js'
 import {clay,newFronts} from './capital/marketStudy.js'
 import {courtBlend} from './capital/stoneMarketPlan.js'
 import {sunCoverage,sunDistance} from './lighting/sunCoverage.js'
@@ -168,6 +169,7 @@ export function createHorizon(scene,renderer,water,low,weather=weatherState()){
   // casters (roofs, carved wood and streamed houses) in the shared atlas
   // even though the reflected camera uses a simplified shoreline on layer 2.
   if(renderer.isWebGPURenderer)sun.shadow.camera.layers.enable(1)
+  sun.shadow.camera.layers.enable(wardShadowLayer)
   sun.shadow.mapSize.setScalar(low?2048:4096)
   Object.assign(sun.shadow.camera,sunCoverage)
   sun.shadow.camera.updateProjectionMatrix()

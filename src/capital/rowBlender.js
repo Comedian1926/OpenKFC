@@ -18,7 +18,7 @@ export function rowClay(){
 }
 
 export async function loadRowBlender(){
-  const response=await fetch(new URL('./row-blender.bin',import.meta.url))
+  const response=await fetch(new URL('./p0-assets/row.bin',import.meta.url))
   if(!response.ok)throw Error('Sample street archive '+response.status)
   return readRowBlender(await expand(response))
 }

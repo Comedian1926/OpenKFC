@@ -328,6 +328,12 @@ export function cityPass(renderer,scene,camera,city,low,weather,probes,light,ant
     const wardReceiver=source.userData.wardSurface||source.userData.landPlan||
       source.userData.courtFinish==='stone'||source.userData.courtFinish==='wood'||source.userData.courtStone
     const rain=wardReceiver?shelteredWet:wet
+    if(!clay&&source.userData.wardTiles){
+      // Roof courses have UVs offset by whole repeats. Other faces
+      // keep their baked colour and zero UVs within the same draw.
+      const tile=texture(source.userData.wardTiles,uv()).rgb
+      m.colorNode=mix(vec3(1),tile.mul(1.45),smoothstep(0,1,uv().x))
+    }
     if(!clay&&source.userData.landPlan){
       // Farm height contributes to the perturbed normal. Sampling that
       // normal for rain inside arable's conditional would emit the normal

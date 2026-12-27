@@ -1,3 +1,4 @@
+import {wardShadows} from './wardShadows.js'
 import {farTrim} from './rowHousesArt.js'
 import {lampLineKits} from './rowLights.js'
 import {goodsKits} from './rowGoods.js'
@@ -23,6 +24,11 @@ import {yardDetails} from './livedYards.js'
 import {wardPrep} from './wardPrep.js'
 import {setShopWindow} from '../gpu/shopWindow.js'
 import {shopRise} from './tradeLoft.js'
+import {neighborhoods as createNeighborhoods} from './neighborhoods.js'
+import {courtDetails as createCourtDetails} from './courtDetails.js'
+import {shopDetails as createShopDetails} from './shopDetails.js'
+import {terraceDetails} from './terraceDetails.js'
+import {streetDetails} from './streetDetails.js'
 import {homeCourtKits} from './homeCourtsArt.js'
 import {lanePorchKits} from './lanePorches.js'
 import {homeRangeKits} from './homeRangesArt.js'
@@ -228,7 +234,7 @@ export function wallDetail(r,y,roof,detail){
   return r<detail&&Math.hypot(r,Math.max(0,y-roof.eave))<detail
 }
 
-export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,marketShops=[],brick,architecture,plants,low,fast=false,skylinePages,copse,yardGates,multiDraw=false}){
+export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,streetWorker,marketShops=[],brick,architecture,plants,low,fast=false,skylinePages,copse,yardGates,multiDraw=false}){
   const pages=pageCache(160,workshops?.at),root=new T.Group(),transform=new T.Object3D()
   root.name='东京里坊分区'
   scene.add(root)
@@ -321,7 +327,8 @@ export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,ma
   }]))
   const westHome=cornerKits(architecture.materials,roofs[15].eave,batch)
   const garrison=garrisonKits(architecture.materials,batch)
-  const courts=homeCourtKits(architecture.materials,batch,homes,plants,rowWash,rowBlender,workshops)
+  const details=streetDetails(streetWorker,low)
+  const courts=homeCourtKits(architecture.materials,batch,homes,plants,rowWash,rowBlender,workshops,details)
   const lightLine=lampLineKits(architecture.materials,batch)
   const dressGoods=goodsKits({...architecture.materials,wash:rowWash},batch,contactAt,shadows)
   const ranges=homeRangeKits(architecture.materials,batch,homes)
@@ -411,9 +418,19 @@ export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,ma
     for(const [mesh] of parts)candidates.push(mesh)
   const rowAt=shopRowKits(architecture.materials,batch,candidates)
   const rangeAt=shopRangeKits(architecture.materials,batch,shops,candidates)
+  const updateShadows=wardShadows(scene)
+  // Reuse the city's tile atlas on sloping faces in the painted stream.
+  function detailBatch(model,capacity,_shadow,...args){
+    model.material.userData.wardTiles=architecture.materials.tiles.map
+    return batch(model,capacity,false,...args)
+  }
+  const terraces=terraceDetails(detailBatch,streetWorker,low)
+  const neighborhoods=createNeighborhoods(detailBatch,streetWorker,low)
+  const courtDetails=createCourtDetails(detailBatch,streetWorker,low)
+  const shopDetails=createShopDetails(detailBatch,streetWorker,low)
   // Streaming changes instance buffers, never the parent mesh transforms.
   fixedLayout(root,true)
-  const packed=multiDraw?packWards(root,candidates):null
+  const packed=multiDraw?packWards(root,candidates.filter(mesh=>!details.dynamic.has(mesh))):null
   const wash=new T.Color(),timberTint=new T.Color()
   const tint=new T.Color()
   // Keep all fitted parts at the foundation's height even when the
@@ -475,7 +492,12 @@ export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,ma
     const restock=change&&flowerStalls&&(plantSeason==='winter'||year.key==='winter')
     if(change)plantSeason=year.key
     const cold=plantSeason==='winter'
-    const selected=select(p,zoom,camera,opening)||
+    const terraceChange=terraces.update(p,zoom)
+    const neighborhoodChange=neighborhoods.update(p,zoom)
+    const courtChange=courtDetails.update(p,zoom)
+    const shopChange=shopDetails.update(p,zoom)
+    const refreshed=details.update(p,zoom)||terraceChange||shopChange||courtChange||neighborhoodChange
+    const selected=select(p,zoom,camera,opening)||refreshed||
       restock||(change&&((Math.abs(p.x+4040)<427&&Math.abs(p.z+28)<207)||nearMarsh(p)))
     if(selected||cropRevision!==year.revision){
       harvest(p,view)
@@ -492,6 +514,11 @@ export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,ma
     // detached multi-draw sources. New batches and mirrors start empty.
     for(const mesh of nonempty)mesh.count=0
     nonempty.length=0
+    updateShadows(p)
+    terraces.stamp(p,zoom)
+    shopDetails.stamp(p,zoom)
+    courtDetails.stamp(p,zoom)
+    neighborhoods.stamp(p,zoom)
     // At pedestrian height the second row is hidden by the shopfronts.
     // Keep the skyline beyond the instanced street and restore full range above the roofs.
     const street=p.y<10&&onMarket(p.x,p.z,12)
@@ -676,7 +703,8 @@ export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,ma
             const middle=walkout?.sample&&r>(low?24:38)*Math.min(zoom,1.6)
             const facade=middle?walkout.mid:rowShop?.near??walkout?.near??close[model]
             place(nearWall?facade:proxy,tint,wash)
-            if(home&&nearWall&&!walkout?.front&&!walkout?.row)lanePorches(lots,lot,place,tint)
+            if(home&&nearWall&&!walkout?.front&&!walkout?.row&&!terraces.replaced(lot)&&!neighborhoods.replaced(lot))
+              lanePorches(lots,lot,place,tint,terraces.planned(lot)||neighborhoods.planned(lot))
             if(mirrored)reflect(proxy,wash)
             if(home&&nearWall&&r<(low?21:35)*Math.min(zoom,1.53)){
               const [c,s]=facing(lot)
@@ -954,5 +982,5 @@ export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,ma
     for(const m of all)if(m.visible&&m.name.startsWith(prefix))n++
     return n
   }
-  return {update,pages,year,contacts:pages.contacts,interior:shopInteriors(fitted,rangeAt,!!rowBlender,workshops?.at),at:pages.at,moored:pages.moored,field,visibleCount,packed,preparation:prep.stats}
+  return {update,pages,year,details,terraces,shopDetails,courtDetails,neighborhoods,contacts:pages.contacts,interior:shopInteriors(fitted,rangeAt,!!rowBlender,workshops?.at),at:pages.at,moored:pages.moored,field,visibleCount,packed,preparation:prep.stats}
 }

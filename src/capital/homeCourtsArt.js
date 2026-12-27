@@ -157,7 +157,7 @@ export function rowScreens(art,plan,form,ceiling){
   return m.finish('内间·'+plan.id)
 }
 
-export function homeCourtKits(art,batch,homes,plants,rowWash=washMaterial('row'),rowBlender,workshops){
+export function homeCourtKits(art,batch,homes,plants,rowWash=washMaterial('row'),rowBlender,workshops,streetPool){
   const [bark,crown]=plants.tree('willow',1,3).children
   const yardArt={...art,yardBark:bark.material,yardCrown:crown.material}
   // These houses already carry their lattice in relief. Use the existing
@@ -229,8 +229,12 @@ export function homeCourtKits(art,batch,homes,plants,rowWash=washMaterial('row')
           const walls=ordinary[shellKey]??=batch(streetModel(streetArt,p,false,{roof:spec.models.roof,workshop:craft}),1,false)
           const shared={row:true,sample:spec,lamps:p.lamps,cover:levels.cover,
             far:walls.concat(batch(levels.crest,1,false))}
+          const parts=levels.near.children.slice()
           const {near,mid,winter}=streetBatches(levels,batch,interior)
-          sample.set(spec,{...shared,near,mid,winter:winter&&{...shared,...winter}})
+          const front={...shared,near,mid,winter:winter&&{...shared,...winter}}
+          streetPool?.register(craft||'row',craft?workshops.key(spec):spec.name,
+            spec.x/100,spec.z/100,streetArt,parts,front)
+          sample.set(spec,front)
         }
         return {row:true,lamps:p.lamps,near:near.concat(interior),far}
       }))
@@ -244,7 +248,9 @@ export function homeCourtKits(art,batch,homes,plants,rowWash=washMaterial('row')
   }
   lookup.courts=(workshops?.courts??[]).map(site=>{
     const {near,mid}=streetLevels(workshops.get(site,streetArt))
-    return {...site,near:batch(near,1,true),mid:batch(mid,1,true)}
+    const yard={...site,near:batch(near,1,true),mid:batch(mid,1,true)}
+    streetPool?.register(site.area,workshops.key(site),site.x,site.z,streetArt,near.children,yard)
+    return yard
   })
   return lookup
 }

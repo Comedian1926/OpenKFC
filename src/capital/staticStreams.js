@@ -13,11 +13,11 @@ function eligible(a){
     !a.isInstancedBufferAttribute&&a.array instanceof Float32Array
 }
 
-function narrow(geometry,name,signed){
+function narrow(geometry,name,signed,bytes=false){
   const a=geometry.attributes[name]
   if(!eligible(a))return
-  const src=a.array,scale=signed?32767:65535,min=signed?-1:0
-  const dst=signed?new Int16Array(src.length):new Uint16Array(src.length)
+  const src=a.array,scale=bytes?127:signed?32767:65535,min=signed?-1:0
+  const dst=bytes?new Int8Array(src.length):signed?new Int16Array(src.length):new Uint16Array(src.length)
   for(let i=0;i<src.length;i++){
     const v=src[i]
     // Preserve emissive tints and non-colour data encoded outside [0,1].
@@ -64,7 +64,12 @@ export function finishCityStreams(root){
     if(!o.isMesh||o.isSkinnedMesh||o.morphTargetInfluences||!g||seen.has(g.attributes)||
       !eligible(g.attributes.position)||g.attributes.position.count<64)return
     seen.add(g.attributes)
-    compactStatic(g)
+    // Only the matte ward kits opt in. Keep the original precision of
+    // colour gradients, UVs, emissives, and glossy surfaces elsewhere.
+    if(o.userData.wardSnorm8===true){
+      narrow(g,'normal',true,true)
+      narrow(g,'color',false)
+    }else compactStatic(g)
     exactUV(g)
   })
 }

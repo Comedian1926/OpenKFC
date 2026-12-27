@@ -217,7 +217,7 @@ async function start(){
   let current=await packs.core
   delete packs.core
   let hits=0
-  const archive={landmarks,rowBlender,workshops,tingyu,inlay:earlyInlay,marketShops:await marketShops,crowns:await crowns,get(key,materials){
+  const archive={landmarks,rowBlender,workshops,streetWorker:decode,tingyu,inlay:earlyInlay,marketShops:await marketShops,crowns:await crowns,get(key,materials){
     const group=current?.get(key,materials)
     if(group)hits++
     return group
@@ -482,6 +482,11 @@ async function start(){
     if(e.persisted)return
     fauna.dispose()
     city.workshops.dispose()
+    city.districts.details.dispose()
+    city.districts.terraces.dispose()
+    city.districts.shopDetails.dispose()
+    city.districts.courtDetails.dispose()
+    city.districts.neighborhoods.dispose()
     landmarks.dispose()
     for(const group of groups150)group.dispose()
     passengers?.dispose()

@@ -22,12 +22,20 @@ export function lanePorchKits(art,batch,search=globalThis.location?.search){
   if(new URLSearchParams(search).get('lanePorches')==='0')return ()=>{}
   const kits=new Map(),pages=new WeakMap()
   for(const type of laneTypes)
-    kits.set(type,porchNames.map((_,style)=>batch(lanePorchModel(art,type,style),64,true)))
-  return (lots,lot,place,tint)=>{
+    kits.set(type,porchNames.map((_,style)=>{
+      const model=lanePorchModel(art,type,style)
+      // A temporary frame must not leave a second, stale shadow in the
+      // cached sun pass. Reuse the same vertices and material on both paths.
+      return {fixed:batch(model,64,true),temporary:batch(model,1,false,false)}
+    }))
+  return (lots,lot,place,tint,temporary=false)=>{
     if(lot.group!=='terrace'||!kits.has(lot.type))return
     let row=pages.get(lots)
     if(!row)pages.set(lots,row=lanePorchPage(lots))
     const style=row.get(lot)
-    if(style!==undefined)place(kits.get(lot.type)[style],tint)
+    if(style!==undefined){
+      const frame=kits.get(lot.type)[style]
+      place(temporary?frame.temporary:frame.fixed,tint)
+    }
   }
 }

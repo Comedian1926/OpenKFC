@@ -86,10 +86,11 @@ function lashing(root,x,y,z,radius){
   beam(root,rope,v(x+radius,y,z),v(x+radius,y+.185,z),.026)
 }
 
-export function makeBridge(root,bridge,kit,lantern){
+export function makeBridge(root,bridge,kit,lantern,stoneSpans=false){
   const first=root.children.length
   const {x,width:w,run:r}=bridge
   const zhou=x===0&&bridge.z===0
+  const custom=zhou&&stoneSpans
   const rich=x===0||bridge.name==='东埠桥'
   const masonry=x===-82||bridge.name==='金梁桥'
   const pickets=x===82||bridge.name==='东埠桥'
@@ -124,7 +125,7 @@ export function makeBridge(root,bridge,kit,lantern){
   for(const s of [-1,1]){
     const u=x+s*(w*.5-.11)
     if(zhou)zhouRail(root,kit.brick,u,s,r,h)
-    const levels=zhou?[-.48]:rich?[-.48,.105,.43,.96]:[-.48,.37,.93]
+    const levels=custom?[]:zhou?[-.48]:rich?[-.48,.105,.43,.96]:[-.48,.37,.93]
     for(const y of levels){
       for(let i=0;i<24;i++){
         const a=(i/12-1)*r,b=((i+1)/12-1)*r
@@ -169,9 +170,8 @@ export function makeBridge(root,bridge,kit,lantern){
     }
     for(let i=-12;i<=12;i++){
       const z=r*i/12,y=h(z)
-      // Retain the timber connection below the original paving.
-      if(zhou)box(root,timber,u,y-.28,z,.2,.24,.2)
-      else standardBay(i,z,y)
+      if(!zhou)standardBay(i,z,y)
+      else if(!custom)box(root,timber,u,y-.28,z,.2,.24,.2)
       if(i%6===0&&rich){
         const p=u+s*.12
         box(root,timber,p,y+2,z,.153,4.3,.153)
@@ -196,6 +196,7 @@ export function makeBridge(root,bridge,kit,lantern){
         }
       }
     }
+    if(custom)continue
     // Interlocking bow timbers span the water without intermediate piers.
     for(let k=-5;k<5;k++){
       const z0=r*k/5,z1=r*(k+1)/5,z2=r*(k+2)/5
@@ -348,7 +349,7 @@ export function makeBoat(kit,market,large,variant,mooring,underway=false){
   return combine(model,kit.boatPalette)
 }
 
-export function river(scene,root,kit,market,low,materials,junk,customBridge=false){
+export function river(scene,root,kit,market,low,materials,junk,customBridge=false,stoneSpans=false){
   const ferryLights=customBridge?wovenLights:bridgeLights
   const water=HarbourWater.create(T,Reflector,{size:365,segments:low?406:692,level:-1.09,
     mirrorWidth:low?512:1024,mirrorHeight:low?288:576})
@@ -411,7 +412,7 @@ export function river(scene,root,kit,market,low,materials,junk,customBridge=fals
   freightLanding(root,decking,pileWood,iron)
   const paving=canalMaterials(materials)
   const bridgeKit={brick:paving.stone,plank:paving.wood,carving:kit.carving}
-  for(const b of bridges)if(b!==rainbow)makeBridge(b.z?place(root,new T.Group(),0,0,b.z):root,b,bridgeKit,market.lantern)
+  for(const b of bridges)if(b!==rainbow)makeBridge(b.z?place(root,new T.Group(),0,0,b.z):root,b,bridgeKit,market.lantern,stoneSpans)
   for(const s of [-1,1]){
     finishBankWall(slab(root,kit.brick,0,-1.22,s*(BANK+.4),280,2.34,.8,5))
     bianRail(root,paving.stone,bridges,s)

@@ -1,0 +1,6 @@
+{
+  "chuigong": {"title":"垂拱殿槛窗","pivot":[-94,-1780],"slot":"imperial_wood","near":40,"mid":88,"far":152,"height":8},
+  "zichen": {"title":"紫宸殿朝仪","pivot":[-14,-1780],"slot":"imperial_wood","near":44,"mid":94,"far":162,"height":10},
+  "shops": {"title":"御街横市","pivot":[18,-237.5],"slot":"tavern_wood","near":37,"mid":78,"far":130,"height":13},
+  "night": {"title":"州桥夜市","pivot":[28,23.25],"slot":"temple_wood","near":20,"mid":36,"far":48,"height":4}
+}

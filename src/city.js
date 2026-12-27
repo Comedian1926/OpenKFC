@@ -143,6 +143,7 @@ import {laneBays} from './architecture/laneBays.js'
 import {rooflines,lanternRoof} from './architecture/rooflines.js'
 import {roofLevels,riverView} from './quality.js'
 import {buildLandmarks} from './architecture/landmarks.js'
+import second from './landmarks/second.json' with {type:'json'}
 import {closing} from './architecture/closing.js'
 import {eastSluice} from './capital/eastSluice.js'
 import {harvest} from './market/harvest.js'
@@ -358,8 +359,14 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
     box(town,brown,x-.64*Math.cos(angle),y/2,z+.64*Math.sin(angle),.08,y+.45,.08)
   }
   yield '汴河与州桥'
+  // Visual inserts only. The old deck, colonnade and hall own all contacts.
+  const stoneSpans=archive?.landmarks?.place('zhou',scene,obstacle,0,0,0)
+  archive?.landmarks?.place('street',scene,obstacle,-5.44,0,-410)
+  archive?.landmarks?.place('palace',scene,obstacle,-94,0,-1610)
+  for(const [id,{pivot:[x,z]}] of Object.entries(second))
+    archive?.landmarks?.place(id,scene,obstacle,x,0,z)
   const waters=river(scene,town,kit,market,low,architecture.materials,song?.get('chinese-junk-ship').scene,
-    !!archive?.landmarks?.status('rainbow'))
+    !!archive?.landmarks?.status('rainbow'),stoneSpans)
   weatherStone(kit.road,waters.water)
   const paving=[]
   const cullRoad=pave(scene,kit.road,paving)
@@ -687,7 +694,7 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
   const shutters=closing(scene,structures,architecture.materials)
   const sluice=eastSluice(scene,architecture.materials,solid)
   yield '远景与街巷'
-  const districts=streamWards({scene,fixtures,bendTrees,rowBlender:archive?.rowBlender,workshops:archive?.workshops,marketShops:archive?.marketShops,brick:kit.brick,copse,architecture,plants,low,fast,skylinePages,yardGates,multiDraw})
+  const districts=streamWards({scene,fixtures,bendTrees,rowBlender:archive?.rowBlender,workshops:archive?.workshops,streetWorker:archive?.streetWorker,marketShops:archive?.marketShops,brick:kit.brick,copse,architecture,plants,low,fast,skylinePages,yardGates,multiDraw})
   const cullMarket=stoneMarket(scene,kit.road,architecture.materials,solid,districts.pages)
   const riparian=canalGrove(scene,architecture.materials,plants,low,solid)
   const westShore=westRiparian(scene,architecture.materials,plants,low,solid)

@@ -112,25 +112,16 @@ export function workshopIndex(streets){
     courts.push(site)
   }
   return {at,sky,sites,courts,soil:workshopSoil(courts),
+    key(spec){
+      const street=sources.get(spec)
+      return (street.plans.get(spec)??street.courts.get(spec)).key
+    },
     get:(spec,art)=>sources.get(spec).get(spec,art)}
 }
 
 export async function loadWorkshops(){
-  const files={
-    paper:new URL('./ward-blender/paper.bin',import.meta.url),
-    pottery:new URL('./ward-blender/pottery.bin',import.meta.url),
-    wright:new URL('./ward-blender/wright.bin',import.meta.url),
-    grain:new URL('./ward-blender/grain.bin',import.meta.url),
-    lantern:new URL('./ward-blender/lantern.bin',import.meta.url),
-    herbs:new URL('./ward-blender/herbs.bin',import.meta.url),
-    grove:new URL('./ward-blender/grove.bin',import.meta.url),
-    keel:new URL('./ward-blender/keel.bin',import.meta.url),
-    tea:new URL('./ward-blender/tea.bin',import.meta.url),
-    catch:new URL('./ward-blender/catch.bin',import.meta.url),
-    bing:new URL('./ward-blender/bing.bin',import.meta.url),
-    feast:new URL('./ward-blender/feast.bin',import.meta.url)
-  }
-  const streets=await Promise.all(Object.entries(files).map(async([area,url])=>{
+  const streets=await Promise.all(Object.keys(wardStreetPlans).map(async area=>{
+    const url=new URL(`./p0-assets/${area}.bin`,import.meta.url)
     try{
       const response=await fetch(url)
       if(!response.ok)throw Error('HTTP '+response.status)
