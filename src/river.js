@@ -8,7 +8,7 @@ import {zhouRail} from './architecture/zhouRail.js'
 import {canalMaterials,deckWindow} from './architecture/canalMaterials.js'
 import {bianTraffic,grainCarrier} from './capital/bianTraffic.js'
 import {rainbow,berths} from './capital/bridgeMarket.js'
-import {bridgeLights} from './capital/wovenBridge.js'
+import {bridgeLights,wovenLights} from './capital/wovenBridge.js'
 import {swimWake} from './swimWake.js'
 import {waterRange} from './capital/waterSight.js'
 import {waterways} from './capital/terrain.js'
@@ -348,7 +348,8 @@ export function makeBoat(kit,market,large,variant,mooring,underway=false){
   return combine(model,kit.boatPalette)
 }
 
-export function river(scene,root,kit,market,low,materials,junk){
+export function river(scene,root,kit,market,low,materials,junk,customBridge=false){
+  const ferryLights=customBridge?wovenLights:bridgeLights
   const water=HarbourWater.create(T,Reflector,{size:365,segments:low?406:692,level:-1.09,
     mirrorWidth:low?512:1024,mirrorHeight:low?288:576})
   water.swimWake=swimWake()
@@ -531,7 +532,7 @@ export function river(scene,root,kit,market,low,materials,junk){
     water.setHulls(scull?[...hulls,scull]:hulls)
     const u=water.mesh.material.uniforms
     if(u.lampCount.value===8){
-      const emitters=atFerry?bridgeLights:centralLamps
+      const emitters=atFerry?ferryLights:centralLamps
       for(let i=0;i<6;i++)u.lamps.value[i].set(...emitters[i],.232)
       if(!scull||scull.userData.large){
         for(let i=6;i<8;i++)u.lamps.value[i].set(0,0,0,0)

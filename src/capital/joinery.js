@@ -1,3 +1,4 @@
+import {homeCourt} from './homeCourts.js'
 import {yardShop} from './yardPassage.js'
 import {openGallery} from './tradeGallery.js'
 import {yawOf,facing,flat} from './bearing.js'
@@ -201,7 +202,7 @@ export function openings(type,forms,visit){
 const placements=new WeakMap()
 export function frontagePlan(lot,forms){
   // The oven has a bespoke one-storey front and no upper rails.
-  if(lot.house==='oven')return []
+  if(lot.roof?.rowStyle!==undefined||lot.house==='oven'||lot.type===5&&homeCourt(lot,forms[5])?.elevation)return []
   if(placements.has(lot))return placements.get(lot)
   const [w,d,f]=forms[lot.type],{hood,rail,sash,shutter}=craftAt(lot)
   const list=[]
@@ -263,6 +264,11 @@ export function joineryKits(art,forms,batch){
   const screens=kit(3,(a,i)=>gallery(a,i,true),96)
   const sashes=kit(3,casement,512)
   return function dress(lot,dist,low,t,place,tint){
+    // A row house already carries its own joinery. Its current transform
+    // includes the setback, while lot.x and lot.z are the original parcel.
+    // An empty dress pass must not move the attic, eaves or contact shadow.
+    const mounts=frontagePlan(lot,forms)
+    if(!mounts.length)return
     const {x,z}=lot
     // A short lateral offset along a bay rotates with the building, not the camera.
     function mount(turn,u,y,v,sx=1,sy=1){
@@ -272,7 +278,7 @@ export function joineryKits(art,forms,batch){
       t.scale.set(sx,sy,1)
       t.updateMatrix()
     }
-    for(const {part,face,x:u,y,z:v,w,h,id} of frontagePlan(lot,forms)){
+    for(const {part,face,x:u,y,z:v,w,h,id} of mounts){
       if(part==='sash'&&dist>=(low?19:32))continue
       mount(face,u,y,v,w,h)
       if(part==='rail'){

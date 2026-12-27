@@ -149,7 +149,7 @@ export function fin(m,solid,host){
 
 // Gather the silk between the exposed south purlins, not on the
 // windows. Anchor the two edges of each scallop to the same timber.
-export function gateSilk(m,{z}){
+export function gateSilk(m,{z},viewingBay=false){
   function swag(x,left,right,y,depth,drop){
     m.face(0,x,z)
     const point=(t,q)=>{
@@ -168,6 +168,9 @@ export function gateSilk(m,{z}){
   for(const [count,w,y,d,drop,lift] of [[8,29*.885,18.13,4.31,1.09,.8],[9,29,13.91,4.2,.87,.71]]){
     const h=u=>y+lift*(Math.abs(u)/(w/2+(count===8?1.915:1.46)))**4.5
     for(let j=0;j<count;j++){
+      // On the projecting viewing bay let the joinery show. Retain
+      // three central lengths below and the returns on the pavilion wings.
+      if(viewingBay&&(count===8||Math.abs(j-4)>1))continue
       const a=w*(j/count-.5),b=a+w/count
       swag(0,a,b,t=>h(a)*(1-t)+h(b)*t,d,drop)
     }

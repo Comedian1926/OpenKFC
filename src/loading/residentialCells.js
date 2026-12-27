@@ -59,7 +59,9 @@ export function residentialCells(data,start,pages,createWorker,limit=270,returnB
       const g=cell.meshes[i].geometry
       for(const [name,[,type,size]] of Object.entries(p.attrs))
         g.setAttribute(name,vertex(arrays[j++],type,size,p.count))
-      g.setIndex(new BufferAttribute(arrays[j++],1))
+      p.relocate?.(g.attributes.position)
+      const index=arrays[j++]
+      g.setIndex(new BufferAttribute(p.selectIndices?p.selectIndices(index):index,1))
     }
     cell.ready=true
     for(const mesh of cell.meshes){

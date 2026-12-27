@@ -156,7 +156,7 @@ export function publicContacts({name,levels,fit},x,z,roof,obstacle,dir=1,side=0)
   const add=side?(a,b,w,d,...rest)=>obstacle(x+side*b,z-side*a,d,w,...rest):
     (a,b,...rest)=>obstacle(x+dir*a,z+dir*b,...rest)
   const base=levels[0],last=levels.at(-1)
-  add(0,0,last.w,last.d,roof.eave+roof.rise,last.eave-.34,roof)
+  if(roof)add(0,0,last.w,last.d,roof.eave+roof.rise,last.eave-.34,roof)
   add(0,0,base.w+.515,base.d+.515,.24)
   add(0,base.d/2+.542,5.25,.52,.11)
   for(const [i,{floor:y,w,d,flight}] of levels.entries()){

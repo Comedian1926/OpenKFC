@@ -3,7 +3,7 @@ import families from '../animals/addresses.json' with {type:'json'}
 import {inMoat} from './moatPlan.js'
 import {waterAnchor} from '../swimWake.js'
 import {nearbyRoads} from './course.js'
-import {rainbow,decks,landing,quayConflict} from './bridgeMarket.js'
+import {rainbow,decks,landing,quayConflict,bankWork} from './bridgeMarket.js'
 import {waters,contains,circuit,distance,nearWater,lake} from './plan.js'
 import {addressKey} from './trades.js'
 import {rng} from '../craft.js'
@@ -180,7 +180,7 @@ for(const belt of belts){
   const west=Math.hypot(belt.x-crossing.x,belt.z-crossing.z)<84
   if(!west&&Math.hypot(belt.x-rainbow.x,belt.z-rainbow.z)>215)continue
   belt.trees=belt.trees.filter(a=>!quayConflict(a.x,a.z)&&!ferryBasin(a.x,a.z))
-  belt.clumps=belt.clumps.filter(a=>!landing(a.x,a.z)&&!dredged(a.x,a.z)&&Math.abs(bankHeight(a.x,a.z)-a.y)<1e-6)
+  belt.clumps=belt.clumps.filter(a=>!landing(a.x,a.z)&&!bankWork(a.x,a.z)&&!dredged(a.x,a.z)&&Math.abs(bankHeight(a.x,a.z)-a.y)<1e-6)
 }
 export {depth}
 

@@ -1,3 +1,12 @@
+import {parasolHeight} from './rowProps.js'
+import {passageRoof,passageLevel,passageSoffit} from './rowPassages.js'
+import {awningLevel,awningWidth,basketShade} from './rowShades.js'
+import {streetBody} from './rowVolumes.js'
+import {sampleFront,frontContacts,hoodHeight,apronHeight} from './sampleStreet.js'
+import {streetHome,streetShell} from './rowHouses.js'
+import {rowPorch} from './rowPorches.js'
+import {lanePorch} from './lanePorchFrames.js'
+import {fittedShell} from './southwestRooms.js'
 import {homeCourt,courtStructure} from './homeCourts.js'
 import {homeRange,rangeStructure} from './homeRanges.js'
 import {facing} from './bearing.js'
@@ -38,10 +47,16 @@ export function homeStructure(type,[w,d,f],eave,box,detail){
   part(door+.821,a,b-.155,b,threshold,eave,plaster,'lime')
   part(door-.821,door+.821,b-.155,b,2.45,eave,plaster,'lime')
   part(-a,a,-b,b,eave-.116,eave,dark)
+  homeInside(type,[w,d,f],eave,box,detail)
+}
+
+// The stair flight, landings and exposed joists also serve fitted facades.
+export function homeInside(type,[w,d,f],eave,box,detail){
+  const a=w/2,b=d/2,door=homeEntry(type,w)
   const {edge,cut}=stairBay(w,d)
   for(let j=0;j<f-1;j++){
     const lo=threshold+j*rise,hi=lo+rise
-    part(-a,a,cut,b,hi-.205,hi,cedar)
+    box(0,(cut+b)/2,w,b-cut,hi,hi-.205,cedar)
     for(const s of signs){
       box(s*(a+edge)/2,(cut-b)/2,a-edge,b+cut,hi,hi-.205,cedar)
     }
@@ -136,6 +151,10 @@ export function homeStations(lot,form){
     if(type===3||type===21)stations.push(['chest',s*(a-1.64),y,-b+.98])
   }
   const plan=homeRange(lot)??homeCourt(lot,form)
+  if(plan?.elevation){
+    const {station,door}=plan.elevation
+    stations[0]=[station,door>0?-2.12:2.34,threshold,b-1.12]
+  }
   if(plan)for(const [kind,x,z,j] of plan.furniture)stations.push([kind,x,threshold+j*rise,z])
   return stations
 }
@@ -144,22 +163,118 @@ const supplyRoom={
   '熟藥':'chest','藥鋪':'chest','香藥':'chest','生藥':'chest','瓷器':'jars','竹器':'table',
   '糧斛':'scales','米行':'scales','綾羅':'loom','花絹':'loom','書畫':'study','紙畫':'study','筆墨':'study'
 }
-export const stationTops={scales:1.87,jars:1.21,bed:.89,oven:1.23,study:1.76,loom:2.18,chest:1.11,table:.84}
+export const stationTops={scales:1.87,jars:1.21,bed:.89,oven:1.23,study:1.76,loom:2.18,cane:1.88,chest:1.11,table:.84}
 
-export function homeContacts(lot,form){
-  const [c,s]=facing(lot),axis=[c,-s],lower=[],overhead=[]
-  const eave=lot.roof.tier?.eave??lot.roof.eave
+export function homeContacts(lot,form,hasFittings=true,workshop){
+  const [c,s]=facing(lot),axis=[c,-s],lower=[],overhead=[],body=streetBody(lot)
+  let canopies,trunk
+  const court=homeCourt(lot,form),street=court&&streetHome(lot,form)
+  const eave=street?.volume?.ceiling??lot.roof.tier?.eave??lot.roof.eave
   function box(x,z,w,d,h,min){
     const row=min<=threshold?lower:overhead
-    row.push({x:lot.x+c*x+s*z,z:lot.z-s*x+c*z,w:w/2,d:d/2,h,min,axis})
+    const part={x:body.x+c*x+s*z,z:body.z-s*x+c*z,w:w/2,d:d/2,h,min,axis}
+    row.push(part)
+    return part
   }
-  homeStructure(lot.type,form,eave,box)
+  if(street){
+    streetShell(street,threshold,box,true)
+    homeInside(lot.type,form,eave,box)
+  }else if(court?.elevation){
+    fittedShell(court,eave,threshold,box)
+    // Solid shutters and paper stop the camera as well as a jumping body.
+    // Only work windows have space between sill and lintel.
+    for(const [l,r,lo,hi,style] of court.elevation.windows)
+      if(style!=='counter'&&style!=='open')box((l+r)/2,2.922,r-l,.084,hi,lo)
+  }else homeStructure(lot.type,form,eave,box)
   const plan=homeRange(lot)
   if(plan)rangeStructure(plan,form,eave,threshold,rise,(_, ...args)=>box(...args))
-  const court=homeCourt(lot,form)
-  if(court)courtStructure(court,form,eave,threshold,rise,(_, ...args)=>box(...args))
-  for(const [kind,x,y,z] of homeStations(lot,form))box(x,z,2.34,1.19,y+stationTops[kind],y)
-  return {lower,overhead,eave,home:true}
+  function fitting(kind,...args){
+    const part=box(...args)
+    if(kind==='pent'||kind==='gable'){
+      // Keep the soffit in the ceiling query, even when standing below
+      // a pitch which straddles the indoor / main-roof height boundary.
+      part.pitch=kind
+      if(street)part.crown=part.h-.04
+      canopies??=[]
+      canopies.push(part)
+    }
+  }
+  if(court)courtStructure(court,form,eave,threshold,rise,fitting,!!street)
+  if(street&&workshop){
+    // A shutter or projecting tool can stop a shoulder without filling
+    // the ground below it. The old porch and parasol no longer exist.
+    for(const [l,r,back,front,bottom,top] of workshop.boxes)
+      box((l+r)/2,(back+front)/2,r-l,front-back,top,bottom)
+    // Both arms of a recessed plan have a ceiling, the open corner does not.
+    for(const part of overhead)if(part.h===eave&&part.min===eave-.116)part.loft=true
+  }else if(street){
+    const porch=lot.type===14?rowPorch:lanePorch
+    const models=hasFittings&&sampleFront(lot)?.models
+    porch(street,fitting,models)
+    if(models)frontContacts(street,models,box,part=>{
+      canopies??=[]
+      canopies.push(part)
+    })
+    const paper=lot.stoops?.[0]?.parasol
+    if(paper){
+      canopies??=[]
+      canopies.push(paper)
+      overhead.push(paper)
+    }
+    const shade=basketShade(lot)
+    if(shade){
+      const {x,z,d,front}=shade
+      const part=box(x,z,awningWidth,d,3.209,2.019)
+      part.pitch='cloth'
+      canopies??=[]
+      canopies.push(part)
+      for(const s of [-1,1])box(x+s*1.74,front,.127,.13,awningLevel(s,1)+.096,-.124)
+    }
+    const link=lot.roof.passage
+    if(link){
+      const part=box(link.x,link.z,link.w,link.d,passageRoof.peak,passageSoffit)
+      part.pitch='passage'
+      canopies??=[]
+      canopies.push(part)
+      if(link.tree){
+        const {x,z,height}=link.tree
+        trunk=box(x,z,.527,.527,height*.615,-.157)
+      }
+    }
+  }
+  const stations=homeStations(lot,form)
+  for(const [i,[kind,x,y,z]] of stations.entries()){
+    const size=i===0&&court?.elevation?.stationSize
+    if(size)box(x,z,size[0],size[1],y+size[2],y)
+    else box(x,z,2.34,1.19,y+stationTops[kind],y)
+  }
+  if(court?.elevation?.loads){
+    const [,x,y,z]=stations[0]
+    for(const [u,v,w,d,h] of court.elevation.loads)box(x+u,z+v,w,d,y+h,y)
+  }
+  if(lot.annexes)for(const part of lot.annexes)if(part.min>0)overhead.push(part)
+  return {lower,overhead,eave,home:true,canopies,trunk}
+}
+
+// Project onto the same local planes as pentRoof and readingGable.
+// The contact radius may overhang the lip. Clamp it to the last tile.
+export function canopyHeight(part,x,z){
+  if(part.pitch==='paper')return parasolHeight(Math.hypot(x-part.x,z-part.z))
+  const [c,s]=part.axis,dx=x-part.x,dz=z-part.z
+  if(part.pitch==='passage')return passageLevel((dx*c+dz*s)/part.w,(dz*c-dx*s)/part.d)
+  if(part.pitch==='apron')return apronHeight(part,dx*c+dz*s,dz*c-dx*s)
+  if(part.pitch==='hood')return hoodHeight(part,dx*c+dz*s,dz*c-dx*s)
+  if(part.pitch==='vent'){
+    const d=Math.min(part.d,Math.abs(dz*c-dx*s))
+    const q=Math.max(-1,Math.min(1,(dx*c+dz*s)/part.w))
+    return 7.096+.055*q*q+.012*q+(d<=.12?.154-1.32*Math.max(0,d-.054):.027-.55*d+.108*d*d)
+  }
+  if(part.pitch==='cloth')return awningLevel((dx*c+dz*s)/part.w,.5+.5*(dz*c-dx*s)/part.d)
+  const gable=part.pitch==='gable'
+  const run=gable?Math.abs(dx*c+dz*s)/part.w:((dz*c-dx*s)/part.d+1)/2
+  const edge=part.min+.22,crown=part.crown??3.46
+  const level=crown+(edge-crown)*Math.max(0,Math.min(1,run))
+  return gable&&run*part.w<.073?part.h:level+.025
 }
 
 // Preserve the surveyed gate and stair directions of this north-facing

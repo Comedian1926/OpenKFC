@@ -43,7 +43,7 @@ function bracket(m,n,x,y,z,reach,seat=true){
   n.box(x,y-.312,z+reach+.02,.151,.094,.052,brass)
 }
 
-function gateEaves(m,n,low){
+function gateEaves(m,n,low,customCrown){
   // imperialFront has thirteen existing stub brackets under the stone
   // deck. Extend the outer ten and keep the three above the tablet clear.
   for(const face of [0,2]){
@@ -73,6 +73,7 @@ function gateEaves(m,n,low){
       m.beam(purlin(x-span/2),purlin(x+span/2),.194,.193,ox,'wood',true)
       bracket(m,n,x,y,post+.13,lip-post-.41)
       n.panel('beamPaint',x,height-.618,post+.288,span-.12,.207,0xe6c78b,[0,0,2,1])
+      if(customCrown&&count===8)continue
       const steps=low?4:8
       for(let k=0;k<steps;k++){
         const u=x+span*((k+.5)/steps-.5),h=height+lift(u)
@@ -164,9 +165,9 @@ function wing(m,n,block,low){
 
 // Install once in capitalRecipe beside buildForecourt, independent of
 // palace.bin. Build one prototype, reusing its four roof and timber slots.
-export function buildXuandeCrown(root,props,materials,obstacle,low=false){
+export function buildXuandeCrown(root,props,materials,obstacle,low=false,customCrown=false){
   const main=meshWriter(materials),trim=meshWriter(materials)
-  gateEaves(main,trim,low)
+  gateEaves(main,trim,low,customCrown)
   place(root,main.finish('宣德门·飞栱'),0,0,axis.宣德门)
   place(props,trim.finish('宣德门·彩枋与椽头'),0,0,axis.宣德门)
   const m=meshWriter(materials),n=meshWriter(materials),contacts=[]

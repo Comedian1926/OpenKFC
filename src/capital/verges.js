@@ -13,9 +13,14 @@ import {courses,flare,nearbyRoads} from './course.js'
 import {distance,circuit,contains,roads,holes,walls,portals} from './plan.js'
 import {alleys} from './alleys.js'
 import {datum} from './relief.js'
-import {facing,within} from './bearing.js'
+import {facing,within,overlaps} from './bearing.js'
 import {rng} from '../craft.js'
 import {addressKey} from './trades.js'
+import {streetBody} from './rowVolumes.js'
+import {streetHome} from './rowHouses.js'
+import {forms} from './compounds.js'
+import {elevations} from './southwestRooms.js'
+import {northPaths} from './northYards.js'
 
 const banks=holes.flatMap(loop=>loop.map((p,i)=>[...p,...loop[(i+1)%loop.length],2.1]))
 const farmTracks=ruralIndex(fieldLanes)
@@ -193,6 +198,7 @@ export function axleField(data,stride,start,cx,cz,paths){
 // independently. Leave the cross roads, canal openings and gates free.
 function plantBlocked(lots,x,z){
   return lots.some(o=>within(o,x,z,o.w+.72,o.d+.72)||
+    o.curb&&within(o.curb,x,z,o.curb.w+.33,o.curb.d+.33)||
     o.stoops?.some(p=>within(p,x,z,p.w+.44,p.d+.44)))
 }
 
@@ -219,8 +225,8 @@ export function roadside(cx,cz,pages,radius=74,cache){
   if(cache)cache.rows=new Map()
   const {paths,lots}=nearby(cx,cz,pages,Math.max(radius+12,83))
   const barriers=limits(cx,cz,radius+4).filter(l=>distance(cx,cz,l)<radius+l[4]+4)
-  const pieces=[],plants=[]
-  if(radius<=0)return {pieces,plants,paths}
+  const pieces=[],plants=[],dirtYards=lots.filter(lot=>lot.annexes||lot.roof?.rowStyle!==undefined)
+  if(radius<=0)return {pieces,plants,paths,dirtYards}
   const junctions=paths.map(junction)
   for(const r of paths){
     const {x,z,c,s,len,half,minor}=r
@@ -234,13 +240,24 @@ export function roadside(cx,cz,pages,radius=74,cache){
     if(cache)cache.rows.set(key,{local,rows})
     const added=old&&local.filter(o=>!old.local.includes(o))
     const removed=old&&old.local.some(o=>!local.includes(o))
+    const pads=minor?local.filter(o=>o.curb).map(o=>o.curb):[]
     const doors=[]
     for(const o of local){
       if(!o.roof&&!o.yard)continue
-      const obj=o.yard?o.yard[0]:o,[a,b]=facing(obj)
+      const obj=o.yard?o.yard[0]:streetBody(o),[a,b]=facing(obj)
       const dx=obj.x-x,dz=obj.z-z,offset=dz*c-dx*s
       if(Math.abs(offset)>half+15||offset*(a*c-b*s)>-.63*Math.abs(offset))continue
-      doors.push({t:dx*c+dz*s,side:Math.sign(offset)})
+      // The surveyed thresholds have their own stones on the house
+      // mesh. Project the actual doorway along the road before reserving it.
+      const fit=minor&&(obj.annexes?elevations[obj.roof.front]:streetHome(obj,forms[obj.type]))
+      const t=dx*c+dz*s+(fit?fit.door*(a*c-b*s):0)
+      doors.push({t,side:Math.sign(offset),fit})
+      // Two more laid crossings serve the side door and the alley. The
+      // path starts on the road, unlike the branches within the yard.
+      if(fit)for(const [[u,v,half]] of northPaths[obj.roof.front]??[]){
+        if(v<6)continue
+        doors.push({t:dx*c+dz*s+u*(a*c-b*s),side:Math.sign(offset),fit:{half}})
+      }
     }
     const step=minor?.81:.91,base=addressKey(x,z)
     for(const sign of [-1,1]){
@@ -251,9 +268,11 @@ export function roadside(cx,cz,pages,radius=74,cache){
         if(barriers.some(l=>distance(a,b,l)<l[4]+.92)||
           atJunction(other,a,b))continue
         if(local.some(o=>within(o,a,b,o.w+.89,o.d+.89)||o.stand?.parts.some(p=>within(p,a,b,p.w+.82,p.d+.82))))continue
-        const bridge=doors.some(d=>d.side===sign&&Math.abs(k-d.t)<(minor?.64:1.14))
+        const entry=doors.find(d=>d.side===sign&&Math.abs(k-d.t)<(d.fit?d.fit.half+step/2:minor?.64:1.14))
+        if(entry?.fit)continue
+        const bridge=!!entry
         const last=old?.rows.get(sign*i)
-        if(last&&last.bridge===bridge&&
+        if(last&&last.bridge===bridge&&(!minor||!(removed||added.length)||!pads.length&&!old.local.some(o=>o.curb))&&
            (!added.length||!last.plants.some(p=>plantBlocked(added,p.x,p.z)))&&
            (!removed||last.rejected.every(p=>plantBlocked(local,p.x,p.z)))){
           rows.set(sign*i,last)
@@ -278,6 +297,9 @@ export function roadside(cx,cz,pages,radius=74,cache){
           const [x,z]=point(t,v),bend=sign*(ledge(k+t+.5,v)-ledge(k+t-.5,v))+skew
           const scale=1/Math.hypot(1,bend)
           const block={x,z,c:(c-s*bend)*scale,s:(s+c*bend)*scale,w,d,y,kind,tint:rand()}
+          // A parked wheel or pail can sit in the gravel, but never on
+          // top of half a kerb stone. Preserve the draws for the next row.
+          if(pads.length&&pads.some(q=>overlaps(q,{x,z,w:w/2+.016,d:d/2+.013,axis:[block.c,block.s]})))return
           pieces.push(block)
           row?.pieces.push(block)
         }
@@ -318,5 +340,5 @@ export function roadside(cx,cz,pages,radius=74,cache){
       }
     }
   }
-  return {pieces,plants,paths}
+  return {pieces,plants,paths,dirtYards}
 }

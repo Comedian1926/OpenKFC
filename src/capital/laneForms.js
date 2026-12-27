@@ -1,0 +1,49 @@
+// [left, right, sill, head, joinery] in local metres. Upper-storey
+// heights use the same datum as the doorway. The right-hand kitchen
+// lights on the narrow homes stay above the working surface.
+export const laneForms={
+  5:[
+    {name:'素垣夹窗院',door:-2.28,half:.92,head:2.31,recess:0,wash:0xd2bb97,
+      windows:[[1.09,1.87,1.52,2.47,'cross'],[2.13,2.91,1.52,2.47,'cross']]},
+    {name:'六扇长厅',door:-1.88,half:1.13,head:2.83,recess:0,wash:0xbca681,
+      windows:[[-.243,1.58,.693,2.863,'leaves'],[1.838,3.656,.693,2.863,'leaves']]},
+    {name:'折入卧窗宅',door:-2.236,half:1.013,head:2.42,recess:.74,outer:2.917,wash:0xc3b5a0,
+      windows:[[.144,2.371,1.16,2.427,'lozenge'],[2.714,3.401,1.792,2.427,'bars']]},
+    {name:'偏厦板窗院',door:-1.79,half:.954,head:2.58,recess:.214,outer:2.802,wash:0xc9ae88,
+      windows:[[.05,1.04,.977,2.683,'boards'],[1.224,3.442,.977,2.683,'step']]}
+  ],
+  18:[
+    {name:'高眼灶屋',door:-1.683,half:.821,head:2.222,recess:0,wash:0xb9ac94,
+      windows:[[1.043,2.459,1.922,2.443,'bars']]},
+    {name:'排槛灶廊',door:-1.41,half:.892,head:2.681,recess:0,wash:0xbaa27f,
+      windows:[[-.169,.653,.847,2.723,'boards'],[.831,2.794,1.257,2.723,'leaves']]},
+    {name:'深巷小灶',door:-1.728,half:.794,head:2.289,recess:.628,outer:2.719,wash:0xc9b79d,
+      windows:[[.063,.648,1.124,2.436,'cross'],[1.259,2.428,1.593,2.372,'boards']]},
+    {name:'挑檐灶间',door:-1.546,half:.881,head:2.406,recess:.121,outer:2.65,wash:0xd4c29e,
+      windows:[[.242,2.739,1.439,2.558,'step']]}
+  ],
+  2:[
+    {name:'三间封火宅',door:3.116,half:.884,head:2.185,recess:0,wash:0xc4b49b,
+      windows:[[-3.867,-2.479,1.762,2.358,'boards'],[-.618,.655,1.551,2.494,'cross']]},
+    {name:'连楹厅',door:2.928,half:1.085,head:2.667,recess:0,wash:0xb99c79,
+      windows:[[-4.084,-1.767,.771,2.684,'step'],[-1.432,1.454,.771,2.684,'leaves']]},
+    {name:'右进夹厅',door:2.849,half:1.036,head:2.341,recess:.716,outer:2.841,wash:0xd2c2aa,
+      windows:[[-3.981,-3.087,1.144,2.478,'bars'],[-2.837,-1.956,1.144,2.478,'bars'],[-1.353,.855,1.594,2.387,'boards']]},
+    {name:'偏堂斜格宅',door:3.107,half:.949,head:2.42,recess:.146,outer:2.656,wash:0xceae8d,
+      windows:[[-4.024,-1.818,.909,2.627,'lozenge'],[-1.369,.347,1.335,2.386,'cross']]}
+  ],
+  15:[
+    {name:'闭槛双层院',door:-2.083,half:.876,head:2.43,recess:0,wash:0xcabda5,
+      windows:[[1.121,2.53,1.672,2.421,'bars']],
+      upper:[[-2.837,-1.547,5.347,6.523,'cross'],[1.456,2.76,5.347,6.523,'cross']]},
+    {name:'通窗长楼',door:-1.804,half:1.023,head:2.927,recess:0,wash:0xb99c7b,
+      windows:[[-.171,1.451,.868,2.961,'leaves'],[1.672,3.301,.868,2.961,'leaves']],
+      upper:[[-3.331,-1.806,4.741,6.94,'step'],[-1.581,-.246,4.741,6.94,'step'],[.271,3.285,4.741,6.94,'leaves']]},
+    {name:'凹门偏阁',door:-2.119,half:1.02,head:2.545,recess:.693,outer:3.124,wash:0xc1b6a1,
+      windows:[[.168,1.613,.999,2.748,'boards'],[1.835,3.08,1.489,2.748,'cross']],
+      upper:[[-3.088,-.469,4.966,6.622,'lozenge'],[1.4,2.979,5.791,6.622,'bars']]},
+    {name:'单厦绣楼',door:-1.79,half:.935,head:2.598,recess:.218,outer:2.852,wash:0xd6bb92,
+      windows:[[.391,3.128,1.274,2.514,'step']],
+      upper:[[-2.859,-1.26,5.257,6.339,'boards'],[.27,1.559,4.861,6.881,'cross'],[1.799,3.085,4.861,6.881,'cross']]}
+  ]
+}

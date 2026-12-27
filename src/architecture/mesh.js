@@ -126,12 +126,12 @@ export function meshWriter(materials,streetSeed=null) {
   }
   // Share vertices across the barrel, but keep the overhanging lip and
   // the drainage channel separate. Face normals then meet only on the arc.
-  function tileStrip(color,lower,upper,start,end,value){
-    if(!layers.has('tiles'))layers.set('tiles',{p:[],rgb:[],uv:[],idx:[]})
-    const g=layers.get('tiles')
+  function tileStrip(color,lower,upper,start,end,value,layer='tiles'){
+    if(!layers.has(layer))layers.set(layer,{p:[],rgb:[],uv:[],idx:[]})
+    const g=layers.get(layer)
     if(!shades.has(color))shades.set(color,new T.Color(color))
     g.far??=g.idx.slice()
-    const stride=end-start===8?2:1
+    const stride=layer==='stone'||end-start===8?2:1
     const tint=shades.get(color)
     for(let k=start;k<=end;k++){
       const i=g.p.length/3
@@ -198,9 +198,10 @@ export function meshWriter(materials,streetSeed=null) {
   }
   function lathe(x,y,z,profile,color,layer='wood',steps=8,finishGlaze=null) {
     if(timber(layer))billet(x,y,z)
-    // Share the rings of untextured pottery so that the glaze highlight
-    // follows the wheel-thrown profile without a seam at the first segment.
-    if(layer==='detail:glaze'||layer==='glaze'){
+    // A hand-finished pot shares ring normals even when the clay is matte.
+    // Project fine mineral grain continuously around the UV seam.
+    const clay=layer==='stone'&&finishGlaze
+    if(layer==='detail:glaze'||layer==='glaze'||clay){
       if(!layers.has(layer))layers.set(layer,{p:[],rgb:[],uv:[],idx:[]})
       const g=layers.get(layer),start=g.p.length/3,c=new T.Color(color)
       for(const [k,[r,h,lobes=0]] of profile.entries()){
@@ -211,7 +212,7 @@ export function meshWriter(materials,streetSeed=null) {
           g.p.push(offsetX+axisX*px-axisZ*pz,y+h,offsetZ+axisZ*px+axisX*pz)
           const shade=finishGlaze?finishGlaze(k,a,c):c
           g.rgb.push(shade.r,shade.g,shade.b)
-          g.uv.push(j/steps,h)
+          g.uv.push(clay?px+.63*pz:j/steps,h)
           if(!k)continue
           const i=start+k*steps+j,n=start+k*steps+(j+1)%steps
           g.idx.push(i-steps,n-steps,n)

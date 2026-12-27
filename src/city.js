@@ -1,3 +1,6 @@
+import {fishStreet} from './fish/index.js'
+import {guestStreet} from './guest/index.js'
+import {lotusStreet} from './lotus/index.js'
 import {banquetWard} from './capital/banquetWard.js'
 import {towExchange} from './capital/towExchange.js'
 import {regionalBlocks} from './capital/regionalBlocks.js'
@@ -220,7 +223,9 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
     }
     const room=shopRoom(streetFront)
     sign=foodRooms[room]?.name??shopNames[room]??sign
-    const group=architecture.building({w,d,floors,kind,sign,south,plot:streetFront,arcade:room?'shop-backed':arcade&&bayType(streetFront.trade),residential:simple,seed,open:kind==='inn'})
+    const sanctuary=sign==='大相国寺'&&archive?.landmarks?.place('xiangguo',scene,obstacle,x,base,z)
+    const tavern=sign==='樊楼'&&fanlou&&archive?.landmarks?.place('fanlou',scene,obstacle,x,base,z)
+    const group=architecture.building({w,d,floors,kind,sign,south,customCrown:sanctuary,raisedPorch:tavern,plot:streetFront,arcade:room?'shop-backed':arcade&&bayType(streetFront.trade),residential:simple,seed,open:kind==='inn'})
     place(simple?distant:town,group,x,base,z,yaw)
     const hall=publicPlan(sign,kind,w,d,floors)
     if(hall)linePublic(group,architecture.materials,hall,Math.cos(yaw))
@@ -280,11 +285,12 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
     const roofStart=solid.length
     if(kind==='inn'){
       if(fanlou&&sign==='樊楼'){
-        group.add(riverGables(architecture.materials))
-        for(const g of fanlouGables)obstacle(x,z+g.z,2*g.hd,2*g.hw,g.eave+g.rise,g.eave-.18,
+        const gables=tavern?fanlouGables.slice(-1):fanlouGables
+        group.add(riverGables(architecture.materials,gables))
+        for(const g of gables)obstacle(x,z+g.z,2*g.hd,2*g.hw,g.eave+g.rise,g.eave-.18,
           {...g,hip:0,side:true,wing:0,cap:.17})
       }
-      fanlouContacts(x,z,obstacle)
+      fanlouContacts(x,z,obstacle,tavern)
     }else if(sign==='松月茶寮'&&w===11){
       const capture=fixtures.collect(solid)
       pineContacts(x,z,roof,obstacle)
@@ -294,7 +300,7 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
       const contacts=archive?.tingyu?tingyuContacts:rainContacts
       contacts(x,z,roof,obstacle)
     }
-    else if(hall)publicContacts(hall,x,z,roof,obstacle,Math.cos(yaw))
+    else if(hall)publicContacts(hall,x,z,sanctuary?null:roof,obstacle,Math.cos(yaw))
     else if(south){
       const k=frontage[sign].shop,capture=fixtures.collect(solid)
       southContacts(k,x,z,Math.sin(yaw),roof,obstacle)
@@ -352,7 +358,8 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
     box(town,brown,x-.64*Math.cos(angle),y/2,z+.64*Math.sin(angle),.08,y+.45,.08)
   }
   yield '汴河与州桥'
-  const waters=river(scene,town,kit,market,low,architecture.materials,song?.get('chinese-junk-ship').scene)
+  const waters=river(scene,town,kit,market,low,architecture.materials,song?.get('chinese-junk-ship').scene,
+    !!archive?.landmarks?.status('rainbow'))
   weatherStone(kit.road,waters.water)
   const paving=[]
   const cullRoad=pave(scene,kit.road,paving)
@@ -568,9 +575,13 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
   const cullGateFair=gateFair(scene,architecture.materials,low,solid,multiDraw)
   const cartWard=cartStreet(scene,architecture.materials,low,solid,multiDraw)
   yield '御街与汴河'
+  const fish=fishStreet(scene,archive?.landmarks,solid)
+  const guest=guestStreet(scene,archive?.landmarks,solid)
+  const lotus=lotusStreet(scene,archive?.landmarks,solid)
+  const westMarket=(...args)=>bridgeBackstreet(...args,!!fish?.installed.landing,guest?.installed,lotus?.installed)
   const streetCourts=[slantStreet,redbirdLane,printMarket,royalWalk,postCourts,panLanes,fanPrecinct,westTow,
     horseMarket,nanxunFair,taoCourt,produceWard,scrollEstate,timberWard,inkGarden,sericulture,
-    herbMarket,northPalace,waterGateWard,fruitHamlet,mixedCourt,academyWard,bridgeBackstreet,
+    herbMarket,northPalace,waterGateWard,fruitHamlet,mixedCourt,academyWard,westMarket,
     dyeStreet,fuelWard,registryWard,southPassage,sutraCourts,stoneCourts,
     prefectureWard,westResidences,rainbowSouth,pagodaQuarter,
     supplyWard,caiQuarters,brocadeHomes,watchStores,wineAvenue,bambooWard,printWard,
@@ -595,7 +606,7 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
   const cullWorkshopQuays=workshopQuays(scene,architecture.materials,low,solid)
   const towStages=eastTow(scene,architecture.materials,low,solid,multiDraw)
   const ferryStart=solid.length
-  const cullFerry=bridgeMarket(scene,architecture.materials,low,obstacle,market,shade)
+  const cullFerry=bridgeMarket(scene,architecture.materials,low,obstacle,market,shade,archive?.landmarks)
   const ferryRoofs=solid.slice(ferryStart).filter(o=>o.roof?.rise>0)
   const raceMarkers=lakeFestival(scene,architecture.materials,plants,low,solid)
   addMarketLights()
@@ -676,7 +687,7 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
   const shutters=closing(scene,structures,architecture.materials)
   const sluice=eastSluice(scene,architecture.materials,solid)
   yield '远景与街巷'
-  const districts=streamWards({scene,fixtures,bendTrees,marketShops:archive?.marketShops,brick:kit.brick,copse,architecture,plants,low,fast,skylinePages,yardGates,multiDraw})
+  const districts=streamWards({scene,fixtures,bendTrees,rowBlender:archive?.rowBlender,workshops:archive?.workshops,marketShops:archive?.marketShops,brick:kit.brick,copse,architecture,plants,low,fast,skylinePages,yardGates,multiDraw})
   const cullMarket=stoneMarket(scene,kit.road,architecture.materials,solid,districts.pages)
   const riparian=canalGrove(scene,architecture.materials,plants,low,solid)
   const westShore=westRiparian(scene,architecture.materials,plants,low,solid)
@@ -742,13 +753,17 @@ export function* cityRecipe(scene,low,fanlou,wicker,wallAssets,song,courtProps,s
   const cullGoods=distanceGate([...near,...small],6)
   const lastEye=new T.Vector3()
   let lastZoom
-  return {solid,workshops,districts,race,cai,grain,lifts,traffic,cloth:simulate,movers:stalls?.movers,structures,setHour,water:waters.water,
+  return {landmarks:archive?.landmarks,solid,workshops,districts,race,cai,grain,lifts,traffic,cloth:simulate,movers:stalls?.movers,structures,setHour,water:waters.water,
     get closedEastGate(){return sluice.closedGate},
     marketMaterials:architecture.materials,
     cull(position,camera){
       const zoom=Math.max(1,camera?.zoom??1)
       if(camera){
         workshops.update(position,zoom)
+        archive?.landmarks?.update(position,zoom)
+        fish?.update(elapsed,position,zoom,hour,weather)
+        guest?.update(elapsed,position,zoom,hour,weather)
+        lotus?.update(elapsed,position,zoom,hour,weather)
         play.update(elapsed,position,zoom,hour,weather)
       }
       cullWorkshopLamps(position,zoom)

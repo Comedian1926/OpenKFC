@@ -1,4 +1,4 @@
-import {shopWindow,behindShopWall} from './shopWindow.js'
+import {shopWindow,framedWindow,behindShopWall} from './shopWindow.js'
 import {glslClothDepths} from '../windCloth.js'
 import {streetOcclusion} from './occlusion.js'
 import {prepareSphere} from './staticSphere.js'
@@ -325,7 +325,7 @@ function visiblePrefix(occlusion){
   const projection=new Matrix4(),view=new Matrix4(),clip=new Matrix4(),model=new Matrix4()
   const frustum=new Frustum(),box=new Box3(),identity=new Matrix4()
   const bounds=new WeakMap()
-  let system,reversed
+  let system,reversed,sourceWindow,framed
   return (o,c,g,m,proxy,opening)=>{
     const count=proxy?o.count:1
     const extent=m.positionNode&&fabricBounds.get(m.positionNode)
@@ -344,8 +344,14 @@ function visiblePrefix(occlusion){
       projection.copy(c.projectionMatrix)
       view.copy(c.matrixWorldInverse)
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(projection,view),system,reversed)
+      sourceWindow=undefined
     }
-    const window=!extent&&shopWindow(c)
+    const current=!extent&&shopWindow(c)
+    if(current&&current!==sourceWindow){
+      sourceWindow=current
+      framed=framedWindow(current,frustum)
+    }
+    const window=current&&framed
     const {min,max}=g.boundingBox
     const x=(min.x+max.x)*.5,y=(min.y+max.y)*.5,z=(min.z+max.z)*.5
     const dx=(max.x-min.x)*.5,dy=(max.y-min.y)*.5,dz=(max.z-min.z)*.5

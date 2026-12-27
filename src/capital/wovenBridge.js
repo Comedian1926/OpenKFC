@@ -17,6 +17,10 @@ const hemp=0xc3965d,ash=0x85776a,black=0x382721
 const height=z=>deckY(b,b.z+z)
 const crest=[-12.5,0,12.5]
 export const bridgeLights=sides.flatMap(s=>crest.map(z=>[b.x+s*5.21,height(z)+2.92,b.z+z]))
+export const wovenLights=[
+  [-5.22,-14.3,2.42],[-5.24,-2.1,2.22],[-5.19,9.55,2.36],
+  [5.2,-9.55,2.28],[5.27,2.1,2.39],[5.21,14.3,2.45]
+].map(([x,z,y])=>[b.x+x,height(z)+y,b.z+z])
 const beam=(m,a,c,w,h,color)=>m.beam(a,c,w,h,color,'wood',true)
 
 function span(m,n){
@@ -107,7 +111,7 @@ function bale(m,x,y,z,w,d,h,col){
   }
   m.box(x,y+h*.5,z,w+.012,h+.031,.048,0x795028)
 }
-function quay(m,n,obstacle){
+function quay(m,n,obstacle,customQuays){
   const {x,z,w,d}=pier,rand=rng(1265)
   m.box(x,-.228,z,w,.211,d,oak)
   for(let i=0;i<40;i++)
@@ -122,9 +126,10 @@ function quay(m,n,obstacle){
   }
   for(const [u,v,rows] of [[-24,12.13,3],[-13.45,12.29,2],[-24.71,15.56,2]]){
     for(let j=0;j<rows;j++)for(let k=0;k<rows-j;k++){
-      bale(n,u+.83*(k-(rows-j-1)*.5),j*.498,v+rand()*.118,.812,.869,.486,j%2?0xa48551:0xcaa466)
+      const offset=rand()*.118 // Keep the same paving joints in both versions.
+      if(!customQuays)bale(n,u+.83*(k-(rows-j-1)*.5),j*.498,v+offset,.812,.869,.486,j%2?0xa48551:0xcaa466)
     }
-    obstacle(b.x+u,b.z+v,rows*.835,.94,rows*.5)
+    if(!customQuays)obstacle(b.x+u,b.z+v,rows*.835,.94,rows*.5)
   }
   // Approaches widen into a working apron at the wharf. Variable joints
   // interrupt the running bond, leaving a worn centre and rough edges.
@@ -305,7 +310,7 @@ function fittings(n,obstacle){
   }
 }
 
-function distant(materials){
+function distant(materials,custom){
   const far=meshWriter(materials)
   for(const {x,z,w,d,eave,rise} of storehouses){
     tiledRoof(far,w+2.28,d+2.28,rise,'house',eave,x,null,false,z)
@@ -313,8 +318,8 @@ function distant(materials){
     far.box(x,eave/2,z,w,eave,d,0xa18462,'stone')
     far.box(x,eave-.569,z,w+.41,.411,d+.415,oak)
   }
-  bridgeFrame(far,null,height)
-  for(let k=-8;k<8;k++){
+  if(!custom)bridgeFrame(far,null,height)
+  if(!custom)for(let k=-8;k<8;k++){
     const z=k*2.5,t=z+2.5
     beam(far,[0,height(z)-.266,z],[0,height(t)-.266,t],b.width,.54,rust)
     for(const s of sides){
@@ -330,16 +335,22 @@ function distant(materials){
 
 // Keep distant market instances out of the city centre's shadow batches.
 // Bake all five stands together so pots, fabric and supports switch together.
-function pitches(market,shade,obstacle){
+function pitches(market,shade,obstacle,customQuays){
   const goods=new Group()
   goods.position.set(40,0,40)
   place(goods,market.cart(1),-10.49,0,20.76,Math.PI/2)
   obstacle(b.x-10.18,b.z+20.76,2.64,1.48,1.13)
   shade(-10.49,20.76,3.78,2.22,goods)
   for(const [i,[x,z,type]] of ferryStalls.entries()){
-    place(goods,market.stall(type,i),x,0,z,-Math.sign(x)*Math.PI/2)
-    obstacle(b.x+x,b.z+z,2.26,3.3,3)
+    if(!customQuays){
+      place(goods,market.stall(type,i),x,0,z,-Math.sign(x)*Math.PI/2)
+      obstacle(b.x+x,b.z+z,2.26,3.3,3)
+    }
     shade(x,z,3.7,5.7,goods)
+  }
+  if(customQuays){
+    place(goods,market.tradeFlag(2,.525,.984),4.842,2.186,27.959,-Math.PI/2)
+    place(goods,market.tradeFlag(4,.545,1.106),-5.113,2.391,29.525,Math.PI/2)
   }
   for(const {x,z,w,d} of storehouses)shade(x,z,w+7,d+7,goods)
   for(const [x,z,text] of [[-4.8,27.28,'茶'],[7.8,21.91,'酒'],[-9,-18.98,'秤']]){
@@ -368,33 +379,43 @@ function stallRoofs(materials){
   return m.finish('虹桥·远棚')
 }
 
-export function bridgeMarket(scene,materials,low,obstacle,market,shade){
+export function bridgeMarket(scene,materials,low,obstacle,market,shade,landmarks){
   const spanMaterials=Object.create(materials)
   spanMaterials.deck=canalMaterials(materials).wood
   const m=meshWriter(spanMaterials,591),n=meshWriter(materials,627)
-  span(m,n)
-  quay(m,n,obstacle)
+  const custom=landmarks?.place('rainbow',scene,obstacle,b.x,0,b.z)
+  // A partial download must leave the other bank or bridge playable.
+  // The docks and awnings share the cut-off of their supporting buildings.
+  // Keep a common parent at the origin so both still take world coordinates.
+  const banksScene=new Group()
+  banksScene.name='虹桥 · 沿河街市'
+  scene.add(banksScene)
+  const customQuays=landmarks?.place('quays',banksScene,obstacle,b.x,0,b.z)
+  if(!custom)span(m,n)
+  quay(m,n,obstacle,customQuays)
   fittings(n,obstacle)
   for(let i=0;i<storehouses.length;i++)house(m,n,i,obstacle)
-  const root=place(scene,new Group(),b.x,0,b.z)
+  const root=place(banksScene,new Group(),b.x,0,b.z)
   root.name='东水门外'
   const main=m.finish('虹桥·木拱与河岸'),fine=n.finish('虹桥·编梁及铺面')
-  const far=distant(materials)
-  const goods=pitches(market,shade,obstacle),roofs=stallRoofs(materials)
-  root.add(main,fine,far,goods,roofs)
-  const banks=riverfront(root,materials,obstacle,low)
+  const far=distant(materials,custom)
+  const goods=pitches(market,shade,obstacle,customQuays)
+  const roofs=customQuays?null:stallRoofs(materials)
+  root.add(main,fine,far,goods)
+  if(roofs)root.add(roofs)
+  const banks=riverfront(root,materials,obstacle,low,customQuays)
   for(const o of fine.children){
     o.layers.set(1)
     o.castShadow=false
   }
   return (p,zoom=1)=>{
     const d=Math.hypot(p.x-b.x,p.y-3,p.z-b.z)
-    root.visible=d<(low?310:493)*Math.min(zoom,2)+Math.max(0,p.y-30)*.65
+    banksScene.visible=d<(low?310:493)*Math.min(zoom,2)+Math.max(0,p.y-30)*.65
     banks(p,zoom)
     main.visible=d<(low?115:156)*zoom+(main.visible?10:0)
     far.visible=!main.visible
     goods.visible=main.visible&&d<(low?52:84)*Math.min(zoom,1.45)+(goods.visible?5:0)
-    roofs.visible=!goods.visible
+    if(roofs)roofs.visible=!goods.visible
     fine.visible=main.visible&&d<(low?75:112)*zoom+(fine.visible?8:0)
   }
 }

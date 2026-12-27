@@ -160,7 +160,7 @@ function hall(m,n,far,lot,obstacle,origin=rainbow){
 
 // The leading edge sits outside the navigable centre. Keep the centreline
 // open between the lifting frame and the warehouse on the opposite side.
-function wharf(m,n,far,{x,z,w,d},obstacle,passenger=false){
+function wharf(m,n,far,{x,z,w,d},obstacle,passenger=false,customQuays=false){
   if(passenger){
     const form={hip:.87,wing:.8,tint:0x586667}
     for(const out of [m,far])tiledRoof(out,8.8,5.5,1.88,'house',3.46,x,null,false,z,0,false,0,form)
@@ -200,7 +200,7 @@ function wharf(m,n,far,{x,z,w,d},obstacle,passenger=false){
       block(a,edge,.3,.32,.47)
       for(let k=0;k<3;k++)n.box(a,.12+k*.06,edge,.34,.048,.36,0xbaa06c)
     }
-    if(passenger)continue
+    if(passenger||customQuays&&x===-42&&z===12)continue
     for(let j=0;j<3;j++){
       const a=s*(4.1+j*.98)
       for(let k=0;k<(j===1?3:2);k++){
@@ -259,14 +259,14 @@ function steps(m,n,far,obstacle,{x,side,width,count,rise,run}){
   }
 }
 
-export function riverfront(root,materials,obstacle,low){
+export function riverfront(root,materials,obstacle,low,customQuays=false){
   // Short reaches avoid forcing both ends to full detail at once.
   const reaches=[-144,-96,-48,0,48,96,144].map(cx=>{
     const m=meshWriter(materials,921+cx),n=meshWriter(materials,907+cx),far=meshWriter(materials)
     const local=lot=>Math.round(lot.x/48)*48===cx
     const lots=quayHalls.filter(local),piers=freightPiers.filter(local)
     for(const lot of lots)hall(m,n,far,lot,obstacle)
-    for(const pier of piers)wharf(m,n,far,pier,obstacle)
+    for(const pier of piers)wharf(m,n,far,pier,obstacle,false,customQuays)
     for(const pier of passengerPiers.filter(local))wharf(m,n,far,pier,obstacle,true)
     for(const ramp of gangways.filter(local))gangboard(m,n,far,ramp)
     for(const stair of bankSteps.filter(local))steps(m,n,far,obstacle,stair)

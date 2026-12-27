@@ -1,3 +1,4 @@
+import {xuandePitch} from './xuandeCrownPlan.js'
 import {wallRun,patrols} from './patrolPlan.js'
 import {patrolDuty} from './patrolBench.js'
 import {gateStores} from './gateStores.js'
@@ -11,7 +12,7 @@ import {meshWriter} from '../architecture/mesh.js'
 import {signboard} from '../architecture/signboard.js'
 import {walls} from './plan.js'
 
-export function ramparts({root,kit,architecture,solid,structures,market,wallAssets,court,gateRooms}){
+export function ramparts({root,kit,architecture,solid,structures,market,wallAssets,court,gateRooms,xuande=false}){
   // Shared lodge and stair meshes stay out of the large rampart merges.
   const stairs=new Map()
   const coping=mat(0x958472),red=mat(0x953622),timber=mat(0x552c1e),brass=mat(0xd3ae67)
@@ -171,9 +172,10 @@ export function ramparts({root,kit,architecture,solid,structures,market,wallAsse
       const width=Math.min(name==='宣德门'?29:main?21:water?11:13,w+11)
       const depth=royal?6.2:7.8
       const levels=main?2:1
-      const lodge=architecture.building({kind:'tower',w:width,d:depth,floors:levels,seed:41})
+      const customCrown=mainCourt&&xuande
+      const lodge=architecture.building({kind:'tower',w:width,d:depth,floors:levels,seed:41,customCrown})
       const eave=top+(main?7.85:3.85),scale=main?.885:1,over=main?1.915:1.46
-      const roof={hw:width*scale/2+over,hd:depth*scale/2+over,rise:depth*scale*.292,eave,hip:.72}
+      const roof=customCrown?{...xuandePitch}:{hw:width*scale/2+over,hd:depth*scale/2+over,rise:depth*scale*.292,eave,hip:.72}
       const link=linked(k),key=[width,depth,levels,top,water?w:0,link].join(',')
       const shared=stairs.get(key)
       const stair=gateStair({...p,link},[u,v],width,depth,levels,top,roof,solid,shared?null:architecture.materials)

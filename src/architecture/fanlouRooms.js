@@ -124,7 +124,7 @@ export function fitFanlou(m){
   for(const s of sides)hanging(m,s*1.3,16.55,-.41,.49,.89,3)
 }
 
-export function fanlouContacts(x,z,obstacle){
+export function fanlouContacts(x,z,obstacle,raisedPorch=false){
   const add=(a,b,...args)=>obstacle(x+a,z+b,...args)
   // Primary roof and the flanking turrets remain independent landing sites.
   add(0,0,10.79,8,20.58,16.82,{eave:17.12,rise:3.46,side:false,hw:7.925,hd:6.47,hip:3.745/6.47})
@@ -149,7 +149,7 @@ export function fanlouContacts(x,z,obstacle){
     for(const s of sides)add(s*(w/2-.1),0,.34,d,eave,y)
   }
   add(0,7.127,7.36,4,10.53,4.76,{eave:8.551,rise:1.979,side:false,hw:5.025,hd:3.34,hip:2.475/3.34})
-  add(0,8.63,8.52,3.76,5.382,2.72,{eave:4.078,rise:1.304,side:false,hw:5.345,hd:2.475,hip:2.055/2.475})
+  if(!raisedPorch)add(0,8.63,8.52,3.76,5.382,2.72,{eave:4.078,rise:1.304,side:false,hw:5.345,hd:2.475,hip:2.055/2.475})
   for(const s of sides){
     add(s*3.553,9.637,.44,.44,3.42)
     add(s*9.463,3.18,5,5,14.57,8.78,{eave:11.9,rise:2.67,side:false,hw:3.935,hd:3.935,hip:1})

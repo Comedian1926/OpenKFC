@@ -11,7 +11,20 @@ import {bridgeBackstreetLots,bridgeBackstreetWalls,bridgeBackstreetPoint} from '
 
 export * from './bridgeBackstreetPlan.js'
 
-export function bridgeBackstreet(scene,art,low,solid,multiDraw=false){
+// The garden inn shares a prototype with the one above the new stair.
+// Only cut the particular balcony which has a matching extension.
+export function guestOpening(l,guest){
+  if(guest?.inn&&l.site==='guest'&&l.use==='guest')return [1,-.92,.92]
+  if(guest?.night&&l.site==='night'&&l.use==='music')return [1,-4.29,-3.05]
+  if(guest?.look&&l.site==='pavilion'&&l.use==='look')return [2,-5.1,-1.7]
+  return null
+}
+
+export function lotusOpening(l,lotus){
+  return lotus?.lily&&l.site==='lily'&&l.use==='store'?[1,-1.01,1.01]:null
+}
+
+export function bridgeBackstreet(scene,art,low,solid,multiDraw=false,priceDeck=false,guest,lotus){
   const root=new Group(),kits=new Map(),contacts=[],rows=[],parts=[],lamps=[]
   const distant=new MeshLambertMaterial({name:'虹桥西市·远景',vertexColors:true})
   root.name='虹桥西市·鱼行与北街客院'
@@ -51,8 +64,10 @@ export function bridgeBackstreet(scene,art,low,solid,multiDraw=false){
   }
   for(const l of bridgeBackstreetLots){
     const {x,z,id,prototype,yaw,roof}=l,y=datum(x,z)
-    if(!kits.has(prototype))kits.set(prototype,prepare(bridgeBackstreetKit(art,l)))
-    const kit=kits.get(prototype)
+    const gap=guestOpening(l,guest)??lotusOpening(l,lotus)
+    const key=gap?id:prototype
+    if(!kits.has(key))kits.set(key,prepare(bridgeBackstreetKit(art,l,priceDeck,gap)))
+    const kit=kits.get(key)
     mount(kit,id,x,z,yaw,Math.hypot(roof.hw,roof.hd,l.h+roof.rise-3))
     for(const group of [kit.body,kit.detail])for(const [u,h,v,size] of group.userData.lamps??[]){
       const [a,b]=bridgeBackstreetPoint(l,u,v)

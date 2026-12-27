@@ -1,3 +1,5 @@
+import {rowSoil} from './rowSoil.js'
+import {yardGravel} from './southwestSoil.js'
 import {soilPages} from '../capital/livedYards.js'
 import {rollingRoadField,axleField,sectionSize} from '../capital/verges.js'
 import {yardWear} from './yardWear.js'
@@ -10,7 +12,7 @@ import {span} from '../capital/compounds.js'
 // The near soil texture lives below this field in the same sampler.
 const slots=5,step=1.5,tile=span/step,n=slots*tile,offset=n+2
 const mod=i=>((i%slots)+slots)%slots
-export function plotField(near){
+export function plotField(near,workshops){
   const {width,height}=near.image
   const stride=n*4,data=new Uint8Array(stride*(offset+height))
   const map=new T.DataTexture(data,n,offset+height)
@@ -57,6 +59,10 @@ export function plotField(near){
     }
     for(const g of soilPages(i,j))for(const m of g.marks)
       mark(m.x,m.z,m.w,m.d,m.ch,m.strength*255,m.spread+.36,m.axis)
+    function soil(x,z,w,d,ch,spread,weight,axis){
+      if(ch!==3)mark(x,z,w,d,ch,weight*255,spread+.51,axis)
+    }
+    workshops?.soil(i,j,soil)
     for(const lot of lots){
       if(lot.plot){
         const {x,z,w,d,depth}=lot.plot
@@ -67,7 +73,8 @@ export function plotField(near){
         mark(...bank,lot.side%2?a:.26,lot.side%2?.26:a,1,255*strength,1.35,lot.axis)
       }
       if(lot.passage||lot.apron)route(lot.passage||lot.apron,.78)
-      if(lot.type<0)mark(lot.x,lot.z,.36,.36,1,221,3)
+      if(lot.roof?.rowStyle!==undefined)rowSoil(lot,soil,workshops?.at(lot))
+      else if(lot.type<0)mark(lot.x,lot.z,.36,.36,1,221,3)
       else mark(lot.x,lot.z,lot.w,lot.d,1,173,1.66,lot.axis)
       if(!lot.yard)continue
       const gate=lot.yard[0],[c,s]=facing(gate),swap=gate.side%2
@@ -96,8 +103,9 @@ export function plotField(near){
   }
   const start=offset*stride+width*4
   const paintRoad=rollingRoadField(data,stride,start)
-  function verges(x,z,paths){
+  function verges(x,z,paths,dirtYards=[]){
     paintRoad(x,z,paths)
+    for(const lot of dirtYards)yardGravel(lot,data,start,stride,sectionSize,x,z)
     axleField(data,stride,start+sectionSize*stride,x,z,paths)
     dirty=true
   }

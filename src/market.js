@@ -88,6 +88,15 @@ export function createMarket() {
     }
   }
 
+  // A shop may retain its printed, wind-bound pennant after its timber
+  // counter and the arm carrying the pennant have moved into a GLB.
+  function tradeFlag(type,width,drop) {
+    return cached('pennant:'+type+':'+width+':'+drop, () => {
+      const g=new THREE.Group()
+      pennant(g,goods[type][0],0,0,0,width,drop)
+      return g
+    })
+  }
   function stand(text = '酒') {
     return cached('flag:' + text, () => {
       const g = new THREE.Group()
@@ -315,5 +324,5 @@ export function createMarket() {
       return g
     })
   }
-  return { stall, cart, lantern, stand, lampTrim:workshopMaterials.plain }
+  return { stall, cart, lantern, stand, tradeFlag, lampTrim:workshopMaterials.plain }
 }

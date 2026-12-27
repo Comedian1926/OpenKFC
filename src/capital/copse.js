@@ -3,6 +3,7 @@ import {northYardShadow} from './northYard.js'
 import {expand,unpack} from '../loading/archive.js'
 import {DataTexture,RGFormat,LinearFilter,LinearMipmapLinearFilter} from 'three'
 import {span} from './compounds.js'
+import {teaRoomFootprint} from './bridgeMarket.js'
 
 export const size=3456,metres=3,west=-5184,north=-5904
 export const species=['scholar','willow','ginkgo']
@@ -37,6 +38,7 @@ export function readCopse(bytes){
     if(!page)return
     for(let k=page[0];k<page[1];k+=6){
       const x=i*span+data.getUint16(k,true)/32,z=j*span+data.getUint16(k+2,true)/32
+      if(teaRoomFootprint(x,z))continue
       emit(x,z,species[raw[k+4]>>1],1+(raw[k+4]&1),raw[k+5]/28)
     }
   }

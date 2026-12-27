@@ -1,3 +1,9 @@
+import {covered,dipping} from './rowJarLids.js'
+import {dyeDay} from './rowDye.js'
+import {flowerTable,winterFlowers} from './rowFlowers.js'
+import {basket,mandarins,winnow} from './rowHarvest.js'
+import {flagstone} from './rowPaving.js'
+import {workKits} from './southwestStoops.js'
 import {yawOf} from './bearing.js'
 import {meshWriter} from '../architecture/mesh.js'
 import {hanging,branch} from '../architecture/shops.js'
@@ -24,8 +30,9 @@ function frame(m,fine,high){
   }
   m.box(0,high-.04,-.12,2.96,.11,.14,dark)
 }
-function dye(m,fine,v){
+function dye(m,fine,v,row){
   frame(m,fine,2.52)
+  if(row)return dyeDay(m,fine,v)
   for(const [x,w,h,k] of v?[[-.611,1.01,1.87,1],[.553,.95,1.47,0]]:[[-.74,.72,1.62,0],[.07,.73,1.86,2],[.86,.61,1.36,3]]){
     if(fine)hanging(m,x,2.443,-.062,w,h,k,.059,true)
     else m.panel('loom',x,2.443-h/2,-.06,w,h,0xffffff,[k*.25+.005,.007,k*.25+.245,.99])
@@ -80,16 +87,32 @@ function firedJar(m,x,r,h,glaze,variant){
     }
   }
 }
-function jars(m,fine,v){
+function jars(m,fine,v,row){
   const glaze=palettes[v]
-  m.box(0,.075,0,2.94,.15,.914,clay,'stone')
+  // Bedding stones belong to the vessel, not a single display plinth.
+  // Preserve the middle vessel in reach of the original work position.
+  if(!row)m.box(0,.075,0,2.94,.15,.914,clay,'stone')
   for(const [j,x,r,h] of [
     [[0,-.96,.41,.76],[1,-.16,.346,.62],[2,.68,.439,.81]],
     [[2,-1.02,.31,.54],[0,-.28,.41,.8],[1,.58,.37,.62]],
     [[0,-.81,.426,.80],[1,.15,.42,.77],[2,.97,.28,.43]]
   ][v]){
+    if(row){
+      const offset=x<-.48?-.103:x>.48?.086:-.016
+      m.face(0,0,offset*(v===1?-1:1))
+      flagstone(m,x,0,r*1.814,r*1.792,.15,-.092,[0x8a745e,0x837763,0x776c5e][j],fine)
+      if(fine)m.lathe(x,.137,0,[[r*.713,0],[r*.664,.026],[r*.57,.029]],0x877050,'reed',14)
+    }
     if(fine)firedJar(m,x,r,h,glaze[j],j)
     else m.lathe(x,.15,0,[[.64*r,0],[r,h*.53],[r*.97,h*.76],[r*.68,h*.92],[r*.73,h]],glaze[j],'glaze',7)
+    if(row&&r<.326){
+      dipping(m,x,r,h,fine)
+      continue
+    }
+    if(row&&(v===0?x>.49:v===1?x>.49:x<-.48)){
+      covered(m,x,r,h,fine,v===1?0x7f8d86:v===2?0xd9b382:0xbe6343)
+      continue
+    }
     m.lathe(x,.15+h,0,[[r*.94,0],[r*.94,.045],[r*.3,.138],[0,.148]],hemp,'reed',fine?14:6)
     if(fine){
       m.lathe(x,.15+h,0,[[r*.956,.014],[r*.967,.024],[r*.957,.035]],0xa17543,'reed',14)
@@ -100,11 +123,14 @@ function jars(m,fine,v){
     }
   }
 }
-function flowers(m,fine,v){
+function flowers(m,fine,v,row,paper){
   const glaze=palettes[v]
-  frame(m,fine,2.356)
-  for(let i=-4;i<=4;i++)m.box(i*.326,2.41,.009,.099,.084,.993,wood)
-  m.box(0,2.338,.384,2.92,.093,.109,dark)
+  if(!paper){
+    frame(m,fine,2.356)
+    for(let i=-4;i<=4;i++)m.box(i*.326,2.41,.009,.099,.084,.993,wood)
+    m.box(0,2.338,.384,2.92,.093,.109,dark)
+  }
+  if(row)return flowerTable(m,fine,v,glaze,paper)
   m.box(0,.53,-.044,2.83,.098,.81,wood)
   for(const s of [-1,1])for(const t of [-1,1])m.box(s*1.17,.268,t*.28,.106,.536,.108,dark)
   for(const [i,x] of [-.83,.074,.842].entries()){
@@ -145,12 +171,24 @@ function wheelwright(m,fine){
   }
   m.beam(point(0,0,-.14),point(0,0,.185),.123,.123,0x997449)
 }
-function baskets(m,fine,v){
+function baskets(m,fine,v,row){
   if(v===2)return wheelwright(m,fine)
   m.box(0,.458,0,2.73,.113,.91,dark)
   for(const x of [-1.16,1.16])for(const z of [-.31,.31])m.box(x,.214,z,.118,.434,.111,wood)
   for(const [x,r,h] of v?[[-.83,.31,.531],[0,.412,.385],[.864,.351,.578]]:[[-.864,.393,.448],[.009,.334,.584],[.873,.374,.36]]){
+    if(row)m.face(0,0,x<-.4?.071:x>.4?-.087:.018)
     const a=.515
+    if(row&&x<-.4){
+      basket(m,x,a,.006,r,.238,fine)
+      if(v)mandarins(m,x,a+.116,.006,r*.917,fine)
+      else basket(m,x+.026,a+.108,-.027,r*.813,.22,fine)
+      continue
+    }
+    if(row&&x>.4){
+      basket(m,x,a,-.132,r*.826,.273,fine)
+      winnow(m,x+.093,a+.296,.284,.303,fine)
+      continue
+    }
     m.lathe(x,a,0,[[.74*r,0],[r,h],[.9*r,h],[.65*r,h*.17],[0,h*.17]],0xbf955f,'reed',fine?16:8)
     if(!fine){
       for(const s of [-1,1])m.beam([x+s*r*.92,a+h,0],[x,a+h+.381,0],.044,.05,hemp)
@@ -158,7 +196,10 @@ function baskets(m,fine,v){
     }
     m.lathe(x,a+h-.04,0,[[r,0],[r*1.017,.045],[r*.88,.052]],wood,'wood',16)
     for(let i=0;i<9;i++){
-      const at=k=>[x+r*.92*Math.cos(k*Math.PI/9),a+h+.382*Math.sin(k*Math.PI/9),0]
+      const at=k=>{
+        const u=r*.92*Math.cos(k*Math.PI/9),t=row?x*(v?-.63:.447):0
+        return [x+u*Math.cos(t),a+h+.382*Math.sin(k*Math.PI/9),u*Math.sin(t)]
+      }
       m.beam(at(i),at(i+1),.035,.04,hemp)
     }
     for(let i=0;i<12;i++){
@@ -231,17 +272,31 @@ function wash(m,fine,v){
   m.box(b,1,0,.63,.06,.061,dark)
 }
 const builds=[dye,jars,flowers,baskets,wall,fence,wash]
-export function stoopModel(art,id,fine,v=0){
+export function stoopModel(art,id,fine,v=0,row=false,paper=false){
   const m=meshWriter(art)
-  builds[id](m,fine,v)
+  builds[id](m,fine,v,row,paper)
   return m.finish((fine?'巷居·':'巷居远景·')+bays[id][0])
 }
 export function stoopKits(art,batch){
+  const fitted=workKits(art,batch)
   const kits=editions.map((count,i)=>Array.from({length:count},(_,v)=>[
     batch(stoopModel(art,i,false,v),128,false),
     batch(stoopModel(art,i,true,v),48,true)
   ]))
-  return (items,p,low,zoom,t,place,tint)=>{
+  const bare=[],sheltered=[]
+  function rowBay(id,v,paper=false){
+    const winter=paper?sheltered:bare
+    if(id===2)winter[v]=[]
+    return [false,true].map(fine=>{
+      const model=stoopModel(art,id,fine,v,true,paper)
+      if(id===2)winter[v].push(batch(winterFlowers(art,model,fine,v,paper),16,fine))
+      return batch(model,16,fine)
+    })
+  }
+  const rows=kits.map((variants,id)=>id>3?variants:
+    variants.map((original,v)=>id===3&&v===2?original:rowBay(id,v)))
+  const paper=[0,1].map(v=>rowBay(2,v,true))
+  return (items,p,low,zoom,t,place,tint,row=false,cold=false,front)=>{
     for(const o of items){
       const r=Math.hypot(o.x-p.x,o.z-p.z,p.y-1.3)/Math.min(1.5,zoom)
       if(r>(low?52:87))continue
@@ -249,7 +304,9 @@ export function stoopKits(art,batch){
       t.rotation.y=yawOf(o)
       t.scale.set(o.scale,1,1)
       t.updateMatrix()
-      place(kits[o.id][o.finish%editions[o.id]][Number(r<(low?18:32))],tint)
+      const stocks=row&&cold&&o.id===2?(o.parasol?sheltered:bare):o.parasol?paper:(row?rows:kits)[o.id]
+      const kit=front&&o===items[0]?fitted[front]:stocks[o.finish%editions[o.id]]
+      place(kit[Number(r<(low?18:32))],tint)
     }
   }
 }

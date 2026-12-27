@@ -39,6 +39,11 @@ export function wardView(){
         const r=radius+(grass?10:18)
         if(v< -r)return false
         const u=dx*door.c-dz*door.s
+        if(door.openings&&v>0){
+          for(const o of door.openings)
+            if(u>=o.lo-.12+o.l*v-r*o.nl&&u<=o.hi+.12+o.r*v+r*o.nr)return true
+          return false
+        }
         return u>=-door.half-door.left*v-r*door.leftNorm&&
           u<=door.half+door.right*v+r*door.rightNorm
       }

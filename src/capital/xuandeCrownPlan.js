@@ -19,3 +19,7 @@ export const wingSkirt={hw:5.25,hd:3.58,eave:9.62,rise:wingFloor-9.62,
 // the last shade walks. Keep the same overall height below the lodge.
 export const wingRoof={hw:5.66,hd:3.82,eave:14.85,rise:2.85,
   hip:.39,wing:.97,sweep:.42,tint:0x577970,crown:true,cap:.293}
+
+// The single main ridge follows the inset between the two swept ends of
+// gate.blend. Travel evaluates this exact pitch through pitchTop.
+export const xuandePitch={eave:18.45,rise:4.08,hip:1.36,hw:15.275,hd:5.125,wing:.948,sweep:.205,cap:.525}

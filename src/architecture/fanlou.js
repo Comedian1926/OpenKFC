@@ -53,9 +53,12 @@ export async function parseFanlou(compressed,reflection,distant){
       at+=count*2
     }
   }
-  return function assemble(group,shared){
+  return function assemble(group,shared,raisedPorch=false){
     const materials=fanlouMaterials(shared,reflection)
     for(const {geometry,slot,matrix,name} of parts){
+      // The entrance canopy is replaced by a full music gallery. Retain
+      // the original tablet, threshold and beams below its deck.
+      if(raisedPorch&&name.includes('门庑檐'))continue
       if(!materials[slot])throw new Error('Unknown Fanlou slot '+slot)
       const inscription=slot==='gilt'&&/^贴金.*[樊樓]$/.test(name)
       const part=new T.Mesh(geometry,inscription?materials.inscription:materials[slot])

@@ -79,7 +79,7 @@ function surveyedRoom(lot){
   if(plan)return {plan}
 }
 
-export function shopInteriors(fitted,rangeAt=surveyedRoom){
+export function shopInteriors(fitted,rangeAt=surveyedRoom,hasFittings=true,workshopAt){
   const cached=new WeakMap()
   return lot=>{
     if(lot.type===6){
@@ -89,7 +89,7 @@ export function shopInteriors(fitted,rangeAt=surveyedRoom){
       return cached.get(lot)
     }
     if(occupiedHome(lot)){
-      if(!cached.has(lot))cached.set(lot,westCornerAt(lot)?cornerContacts(lot):homeContacts(lot,forms[lot.type]))
+      if(!cached.has(lot))cached.set(lot,westCornerAt(lot)?cornerContacts(lot):homeContacts(lot,forms[lot.type],hasFittings,workshopAt?.(lot)))
       return cached.get(lot)
     }
     if(!lot.guard&&!shopTypes.has(lot.type))return

@@ -1,5 +1,14 @@
 import {floorsFor,loftCeiling} from './courtLofts.js'
 import {tiledRoof} from '../architecture/roof.js'
+import {corbel} from '../architecture/joinery.js'
+
+export function courtPostHead(m,x,top,z,rich){
+  for(let k=0;k<3;k++){
+    m.box(x,top-.52+k*.18,z+k*.135,.4+k*.27,.16,.44+k*.14,k===1?0x477375:0x68291e)
+    m.box(x,top-.44+k*.18,z+.25,.19,.104,.55+.27*k,k===1?0xb08950:0x325950)
+  }
+  if(rich)corbel(m,x,top-.15,z,true,false)
+}
 
 // Silhouettes are art direction, not measured reconstructions. A cut gable
 // uses the same hip=0 travel surface as the roof mesh in the southern wards.
@@ -28,7 +37,7 @@ export const roofForms={
   门下省:{rise:1.73,hip:0,wing:0,gable:'brick',tint:0x737670}
 }
 
-export function hallCrown(m,block,hall,over,low,lintel){
+export function hallCrown(m,block,hall,over,low,lintel,custom=false){
   const {w,d,h,eave,name,type}=hall
   const shape=roofForms[name],{tiers=1,rise,balcony}=shape
   const great=type==='state',square=type==='ritual'
@@ -41,8 +50,8 @@ export function hallCrown(m,block,hall,over,low,lintel){
     const {lift}=levels[level-1]
     const roofRise=great?1.89:1.18
     width-=cut;depth-=cut
-    tiledRoof(m,rw,rd,roofRise,'jade',y,0,[width,depth],great&&!low)
-    for(const s of [-1,1]){
+    if(!custom)tiledRoof(m,rw,rd,roofRise,'jade',y,0,[width,depth],great&&!low)
+    if(!custom)for(const s of [-1,1]){
       block(s*(rw+width)/4,0,(rw-width)/2,rd,y+roofRise,y-.56)
       block(0,s*(rd+depth)/4,width,(rd-depth)/2,y+roofRise,y-.56)
     }
@@ -73,6 +82,7 @@ export function hallCrown(m,block,hall,over,low,lintel){
     y+=lift
   }
   m.face(0)
+  if(custom)return tiers
   const rw=width+2*over,rd=depth+2*over
   tiledRoof(m,rw,rd,rise,square?'spire':shape.gable?'slate':'jade',y,0,null,great&&!low,0,0,false,0,shape,over)
   block(0,0,rw,rd,y+rise,y-.51,{...shape,eave:y,hw:rw/2,hd:rd/2})

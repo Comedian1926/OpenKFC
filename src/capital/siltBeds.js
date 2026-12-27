@@ -1,7 +1,7 @@
 import {ferryBasin} from './westFerry.js'
 import {pointAt,banks,bankInset,slopeHeight} from './bankPlan.js'
 import {addressKey} from './trades.js'
-import {quayConflict,landing} from './bridgeMarket.js'
+import {quayConflict,landing,bankWork} from './bridgeMarket.js'
 import {rng} from '../craft.js'
 
 // Low mixed stands follow the submerged toe, outside the taller dry reeds.
@@ -57,10 +57,13 @@ for(const run of banks){
       parts.push({x:a,z:b,l:size,depth:size,height:.49+r()*.53,model:'brush',
         yaw:r()*6.28,tone:.69+r()*.42,shift:-.036})
     }
-    if(!parts.length)continue
+    // Dry scrub is independent from the reed belts. Keep the same random
+    // draws outside the tea platform and the approach to the washing steps.
+    const dry=parts.filter(p=>!bankWork(p.x,p.z))
+    if(!dry.length)continue
     const id=key(Math.floor(x/144),Math.floor(z/144))
     if(!verge.has(id))verge.set(id,[])
-    verge.get(id).push({x,z,parts})
+    verge.get(id).push({x,z,parts:dry})
   }
 }
 export const bankScrub=(i,j)=>verge.get(key(i,j))

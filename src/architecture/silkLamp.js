@@ -1,10 +1,10 @@
 // Gourd tassel, bamboo ribs and lacquered copper collars for the hanging lamps.
 // Shared UVs leave the upper and lower bands aligned at every diameter.
-export function silkLamp(m,x,y,z,size=1){
+export function silkLamp(m,x,y,z,size=1,bracket=true){
   const red=0x973324, bronze=0x9d6835, gold=0xd3a459
   const bottom=y-.84*size
   m.lampAnchor?.(x,y-.524*size,z,size)
-  m.box(x,y+.019,z-.235,.082,.075,.605,0x513932)
+  if(bracket)m.box(x,y+.019,z-.235,.082,.075,.605,0x513932)
   m.hanging(y,-size,x,z)
   m.box(x,y-.115*size,z,.029,.23*size,.029,0x543229)
   const turn=(profile,col,layer,sides=10)=>{

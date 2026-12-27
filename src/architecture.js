@@ -404,8 +404,8 @@ export function createArchitecture(fanlou,archive){
     }
   }
   const prototypes=new Map()
-  function building({kind='shop',w=10,d=8,floors=1,sign='',seed=0,open=false,south=false,residential=false,arcade=false,plot=null}={}){
-    const key=buildingKey({plot,kind,w,d,floors,sign,south,residential,arcade,seed,open})
+  function building({kind='shop',w=10,d=8,floors=1,sign='',seed=0,open=false,south=false,residential=false,arcade=false,plot=null,customCrown=false,raisedPorch=false}={}){
+    const key=buildingKey({plot,kind,w,d,floors,sign,south,residential,arcade,seed,open})+(customCrown?'|open-top':raisedPorch?'|gallery':'')
     if(prototypes.has(key))return prototypes.get(key).clone()
     inscriptions.length=0
     const cached=archive?.get?.(key,materials)
@@ -418,7 +418,7 @@ export function createArchitecture(fanlou,archive){
     if(kind==='inn' && sign==='樊楼' && fanlou){
       innInterior(m,w,d,hang,true)
       const result=m.finish(sign)
-      fanlou(result,materials)
+      fanlou(result,materials,raisedPorch)
       lineFanlou(result,materials)
       prototypes.set(key,result)
       return result.clone()
@@ -468,6 +468,9 @@ export function createArchitecture(fanlou,archive){
           elevation(m,materials,side,i,side%2?depth:width,side%2?width:depth,y,eave,
             {kind,open,south,sign,seed,wood,rich,publicHall,hasPorch,raised:i>0,over,wing})
         }
+        // An authored crown replaces this pitch only. The intermediate
+        // roof, upper landing, stair aperture and room fittings stay put.
+        if(customCrown&&!next)continue
         const hero=next ? sign==='松月茶寮'&&w===11 : sign==='听雨楼'
         tiledRoof(m,width+over*2,depth+over*2,rise,spire?'spire':rich?'jade':seed%3===1?'ash':'slate',eave,0,top,hero,0,hasPorch && !i ? 3.54 : 0,south,south?sign.charCodeAt(0)*17+seed+i*113:0,profile,over)
         if(profile?.lantern)roofLantern(m,profile.lantern,eave+rise)

@@ -6,17 +6,18 @@ import {imperialOpenings} from './imperialGate.js'
 import {fitRooms} from './courtRooms.js'
 import {ceremony} from './ceremony.js'
 import {audienceBay,audienceWalls,throneSetting} from './courtJoinery.js'
-import {hallCrown} from './courtRoofs.js'
+import {courtPostHead,hallCrown} from './courtRoofs.js'
 import {furnishHall} from './interiors.js'
 import {courtMaterials} from './courtMaterials.js'
 import {meshWriter} from '../architecture/mesh.js'
 import {tiledRoof} from '../architecture/roof.js'
 import {signboard} from '../architecture/signboard.js'
-import {corbel,rafterEnds} from '../architecture/joinery.js'
+import {rafterEnds} from '../architecture/joinery.js'
 import {courtGrounds,courtPaving} from './courtGrounds.js'
 import {place} from '../craft.js'
 import {Group} from 'three'
 import {courtOffset} from './scale.js'
+import {tabletOffset} from '../landmarks/palace.js'
 import {localHalls as halls,localGates as courtGates,garden,galleries,towers,processionalLights} from './courtPlan.js'
 
 const red=0x953421,ox=0x68291e,ink=0x392622,green=0x325950,blue=0x477375
@@ -85,7 +86,7 @@ function pavilionTrestles(root,materials,obstacle){
   }
 }
 
-function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structures,low,palace}){
+function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structures,low,palace,daqing}){
   function frame(x,z,side=0,floor=0){
     const a=side*PI/2,c=Math.round(cos(a)),s=Math.round(sin(a))
     const m=meshWriter(materials)
@@ -99,15 +100,11 @@ function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structu
     }
     return {m,block,finish}
   }
-  function post(m,x,z,y,top,r,rich){
+  function post(m,x,z,y,top,r,rich,custom=false){
     m.lathe(x,y,z,[[r*1.52,0],[r*1.52,.12],[r*1.23,.17],[r*1.38,.23],[r,.3]],stone,'stone',10)
     m.lathe(x,y+.27,z,[[r,0],[r*1.04,.34],[r*.89,top-y-.3]],red,'wood',12)
     for(const h of [y+.34,top-.61])m.lathe(x,h,z,[[r*1.1,0],[r*1.1,.077]],gold,'gilt',12)
-    for(let k=0;k<3;k++){
-      m.box(x,top-.52+k*.18,z+k*.135,.4+k*.27,.16,.44+k*.14,k===1?blue:ox)
-      m.box(x,top-.44+k*.18,z+.25,.19,.104,.55+.27*k,k===1?gold:green)
-    }
-    if(rich)corbel(m,x,top-.15,z,true,false)
+    if(!custom)courtPostHead(m,x,top,z,rich)
   }
   function lintel(m,w,y,z){
     m.box(0,y-.51,z,w+.37,.49,.26,green)
@@ -294,6 +291,7 @@ function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structu
     const {name,x,z,w,d,bays,eave,h,type,side}=hall
     const {m,block,finish}=frame(x,z,side)
     const great=type==='state',rich=great||type==='audience'||type==='ritual'
+    const custom=great&&daqing
     const y=h+eave,over=great?1.88:rich?1.34:type==='library'?1.18:.88
     const quiet=['study','office','service'].includes(type)
     const domestic=type==='residence'||type==='banquet'
@@ -304,10 +302,10 @@ function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structu
       const span=face%2?d:w,b=face%2?w/2:d/2
       const count=face%2?(great?5:3):bays,bay=span/count
       lintel(m,span,y,b)
-      if(rich)rafterEnds(m,span,b,y,over,.61,true)
+      if(rich&&!custom)rafterEnds(m,span,b,y,over,.61,true)
       for(let j=0;j<=count;j++){
         const u=-span/2+bay*j
-        if(!(face%2)||j>0&&j<count)post(m,u,b,h,y,great?.244:rich?.194:.145,rich)
+        if(!(face%2)||j>0&&j<count)post(m,u,b,h,y,great?.244:rich?.194:.145,rich,custom)
         if(j===count)continue
         const a=u+bay/2
         if(face===0&&abs(a)<bay*(great?1.45:.48)){
@@ -355,7 +353,8 @@ function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structu
         if(rich&&face%2)for(const s of [-1,1])for(const t of [-1,1])
           m.beam([a,h+(.54+t*.125)*eave,b+.015],[a+s*bay*.19,h+.54*eave,b+.015],.037,.041,0xbe8841)
       }
-      if(!face)signboard(m,materials,name,0,y-.8,b+.26,Math.min(w*.6,great?4.46:rich?2.94:2.55),great?1.14:rich?.77:.68)
+      if(!face)signboard(m,materials,name,0,y-.8+(custom?tabletOffset.y:0),b+.26+(custom?tabletOffset.z:0),
+        Math.min(w*.6,great?4.46:rich?2.94:2.55),great?1.14:rich?.77:.68)
     }
     m.face(0)
     const opening=w/bays*(great?3:1)-.56
@@ -365,7 +364,7 @@ function buildCourt({root,props,courtProps,materials,kit,market,obstacle,structu
       if(great)block(s*w/bays/2,d/2-.38,.7,1.21,y)
     }
     block(0,-d/2,w,.39,y)
-    const tiers=hallCrown(m,block,hall,over,low,lintel)
+    const tiers=hallCrown(m,block,hall,over,low,lintel,custom)
     finish(name,w,d,tiers,h)
   }
 

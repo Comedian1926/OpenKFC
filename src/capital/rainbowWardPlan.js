@@ -1,6 +1,7 @@
 import {dwellingTypes} from './householdPlan.js'
 import {wardCourtTypes,wardScreens} from './wardCourtPlan.js'
 import {facing} from './bearing.js'
+import {rainbow,ferryStalls} from './bridgeMarket.js'
 
 // Game addresses on the old eastern reach of the Bian. A frontage looks
 // along local +Z. Widths exclude the plinth, thresholds and projecting eaves.
@@ -109,6 +110,16 @@ export function rainbowWardDaylight(field){
 // Exclude grass and crops only, after their seeded draws. Never feed this
 // back into pageLots, tree planning, or the existing ferry reservations.
 export function rainbowWardClearing(x,z){
+  if(Math.abs(x-rainbow.x)<14&&Math.abs(z-rainbow.z)<36){
+    const u=x-rainbow.x,v=z-rainbow.z
+    // No grain between the two silk/tea stands, inside the shade or on
+    // the way to the adjoining houses. Leave the outer tilth undisturbed.
+    if(u<0&&v>21&&v<34.9&&u> -13.35)return true
+    if(u>0&&v>21.1&&v<31.6&&u<9.74)return true
+    if(u>0&&u<10.67&&v< -20.15&&v> -30.38)return true
+    if(u<0&&u> -9.72&&v< -23.6&&v> -30.84)return true
+    if(ferryStalls.some(([a,b])=>Math.abs(u-a)<3.64&&Math.abs(v-b)<3.69))return true
+  }
   if(x<4401||x>4565||!(z>433&&z<500||z>562&&z<626))return false
   if(z>=438&&z<=470&&x<=4563||z>=587&&z<=624&&x>=4404&&x<=4518)return true
   return rainbowWardPaths.some(([a,b,u,v,w])=>{

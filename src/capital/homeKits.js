@@ -1,10 +1,15 @@
+import {caneBench} from './southwestStoops.js'
+import {roomDetails,paperShade} from './southwestInteriors.js'
+import {northStations,northShade} from './northInteriors.js'
+import {elevations} from './southwestRooms.js'
 import {meshWriter} from '../architecture/mesh.js'
 import {hanging} from '../architecture/shops.js'
 import {stationTops} from './familyRooms.js'
 
 const oak=0x4f3023,cedar=0x885332,elm=0xa3764d,iron=0x4e4941
 const signs=[-1,1]
-function workshop(m,kind){
+function workshop(m,kind,fitted=false){
+  if(kind==='cane')return caneBench(m)
   if(kind==='scales'){
     m.box(0,.206,0,2.31,.412,1.134,elm)
     for(const s of signs)m.box(s*.536,1.03,.31,.137,1.62,.141,oak)
@@ -23,8 +28,10 @@ function workshop(m,kind){
     }
   }else if(kind==='bed'){
     m.box(0,.32,0,2.32,.46,1.18,cedar)
-    m.box(0,.605,0,2.26,.13,1.14,0x527472,'loom')
-    m.box(-.84,.775,0,.37,.209,.86,0xbd9e76,'loom')
+    if(!fitted){
+      m.box(0,.605,0,2.26,.13,1.14,0x527472,'loom')
+      m.box(-.84,.775,0,.37,.209,.86,0xbd9e76,'loom')
+    }
     for(const s of signs)m.box(1.135*s,.386,0,.072,.756,1.18,oak)
     for(let j=-2;j<=2;j++)m.box(j*.429,.325,-.593,.377,.32,.024,elm)
   }else if(kind==='oven'){
@@ -67,20 +74,45 @@ function workshop(m,kind){
     }
   }
 }
+export function frontStation(art,front){
+  const {station}=elevations[front],m=meshWriter(art)
+  if(northStations[front])northStations[front](m)
+  else{
+    workshop(m,station,true)
+    roomDetails[station](m)
+  }
+  return m.finish('巷内·'+front)
+}
+
+export function hallLamp(art,elevation,front,cord=true){
+  const lamp=meshWriter(art)
+  // In fitted rooms the cord ends just inside the ceiling slab.
+  const top=elevation?3.66-elevation.lamps[0][1]:1.555
+  const paper=northStations[front]?northShade(lamp,front):elevation&&paperShade(lamp,elevation.station)
+  const bottom=paper?.16:.225,width=paper?.021:.035
+  if(cord)lamp.box(0,(top+bottom)/2,0,width,top-bottom,width,oak)
+  if(!paper){
+    lamp.lathe(0,-.28,0,[[.144,0],[.203,.089],[.203,.458],[.144,.548]],0xf5be76,'lantern',8)
+    for(const s of signs){
+      lamp.box(0,s*.259,0,.337,.083,.337,oak)
+      for(const t of signs)lamp.box(s*.143,0,t*.143,.021,.48,.021,cedar)
+    }
+  }
+  return lamp.finish(paper?'巷内·纸灯':'里坊·堂灯')
+}
+
 export function stationKits(art,batch){
-  const kits={}
+  const kits={fitted:{},shades:{}}
+  for(const [front,elevation] of Object.entries(elevations)){
+    kits.fitted[front]=batch(frontStation(art,front),1,true)
+    kits.shades[front]=batch(hallLamp(art,elevation,front),1,false)
+  }
   for(const kind of Object.keys(stationTops)){
     const m=meshWriter(art)
     workshop(m,kind)
     kits[kind]=batch(m.finish('里坊·'+kind),48,true)
   }
-  const lamp=meshWriter(art)
-  lamp.box(0,.89,0,.035,1.33,.035,oak)
-  lamp.lathe(0,-.28,0,[[.144,0],[.203,.089],[.203,.458],[.144,.548]],0xf5be76,'lantern',8)
-  for(const s of signs){
-    lamp.box(0,s*.259,0,.337,.083,.337,oak)
-    for(const t of signs)lamp.box(s*.143,0,t*.143,.021,.48,.021,cedar)
-  }
-  kits.lamp=batch(lamp.finish('里坊·堂灯'),96,false)
+  kits.lamp=batch(hallLamp(art),96,false)
+  kits.shade=batch(hallLamp(art,null,null,false),24,false)
   return kits
 }

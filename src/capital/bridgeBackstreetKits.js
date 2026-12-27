@@ -11,7 +11,7 @@ const lime=0xd9c6a5,paper=0xebd4a5,both=[-1,1]
 
 // The upper slab surrounds the actual well. The low end needs a guard on
 // the floor above, the high end a landing open to the full gallery.
-function gallery(m,n,far,block,l,i){
+function gallery(m,n,far,block,l,i,priceDeck,gap){
   const {w,d,deck}=l,a=w/2,b=d/2,y=deck[i],base=deck[i-1]
   const {x,span,run}=stair(l,i),r=run/2
   function floor(x0,x1,z0,z1){
@@ -35,16 +35,27 @@ function gallery(m,n,far,block,l,i){
     m.beam([u,base+.91,r],[u,y+.91,-r],.12,.12,oak)
     for(let k=0;k<9;k++)n.box(u,base+.55+.4*k,r-.31-k*.62,.088,.94,.09,elm)
     block(u,0,.14,run,y,base)
-    rail(0,t*b,w,0)
+    // Retain the continuous handrail if the exterior gallery did not load.
+    const bay=t===1&&(gap?.[0]===i?gap:
+      priceDeck&&l.site==='fresh'&&l.use==='count'&&i===1?[1,-4.274,-3.046]:null)
+    if(bay){
+      for(const [lo,hi] of [[-a,bay[1]],[bay[2],a]]){
+        rail((lo+hi)/2,b,hi-lo,0)
+        far.box((lo+hi)/2,y+.5,b,hi-lo,1,.17,elm)
+      }
+    }else rail(0,t*b,w,0)
     rail(t*a,0,0,d)
     for(const out of [m,far]){
       out.box(0,y-.21,t*b,w+.5,.41,.42,pine)
       out.box(t*a,y-.21,0,.43,.41,d,oak)
       out.box(0,y-.28,t*(b+.29),w+.56,.12,.21,red)
     }
-    far.box(0,y+.5,t*b,w,1,.17,elm)
+    if(!bay)far.box(0,y+.5,t*b,w,1,.17,elm)
     far.box(t*a,y+.5,0,.17,1,d,elm)
-    if(l.levels===3)for(let k=-2;k<=2;k++)railPattern(n,k*l.pitch,y,t*(b+.07),l.pitch,true)
+    if(l.levels===3)for(let k=-2;k<=2;k++){
+      if(bay&&k*l.pitch>bay[1]&&k*l.pitch<bay[2])continue
+      railPattern(n,k*l.pitch,y,t*(b+.07),l.pitch,true)
+    }
   }
   rail(x,r,span,0)
   for(let k=0;k<18;k++){
@@ -109,7 +120,7 @@ function facade(m,n,far,block,l,t){
   for(const out of [m,n,far])out.face(0)
 }
 
-export function bridgeBackstreetKit(art,l){
+export function bridgeBackstreetKit(art,l,priceDeck=false,gap){
   const m=meshWriter(art),n=meshWriter(art),far=meshWriter(art),contacts=[]
   const block=(...p)=>contacts.push(p)
   const {w,d,h,name,deck,roof:r,over}=l
@@ -145,7 +156,7 @@ export function bridgeBackstreetKit(art,l){
     }
   }
   for(let j=0;j<=l.front.length;j++)m.box(j*l.pitch-w/2,h-.25,0,.25,.36,d,oak)
-  for(let i=1;i<deck.length;i++)gallery(m,n,far,block,l,i)
+  for(let i=1;i<deck.length;i++)gallery(m,n,far,block,l,i,priceDeck,gap)
   furnish(m,n,block,l)
   return {body:m.finish(name),detail:n.finish(name+'·细作'),shell:far.finish(name+'·远景'),contacts}
 }

@@ -8,9 +8,9 @@ export const fanlouGables=[
   {z:4.56,hw:2.1,hd:3.42,eave:17.36,rise:2.02}
 ]
 
-export function riverGables(materials){
+export function riverGables(materials,gables=fanlouGables){
   const m=meshWriter(materials)
-  for(const {z,hw,hd,eave,rise} of fanlouGables){
+  for(const {z,hw,hd,eave,rise} of gables){
     const front=z+hw,back=z-hw
     const high=t=>eave+rise*t*(.53+.47*t)
     for(const side of [-1,1]){

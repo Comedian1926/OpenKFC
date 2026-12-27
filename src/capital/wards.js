@@ -13,7 +13,7 @@ import {buildXuandeCrown} from './xuandeCrown.js'
 import {vermilionLights} from './vermilionRooms.js'
 import {shopDaylight} from './shopBacks.js'
 import {processionalStreet} from './procession.js'
-import {processionalLights} from './courtPlan.js'
+import {halls as palaceHalls,processionalLights} from './courtPlan.js'
 import {lakeWillows} from './lakeFringe.js'
 import {buildJinming} from './jinming.js'
 import {bankTrees} from './jinmingPlan.js'
@@ -57,7 +57,7 @@ import {streetLot,frontageFor} from './neighbourhoods.js'
 import * as T from 'three'
 import {bake,box,place,rng} from '../craft.js'
 import {pagoda} from '../architecture/outerWards.js'
-import {courtOffset} from "./scale.js"
+import {axis,courtOffset} from './scale.js'
 import {crossings,surveyHoles,surveyCircuit,circuit,palace,parcelHoles as holes,roads,contains,distance,walls,lake,portals,surveyPalace,surveyWalls,surveyRoads} from './plan.js'
 import {ramparts} from './walls.js'
 import {plains} from './terrain.js'
@@ -172,7 +172,8 @@ export function* capitalRecipe(context){
   const court=courtMaterials(architecture.materials,kit)
   const gateRooms=new T.Group()
   gateRooms.name='内外城值舍'
-  ramparts({...context,root,court,gateRooms})
+  const xuande=context.archive?.landmarks?.place('xuande',scene,obstacle,0,0,axis.宣德门)
+  ramparts({...context,root,court,gateRooms,xuande})
   const updateGates=distanceGate(gateRooms.children.map(mesh=>({
     mesh,bounds:new T.Box3().setFromObject(mesh),radius:low?270:435
   })),5)
@@ -187,7 +188,9 @@ export function* capitalRecipe(context){
   // Keep the rooms separate from the citywide reflection/shadow batches.
   const furnishings=new T.Group()
   yield '宫城殿宇'
-  buildPalace({...context,root,court,props:furnishings})
+  const state=palaceHalls.find(h=>h.type==='state')
+  const daqing=context.archive?.landmarks?.place('daqing',scene,obstacle,state.x,0,state.z)
+  buildPalace({...context,root,court,props:furnishings,daqing})
   for(const [x,z,height,size] of processionalLights)
     context.fixtures?.lamp(x,z+courtOffset,height,size)
   const addCourtLights=context.fixtures?.collect(solid,root,props)
@@ -200,8 +203,8 @@ export function* capitalRecipe(context){
   const regalia=eastRegalia(scene,court,low,solid)
   const gateWings=imperialWings(scene,court,low,solid)
   const ceremonial=royalCourtDress(scene,court,low,solid)
-  const royalAxis=royalSkyline(scene,court,low,solid)
-  buildXuandeCrown(root,props,court.library,obstacle,low)
+  const royalAxis=royalSkyline(scene,court,low,solid,xuande,daqing)
+  buildXuandeCrown(root,props,court.library,obstacle,low,xuande)
   buildPrecinctCourts(root,props,architecture.materials,obstacle)
   const updateHouseholds=buildHouseholds(scene,root,props,architecture.materials,obstacle,context.yardGates)
   if(context.fixtures)courtLamps(context.fixtures,datum,innerCourts,regalia)
@@ -226,7 +229,8 @@ export function* capitalRecipe(context){
     const kind=house?'house':shop?'shop':'hall'
     const frontage=house||shop?frontageFor({x,z,w,d,f,side,seed,shop,street,depot,addressId}):null
     const room=shop&&shopRoom(frontage)
-    const obj=architecture.building({w,d,floors:f,kind,sign:name,seed,residential:house,plot:frontage,arcade:room?'shop-backed':frontage&&bayType(frontage.trade)})
+    const customCrown=name==='金明池'&&context.archive?.landmarks?.place('jinming',scene,obstacle,x,h,z)
+    const obj=architecture.building({w,d,floors:f,kind,sign:name,seed,customCrown,residential:house,plot:frontage,arcade:room?'shop-backed':frontage&&bayType(frontage.trade)})
     const hall=publicPlan(name,kind,w,d,f,seed)
     if(hall)linePublic(obj,architecture.materials,hall,side===2?-1:1,turn?side:0)
     if(name==='潘楼')linePanlou(obj,architecture.materials)
@@ -235,7 +239,7 @@ export function* capitalRecipe(context){
     const shrink=.885**(f-1),over=(shop?.91:1.46)+(f>1?.455:0)
     const roof=frontage?.design.profile??{eave:f*4-.15+h,hw:w*shrink/2+over,hd:d*shrink/2+over,
       rise:Math.min(4.49,d*shrink*(shop?.24:.292)),hip:shop?.49:.72}
-    if(hall)publicContacts(hall,x,z,{...roof,side:turn},obstacle,side===2?-1:1,turn?side:0)
+    if(hall)publicContacts(hall,x,z,customCrown?null:{...roof,side:turn},obstacle,side===2?-1:1,turn?side:0)
     else if(name==='潘楼')panlouContacts(x,z,roof,obstacle)
     else if(room)shopContacts(frontage,{...roof,side:turn},obstacle)
     else obstacle(x,z,width,depth,roof.eave+roof.rise,0,{...roof,side:turn})
@@ -259,10 +263,12 @@ export function* capitalRecipe(context){
     }
   }
   for(const [name,x,z,n,scale,vertical] of towers){
-    const tower=place(root,pagoda(architecture.materials,n,true),x,0,z)
-    tower.scale.set(scale,vertical,scale)
-    const h=new T.Box3().setFromObject(tower).max.y
-    towerContacts(n,x,z,scale,h,obstacle,vertical)
+    if(!context.archive?.landmarks?.place(n===13?'iron':'fan',scene,obstacle,x,0,z)){
+      const tower=place(root,pagoda(architecture.materials,n,true),x,0,z)
+      tower.scale.set(scale,vertical,scale)
+      const h=new T.Box3().setFromObject(tower).max.y
+      towerContacts(n,x,z,scale,h,obstacle,vertical)
+    }
     structures.push({x,z,w:13,d:13,floors:n,kind:'pagoda',sign:name,ward:true})
   }
   // Preserve the deterministic tree sequence outside the replacement site.

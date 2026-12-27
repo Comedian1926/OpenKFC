@@ -1,6 +1,9 @@
+import {fitStreetProps} from './rowProps.js'
+import {fittedPage} from './fittedProfiles.js'
 import {fitEdgeHomes} from './edgeHomes.js'
 import {turnNorthYard} from './northYard.js'
-import {fitHomeCourts} from './homeCourts.js'
+import {yardContacts} from './southwestYards.js'
+import {fitHomeCourts,homeCourt} from './homeCourts.js'
 import {fitShopWorkyards} from './shopWorkyards.js'
 import {fitCottagePlots} from './cottagePlots.js'
 import {transplant} from './jinmingPlan.js'
@@ -376,6 +379,16 @@ export function pageLots(i,j){
   if(chen)chenPitches(lots)
   if(i===2&&j===-30)guardPosts(lots)
   if(!savedWalk(i,j))fitHomeCourts(lots,forms)
+  // Fit the shared yards after the addresses and the family rooms
+  // are final. Never consume a parcel draw or displace a seeded neighbour.
+  if(fittedPage(i,j))for(const lot of lots){
+    const plan=homeCourt(lot,forms[lot.type])
+    if(!plan?.elevation)continue
+    lot.annexes=yardContacts(lot,plan.front)
+    // Select the display mesh without moving or reassigning a resident’s workstation.
+    lot.workFront=plan.front
+  }
+  if(!preserve)fitStreetProps(lots,frame,paths,site)
   // Trim only generated orchard infill, after the seeded page is complete.
   if(Math.abs(cx-rainbow.x)<250&&Math.abs(cz-rainbow.z)<130)
     return lots.filter(p=>p.type!==-1||p.group!=='infill'||!quayConflict(p.x,p.z))

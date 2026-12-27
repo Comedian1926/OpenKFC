@@ -92,6 +92,21 @@ export function landing(x,z){
   const u=x-rainbow.x,v=z-rainbow.z
   return bankSteps.some(p=>Math.abs(u-p.x)<1.7&&Math.abs(v-p.z)<4)||decks.some(p=>Math.abs(u-p.x)<p.w/2+1.5&&Math.abs(v-p.z)<p.d/2+2)||Math.abs(u)<7&&Math.abs(v)<22||u> -27.5&&u< -7&&v>6&&v<21
 }
+
+// Keep the beach vegetation on either side of the hauled hull, net, and
+// landing, including the banks between them. Do not redredge the channel.
+export function bankWork(x,z){
+  const u=x-rainbow.x,v=z-rainbow.z
+  if(Math.abs(u)>36||Math.abs(v)>18)return false
+  if(v<0){
+    const a=u+28.34,b=v+12.34
+    return Math.abs(.9833*a+.182*b)<3.44&&Math.abs(.9833*b-.182*a)<1.48||
+      u> -23.95&&u< -17.43&&v> -14.04&&v< -11.12||
+      u>15.78&&u<25.96&&v> -15.37&&v< -10.06
+  }
+  return u>28.19&&u<33.18&&v>10.89&&v<13.47||
+    u>28.97&&u<31.98&&v>13.27&&v<16.58
+}
 export function ferryJobs(p,quiet,low,walks,stalls){
   if(Math.hypot(p.x-rainbow.x,p.z-rainbow.z)>(low?56:78))return
   const {x,z}=rainbow
@@ -152,10 +167,17 @@ export function ferryYard(x,z){
     storehouses.some(h=>Math.abs(u-h.x)<h.w*.5+1.32&&Math.abs(v-h.z)<h.d*.5+1.32)
 }
 
+// The same planting pocket occurs in both the generated parcels and the
+// baked distant grove. Retain the willow on the lip in both views.
+export function teaRoomFootprint(x,z){
+  const dx=x-rainbow.x,dz=z-rainbow.z
+  return dx>9.1&&dx<14.5&&dz> -30&&dz< -19.9
+}
+
 // Test only the playable centre strip. Keep the water-side fringe shaded.
 export function quayConflict(x,z){
   if(Math.abs(x-rainbow.x)>171||Math.abs(z-rainbow.z)>58)return false
-  if(ferryYard(x,z))return true
+  if(teaRoomFootprint(x,z)||ferryYard(x,z))return true
   return ferryRoads.some(([a,b,c,d])=>{
     const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)))
     return (x-a-t*u)**2+(z-b-t*v)**2<1.55**2

@@ -1,3 +1,12 @@
+import {farTrim} from './rowHousesArt.js'
+import {lampLineKits} from './rowLights.js'
+import {goodsKits} from './rowGoods.js'
+import {washMaterial} from './southwestWash.js'
+import {rowEdgeKits} from './rowEdges.js'
+import {rowGardenKits} from './rowGardens.js'
+import {awningKits,basketShade} from './rowShades.js'
+import {passageModel,passageRoof} from './rowPassages.js'
+import {streetBody} from './rowVolumes.js'
 import {courtFrame,mergeCourtFrames} from '../gpu/courtPatina.js'
 import {westCornerBody,cornerForm} from './westCornerHome.js'
 import {cornerKits} from './westCornerHomeKits.js'
@@ -55,7 +64,7 @@ import {joineryKits} from './joinery.js'
 import {meadow} from './meadow.js'
 import {groveKits,groveTier,byBank} from './grove.js'
 import {kerbKits} from './kerbKits.js'
-import {showRolls,wardRoofKits} from './wardRoofs.js'
+import {showRolls,visibleRolls,wardRoofKits} from './wardRoofs.js'
 import {loftModel} from './lofts.js'
 import {newFronts,courtHouse} from './marketStudy.js'
 import {roofAt,halfWidth,halfDepth,height,loftHeight,loftForms} from './roofPlan.js'
@@ -73,7 +82,7 @@ import {meshWriter} from '../architecture/mesh.js'
 import {span,forms,roofs,pageLots} from './compounds.js'
 export {pageLots}
 
-export function pageCache(capacity=160){
+export function pageCache(capacity=160,workshopAt){
   const cache=new Map()
   function insert(i,j,lots){
     // Worker-prefetched lots do not inherit the document's study URL.
@@ -97,7 +106,7 @@ export function pageCache(capacity=160){
     cache.set(key,lots)
     return lots
   }
-  return {get,insert,peek:(i,j)=>cache.get(i+','+j),contacts:parcelContacts(),has:(i,j)=>cache.has(i+','+j),alleys,moored:(x,z)=>moorings(Math.floor(x/span),Math.floor(z/span)).solids,at:(x,z)=>get(Math.floor(x/span),Math.floor(z/span)),get size(){return cache.size}}
+  return {get,insert,peek:(i,j)=>cache.get(i+','+j),contacts:parcelContacts(workshopAt),has:(i,j)=>cache.has(i+','+j),alleys,moored:(x,z)=>moorings(Math.floor(x/span),Math.floor(z/span)).solids,at:(x,z)=>get(Math.floor(x/span),Math.floor(z/span)),get size(){return cache.size}}
 }
 
 // A second line of eaves breaks up tall frontages. Keep the overhang and
@@ -213,18 +222,18 @@ function silhouette(materials,i,gallery=false,home=false,through=false){
   if(through&&forms[i][2]>1)loadingHood(m,forms[i][0],forms[i][1],false)
   if(gallery)drawGallery(m,forms[i][0],forms[i][1],false)
   else porch(m,i,false)
-  return courtFrame(m.finish('远坊'),roofs[i].eave,{'木作·榆木':0})
+  return courtFrame(farTrim(m.finish('远坊'),materials),roofs[i].eave)
 }
 export function wallDetail(r,y,roof,detail){
   return r<detail&&Math.hypot(r,Math.max(0,y-roof.eave))<detail
 }
 
-export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,architecture,plants,low,fast=false,skylinePages,copse,yardGates,multiDraw=false}){
-  const pages=pageCache(),root=new T.Group(),transform=new T.Object3D()
+export function streamWards({scene,fixtures,bendTrees=[],rowBlender,workshops,marketShops=[],brick,architecture,plants,low,fast=false,skylinePages,copse,yardGates,multiDraw=false}){
+  const pages=pageCache(160,workshops?.at),root=new T.Group(),transform=new T.Object3D()
   root.name='东京里坊分区'
   scene.add(root)
-  const all=[],nonempty=[],view=wardView(),field=wardField(pages,fixtures)
-  field.soil=plotField(field.ground)
+  const all=[],nonempty=[],view=wardView(),field=wardField(pages,fixtures,workshops)
+  field.soil=plotField(field.ground,workshops)
   function batch(model,capacity,shadow,combine=true,instances=null){
     model.updateMatrixWorld(true)
     const meshes=[],parts=new Map()
@@ -289,7 +298,8 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
   const shadows=batch(contact,5000,false),contactAt=contactPlanes(low,datum)
   const start=all.length
   const close=forms.map((_,i)=>batch(closeModel(architecture,i),384,true))
-  const farMaterials={...architecture.materials,facade:facadeMaterial()}
+  const rowWash=washMaterial('row')
+  const farMaterials={...architecture.materials,facade:facadeMaterial(),wash:rowWash}
   const distant=forms.map((_,i)=>batch(silhouette(farMaterials,i),2048,false))
   const galleries=new Map(galleryTypes.map(i=>[i,{
     near:batch(closeModel(architecture,i,true),96,true),
@@ -311,13 +321,19 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
   }]))
   const westHome=cornerKits(architecture.materials,roofs[15].eave,batch)
   const garrison=garrisonKits(architecture.materials,batch)
-  const courts=homeCourtKits(architecture.materials,batch,homes)
+  const courts=homeCourtKits(architecture.materials,batch,homes,plants,rowWash,rowBlender,workshops)
+  const lightLine=lampLineKits(architecture.materials,batch)
+  const dressGoods=goodsKits({...architecture.materials,wash:rowWash},batch,contactAt,shadows)
   const ranges=homeRangeKits(architecture.materials,batch,homes)
   const lanePorches=lanePorchKits(architecture.materials,batch)
   const coverings=wardRoofKits(architecture.materials,batch)
+  const passagesOfRows=[false,true].map(fine=>batch(passageModel(architecture.materials,fine),4,fine))
+  const passagePlants=rowGardenKits(architecture.materials,batch,plants)
+  const {basket:basketCovers,flower:paperCovers}=awningKits(architecture.materials,batch)
   const attic=loftForms.map((_,i)=>batch(loftModel(architecture.materials,true,i),192,true))
   const drum=loftForms.map((_,i)=>batch(loftModel(architecture.materials,false,i),1024,false))
   const dressStoops=stoopKits(architecture.materials,batch)
+  const dressEdges=rowEdgeKits(architecture.materials,batch,contactAt)
   const dressWall=wallKits(architecture.materials,batch)
   const gates=[0,1,2].map(id=>batch(gateOutline(architecture.materials,id),1024,false))
   const returns=[false,true].map(royal=>batch(returnOutline(architecture.materials,royal),2048,false))
@@ -379,10 +395,10 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
   const landings=landingKits(architecture.materials,batch)
   const shore=reedBeds(root,batch,brick)
   const year=growingYear(),harvest=cornfields(scene,low,pages,year.weights)
-  let cropRevision=-1,wetlandSeason=year.key
+  let cropRevision=-1,plantSeason=year.key,flowerStalls=false
   const drains=gutters(root,field,pages,low,canalMaterials(architecture.materials).stone)
   const fields=meadow(scene,low,pages,copse)
-  const updateSkyline=skyline(root,skylinePages,low,farMaterials.facade)
+  const updateSkyline=skyline(root,skylinePages,low,farMaterials.facade,!!rowBlender,workshops?.sky)
   const yards=yardKits(yardGates,architecture.materials,batch)
   const joineryStart=all.length
   const dress=joineryKits(architecture.materials,forms,batch)
@@ -402,6 +418,14 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
   const tint=new T.Color()
   // Keep all fitted parts at the foundation's height even when the
   // joiner moves the transform to a window, eave or end of a beam.
+  function cover(roof,near,mirrored,rolls,p,r,zoom,style){
+    const kit=coverings(roof,style)
+    transform.scale.set(roof.hw/halfWidth,roof.rise/height,roof.hd/halfDepth)
+    transform.updateMatrix()
+    place(near?kit.close:kit.distant,tint)
+    if(mirrored)reflect(kit.distant,tint)
+    if(rolls)place(visibleRolls(kit,roof,p,r,zoom),tint)
+  }
   let footingY=null
   function place(parts,color,wallColor){
     const y=footingY??datum(transform.position.x,transform.position.z)
@@ -447,10 +471,12 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
     const {x:spring,y:summer,z:winter}=year.weights
     const active=year.key==='autumn'?1-spring-summer-winter:
       year.key==='spring'?spring:year.key==='summer'?summer:winter
-    const change=wetlandSeason!==year.key&&active>=.5
-    if(change)wetlandSeason=year.key
+    const change=plantSeason!==year.key&&active>=.5
+    const restock=change&&flowerStalls&&(plantSeason==='winter'||year.key==='winter')
+    if(change)plantSeason=year.key
+    const cold=plantSeason==='winter'
     const selected=select(p,zoom,camera,opening)||
-      (change&&((Math.abs(p.x+4040)<427&&Math.abs(p.z+28)<207)||nearMarsh(p)))
+      restock||(change&&((Math.abs(p.x+4040)<427&&Math.abs(p.z+28)<207)||nearMarsh(p)))
     if(selected||cropRevision!==year.revision){
       harvest(p,view)
       cropRevision=year.revision
@@ -459,6 +485,7 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
       if(camera&&p.y<15)prep.prepare(p)
       return
     }
+    flowerStalls=false
     field.update(p)
     fields(p,view,drains(p))
     // Only the preceding nonempty batches need clearing. This includes
@@ -492,6 +519,15 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
     const pool=nearestPond(p.x,p.z,low?42:56)
     const waterRange=byBank(p.x,p.z,low?65:115)?(low?92:156):0
     const fullDetail=(street&&fast?43:low?72:108)*Math.min(1.6,zoom)
+    for(const yard of courts.courts){
+      const r=Math.hypot(yard.x-p.x,yard.z-p.z,p.y-1)
+      if(r>fullDetail||!view.inView(yard.x,yard.z,r,9))continue
+      transform.position.set(yard.x,0,yard.z)
+      transform.rotation.y=Math.atan2(yard.s,yard.c)
+      transform.scale.setScalar(1)
+      transform.updateMatrix()
+      place(r<(low?25:39)*Math.min(1.6,zoom)?yard.near:yard.mid)
+    }
     for(const lot of bendTrees){
       const {x,z}=lot,r=Math.hypot(x-p.x,z-p.z,p.y-4)
       if(r>trees||!view.inView(x,z,r))continue
@@ -563,14 +599,14 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
         const cx=(i+.5)*span,cz=(j+.5)*span,dist=Math.hypot(cx-p.x,cz-p.z)
         if(dist>range+102||!view.inView(cx,cz,dist,120))continue
         const lots=pages.get(i,j)
-        gardens(i,j,p,view,low,zoom,transform,place,pool,reflect,wetlandSeason)
+        gardens(i,j,p,view,low,zoom,transform,place,pool,reflect,plantSeason)
         yardDetails(i,j,p,view,low,transform,place,yards)
         if(dist<462)landings(moorings(i,j),p,view,low,zoom,waterRange,grove,transform,place,reflect,shadows,stands.freight)
         if(Math.abs(i-wardCell(p.x,span))<=2&&Math.abs(j-wardCell(p.z,span))<=2)
           field.soil.visit(i,j,lots,pages.alleys(i,j))
         for(const lot of lots){
           const corner=westCornerBody(lot)
-          const {x,z,type,trade,yard,roof,stand}=corner??lot
+          const {x,z,type,trade,yard,roof,stand}=corner??streetBody(lot)
           // Classify with the baked centimetre grid to avoid a gap at the seam.
           const grid=type<0?32:100
           const r=Math.hypot(Math.round(lot.x*grid)/grid-p.x,Math.round(lot.z*grid)/grid-p.z)
@@ -578,6 +614,7 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
           const mirrored=r<waterRange&&byBank(x,z,48)||pool&&Math.hypot(x-pool.x,z-pool.z)<71
           const shop=type===16&&fitted.get(marketShop(lot))
           const detail=street&&Math.abs(z-marketZ)>17?(fast?22:sheltered?48:fullDetail):fullDetail
+          let covered=false,customRoof=false,workshop=false
           const rowShop=trade&&r<detail&&rangeAt(lot)
           const {y:groundY,dx,dz}=contactAt(x,z)
           footingY=groundY
@@ -631,27 +668,35 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
             }
             const home=occupiedHome(lot),hall=garrisonAt(lot)
             const gallery=openGallery(lot)
-            const walkout=corner?westHome:hall?garrison[hall.use]:home?(ranges(lot)??courts(lot)??homes.get(model)):yardShop(lot)?(gallery?returnsToYard:passages).get(model):gallery&&galleries.get(model)
+            const walkout=corner?westHome:hall?garrison[hall.use]:home?(ranges(lot)??courts(lot,cold)??homes.get(model)):yardShop(lot)?(gallery?returnsToYard:passages).get(model):gallery&&galleries.get(model)
+            customRoof=!!walkout?.cover
+            workshop=!!walkout?.sample?.models.workshop
+            covered=workshop||nearWall&&walkout?.sample?.models.awning
             const proxy=walkout?walkout.far:distant[model]
-            place(nearWall?(rowShop?.near??walkout?.near??close[model]):proxy,tint,wash)
-            if(home&&nearWall)lanePorches(lots,lot,place,tint)
+            const middle=walkout?.sample&&r>(low?24:38)*Math.min(zoom,1.6)
+            const facade=middle?walkout.mid:rowShop?.near??walkout?.near??close[model]
+            place(nearWall?facade:proxy,tint,wash)
+            if(home&&nearWall&&!walkout?.front&&!walkout?.row)lanePorches(lots,lot,place,tint)
             if(mirrored)reflect(proxy,wash)
             if(home&&nearWall&&r<(low?21:35)*Math.min(zoom,1.53)){
               const [c,s]=facing(lot)
-              if(!corner)for(const [u,y,v] of pendants[type]){
+              if(!corner)for(const [u,y,v] of walkout?.lamps??pendants[type]){
                 transform.position.set(x+c*u+s*v,y,z-s*u+c*v)
                 transform.updateMatrix()
-                place(stations.lamp)
+                place(walkout?.row&&walkout.lamps?stations.shade:stations.shades[walkout?.front]??stations.lamp)
               }
+              let front=stations.fitted[walkout?.front]
               for(const [kind,u,y,v] of corner?cornerStations:homeStations(lot,forms[type])){
                 transform.position.set(x+c*u+s*v,y,z-s*u+c*v)
                 transform.updateMatrix()
-                place(stations[kind],tint)
+                place(front??stations[kind],tint)
+                front=undefined
               }
               transform.position.set(x,0,z)
             }
             if(type===12&&r<detail)dressWall(Math.hypot(r,p.y-1.5)/Math.min(zoom,1.6),low,transform,place,tint,true)
-            if(roof&&!hall&&!corner&&r<detail) dress(lot,Math.hypot(r,p.y-3)/Math.min(1.6,zoom),low,transform,place,tint)
+            // The fitted street already includes its own joinery.
+            if(roof&&!walkout?.sample&&!hall&&!corner&&r<detail)dress(lot,Math.hypot(r,p.y-3)/Math.min(1.6,zoom),low,transform,place,tint)
           }
           const [base]=shadows[0]
           transform.position.y=-.018
@@ -673,13 +718,48 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
               place((r<detail?attic:drum)[l.style],tint,wash)
               if(mirrored)reflect(drum[l.style],wash)
             }
-            const kit=coverings[roof.family]
-            transform.position.y=roof.eave
-            transform.scale.set(roof.hw/halfWidth,roof.rise/height,roof.hd/halfDepth)
-            transform.updateMatrix()
-            place(r<detail?kit.close:kit.distant,tint)
-            if(mirrored)reflect(kit.distant,tint)
-            if(showRolls(lot,p,r,low,zoom))place(kit.relief,tint)
+            const awning=!covered&&r<(low?52:87)*Math.min(zoom,1.5)&&basketShade(lot)
+            if(awning){
+              const [c,s]=facing(lot)
+              transform.position.set(x+c*awning.x+s*awning.z,0,z-s*awning.x+c*awning.z)
+              transform.scale.set(1,1,awning.d/2)
+              transform.updateMatrix()
+              place(basketCovers[Number(r<(low?23:36)*Math.min(zoom,1.5))],tint)
+              if(mirrored)reflect(basketCovers[0],tint)
+              transform.position.set(x,0,z)
+            }
+            if(roof.passage){
+              const part=roof.passage,[c,s]=facing(lot)
+              if(!customRoof){
+                transform.position.set(x+c*part.x+s*part.z,0,z-s*part.x+c*part.z)
+                transform.scale.set(part.w/passageRoof.w,1,part.d/passageRoof.d)
+                transform.updateMatrix()
+                place(passagesOfRows[Number(r<detail)],tint)
+                if(mirrored)reflect(passagesOfRows[0],tint)
+                transform.position.set(x,0,z)
+              }
+              if(r<(part.tree?range:detail)){
+                transform.scale.setScalar(1)
+                transform.updateMatrix()
+                const kits=passagePlants.get(part.garden)
+                place(kits[Number(r<(low?36:54)*Math.min(zoom,1.5))])
+                if(mirrored)reflect(kits[0])
+              }
+            }
+            if(!customRoof){
+              const rolls=showRolls(lot,p,r,low,zoom)
+              if(roof.plates){
+                const [c,s]=facing(lot)
+                for(const plate of roof.plates){
+                  transform.position.set(x+c*plate.x+s*plate.z,plate.eave,z-s*plate.x+c*plate.z)
+                  transform.rotation.y=yawOf(lot,plate.side)
+                  cover(plate,r<detail,mirrored,rolls,p,r,zoom,roof.rowStyle)
+                }
+              }else{
+                transform.position.y=roof.eave
+                cover(roof,r<detail,mirrored,rolls,p,r,zoom)
+              }
+            }
           }
           if(type<0&&Math.hypot(r,p.y-2)<(low?18:35)){
             transform.position.y=0
@@ -778,7 +858,24 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
               place(yards[key])
             }
           }
-          if(lot.stoops)dressStoops(lot.stoops,p,low,zoom,transform,place,tint)
+          if(roof?.rowStyle!==undefined&&r<(low?31:48)*Math.min(zoom,1.52))
+            dressEdges(lot,forms[type],transform,place)
+          if(lot.strand&&r<(low?54:88)*Math.min(zoom,1.5))
+            lightLine(lot.strand,low,r,zoom,transform,place)
+          const paper=!workshop&&lot.stoops?.[0]?.parasol
+          if(paper&&r<(low?52:87)*Math.min(zoom,1.5)){
+            transform.position.set(paper.x,0,paper.z)
+            transform.rotation.y=yawOf(lot)
+            transform.scale.setScalar(1)
+            transform.updateMatrix()
+            place(paperCovers[Number(r<(low?21:36)*Math.min(zoom,1.5))])
+          }
+          if(!workshop&&lot.curb)dressGoods(lot.curb,p,low,zoom,transform,place,cold)
+          if(!workshop&&lot.stoops){
+            const row=roof?.rowStyle!==undefined
+            if(row&&lot.stoops[0]?.id===2)flowerStalls=true
+            dressStoops(lot.stoops,p,low,zoom,transform,place,tint,row,cold,lot.workFront)
+          }
           if(stand?.detached){
             const dist=Math.hypot(stand.x-p.x,stand.z-p.z,p.y-1.5)/Math.min(zoom,1.6)
             if(dist<(low?48:82)){
@@ -857,5 +954,5 @@ export function streamWards({scene,fixtures,bendTrees=[],marketShops=[],brick,ar
     for(const m of all)if(m.visible&&m.name.startsWith(prefix))n++
     return n
   }
-  return {update,pages,year,contacts:pages.contacts,interior:shopInteriors(fitted,rangeAt),at:pages.at,moored:pages.moored,field,visibleCount,packed,preparation:prep.stats}
+  return {update,pages,year,contacts:pages.contacts,interior:shopInteriors(fitted,rangeAt,!!rowBlender,workshops?.at),at:pages.at,moored:pages.moored,field,visibleCount,packed,preparation:prep.stats}
 }

@@ -30,7 +30,7 @@ function screen(m,x,z,w,d,top,base,finish){
   m.face(0)
 }
 
-function pentRoof(m,x,z,w,d,edge,fine){
+export function pentRoof(m,x,z,w,d,edge,fine){
   const a=x-w/2,b=x+w/2,lip=z+d/2
   const point=(u,t,h=0)=>[u,edge+(3.46-edge)*t+h,lip-d*t]
   m.quad('tiles',0x606562,point(a,0),point(b,0),point(b,1),point(a,1),[0,0,w*.63,d*.68])
@@ -49,7 +49,7 @@ function pentRoof(m,x,z,w,d,edge,fine){
 
 // A transverse ridge over the reading bench, with its own king post and
 // paired verge boards. Both pitches run back into the main wall plate.
-function readingGable(m,x,z,w,d,edge,fine){
+export function readingGable(m,x,z,w,d,edge,fine){
   const front=z+d/2,rear=z-d/2,peak=3.46
   m.box(x,edge-.136,rear+.84,w,.17,.17,oak)
   m.box(x,(peak+edge)/2-.088,front-.1,.136,peak-edge+.14,.131,oak)

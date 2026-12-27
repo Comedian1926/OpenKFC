@@ -1,3 +1,6 @@
+import {fittedProfile} from './fittedProfiles.js'
+import {streetVolume} from './rowVolumes.js'
+import {rowAddress} from './rowAddresses.js'
 import {courtHouse} from './marketStudy.js'
 import {marketTier} from './stoneMarketPlan.js'
 
@@ -17,6 +20,17 @@ export const families=[
   name,id,ratio,skirt,wing,sweep,tint,gable,hw:halfWidth,hd:halfDepth,rise:height,
   hip:(1-ratio)*halfWidth/halfDepth,local:true
 }))
+
+// The same two suspended gables, with a small lift at the verge of
+// residential rows. Both the old halls and the fitted courts retain
+// their own roof curves. Full-size values are scaled with the rise.
+export const streetGables=[
+  {...families[0],rowGable:true,wing:.351,sweep:.197},
+  {...families[1],rowGable:true,wing:.278,sweep:.243}
+]
+export function roofProfile(r){
+  return r.rowGable?streetGables[r.family]:families[r.family]
+}
 
 // Derive from the centimetre address also available to the baked skyline.
 // This must consume no draws from the parcel generator.
@@ -82,11 +96,14 @@ export function roofAt(base,type,x,z){
   const house=courtHouse(type,x,z)
   // The broad bakehouse keeps its original plot, but drops to one storey.
   if(house==='oven')base={...base,eave:4.16,rise:2.18}
-  const [family,variation]=house==='oven'?[1,1]:house==='tea'?[4,.93]:roofChoice(type,x,z)
-  const f=families[family]
+  const profile=fittedProfile(type,x,z)
+  const row=profile||house?undefined:rowAddress(type,x,z)
+  const fixed=profile??row
+  const [family,variation]=fixed?[fixed.family,1]:house==='oven'?[1,1]:house==='tea'?[4,.93]:roofChoice(type,x,z)
+  const f=row&&streetGables[family]||families[family]
   const key=address(x,z)
   let tier=null,hw=base.hw,hd=base.hd
-  const planned=house==='inn'?{style:2,lift:3.68}:house==='tea'?{style:0,lift:2.97}:marketTier(type,x,z)
+  const planned=row?.loft?{style:2,lift:1.8}:house==='inn'?{style:2,lift:3.68}:house==='tea'?{style:0,lift:2.97}:marketTier(type,x,z)
   if(planned===undefined?(key>>>24)*100<256*(frequency[type]??0):planned!==null){
     const style=planned?.style??loftStyle(type,key),form=loftForms[style],v=((key>>>8)&15)/15
     const lift=planned?.lift??(style===1?3.52+.68*v:style===2?1.62+.32*v:type===6?3.05:2.12+.82*v)
@@ -98,8 +115,27 @@ export function roofAt(base,type,x,z){
   // Lower, longer ridges on the residential ranges. Keep civic halls
   // and corner inns prominent above the mass of grey tiles.
   const pitch=type===6||type===10||type===22?1:type===14||type===18?.91:.94
-  const rise=base.rise*pitch*scale*variation*[.91,1.04,.85,1,1.12,1.08][family]
-  return {...base,tier,hw,hd,eave:base.eave+(tier?.lift??0),family,rise,skirt:f.skirt,hip:(1-f.ratio)*hw/hd,
+  const rise=fixed?.rise??base.rise*pitch*scale*variation*[.91,1.04,.85,1,1.12,1.08][family]
+  const roof={...base,...(profile&&{front:profile.front}),tier,
+    ...plate(f,hw,hd,base.eave+(tier?.lift??0),rise)}
+  if(row){
+    roof.rowStyle=row.style
+    roof.mass=row.mass
+    roof.setback=row.setback
+    if(row.passage)roof.passage=row.passage
+    const volume=streetVolume(type,row.style,row.mass,base.hw*6/halfWidth,base.hd*4/halfDepth,base.eave)
+    if(volume){
+      const {main,wing,lean}=volume
+      roof.plates=[{...main,...plate(f,main.hw,main.hd,base.eave,rise)}]
+      if(wing)roof.plates.push({...wing,...plate(streetGables[family===1?1:0],wing.hw,wing.hd,volume.ceiling,
+        Math.min(rise*.81,wing.hd*.58))})
+      if(lean)roof.lean=lean
+    }
+  }
+  return roof
+}
+function plate(f,hw,hd,eave,rise){
+  return {hw,hd,eave,family:f.id,...(f.rowGable&&{rowGable:true}),rise,skirt:f.skirt,hip:(1-f.ratio)*hw/hd,
     wing:f.wing*rise/height,sweep:f.sweep*rise/height,tint:f.tint,
     gable:f.gable,cap:.218*rise/height}
 }
@@ -117,6 +153,15 @@ const raisedEnd=[...plainEnd,
   [-.218,.82,-.26,.686,.112,.102,0xa28c5a]
 ]
 export const ridgeEnd=id=>id===5?raisedEnd:plainEnd
+
+// Two timbers on each sloping edge of a half-hip. Dimensions are in
+// the unscaled roof frame. The narrower outer piece sits a little lower.
+export const bargeDrop=.04
+export const bargeBoards=[
+  {offset:.035,width:.174,depth:.21,lift:-bargeDrop},
+  {offset:.082,width:.103,depth:.096,lift:-bargeDrop}
+]
+export const hipCap={width:.197,depth:.172,lift:.054}
 
 // Intersect a vertical line with the end tiles in their local elevation.
 // In particular, the top of a half-hip is cantilevered over a much lower

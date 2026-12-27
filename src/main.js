@@ -1,3 +1,4 @@
+import {loadLandmarks} from './landmarks/index.js'
 import './game/scroll.css'
 import './game/wind.css'
 import './game/atlas.css'
@@ -41,6 +42,8 @@ import reachViews from '../scripts/reach-views.json'
 import joineryViews from '../scripts/joinery-views.json'
 import groveViews from '../scripts/grove-views.json'
 import {loadWardBounce} from './lighting/wardBounce.js'
+import {loadWorkshops} from './capital/workshopStreets.js'
+import {loadRowBlender} from './capital/rowBlender.js'
 import {loadCourtProps} from './capital/interiors.js'
 import {animals} from './animals/index.js'
 import {streetFrames} from './simulation/streetFrame.js'
@@ -171,7 +174,8 @@ async function start(){
   const baking=params.has('debug')&&params.has('bakeProbe')
   const decode=typeof Worker==='undefined'||params.get('decode')==='main'?null:()=>new BuildingWorker()
   const packs=params.get('build')==='live'?{}:buildingPacks(decode)
-  if(packs.stats&&params.get('palace')!=='live')packs.palace=loadPalace(low,decode)
+  const landmarkRequest=loadLandmarks()
+  if(packs.stats&&params.get('palace')!=='live')packs.palace=loadPalace(low,decode,landmarkRequest)
   const people=crowdEnabled(params,location.hash,visitLinks)
   const game=gameplayEnabled(params,location.hash,visitLinks)?createSession():null
   const residentsEnabled=people&&!baking&&!captureShops
@@ -200,16 +204,20 @@ async function start(){
     stageTextures(renderer,log,'height',[data.map])
     return data
   })
-  const [fanlou,wicker,wallAssets,song,library,courtProps,skylinePages,yardGates,copse]=await Promise.all([
+  const [fanlou,wicker,wallAssets,song,library,courtProps,skylinePages,yardGates,copse,rowBlender,workshops,landmarks]=await Promise.all([
     Promise.resolve(probe).then(loadFanlou),loadWicker(),loadWallAssets(decode,!!packs.stats&&params.get('walls')!=='live'),loadSong(),
     loadCityLibrary(residentsEnabled,undefined,{withPosts:needsCitizens,boats}),
-    loadCourtProps(),loadSkyline(),loadYardGates(),grove
+    loadCourtProps(),loadSkyline(),loadYardGates(),grove,
+    loadRowBlender().catch(error=>{
+      console.warn('Using original street fronts',error)
+      return null
+    }),loadWorkshops(),landmarkRequest
   ])
   const [,motor,models,reflection,textures]=await shared
   let current=await packs.core
   delete packs.core
   let hits=0
-  const archive={tingyu,inlay:earlyInlay,marketShops:await marketShops,crowns:await crowns,get(key,materials){
+  const archive={landmarks,rowBlender,workshops,tingyu,inlay:earlyInlay,marketShops:await marketShops,crowns:await crowns,get(key,materials){
     const group=current?.get(key,materials)
     if(group)hits++
     return group
@@ -474,6 +482,7 @@ async function start(){
     if(e.persisted)return
     fauna.dispose()
     city.workshops.dispose()
+    landmarks.dispose()
     for(const group of groups150)group.dispose()
     passengers?.dispose()
     porters?.dispose()

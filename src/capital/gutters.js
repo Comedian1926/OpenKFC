@@ -76,7 +76,7 @@ export function gutters(root,field,pages,low,stone){
     const radius=low?49:70
     model=roadside(x,z,pages,p.y>75?0:radius,cache)
     addDistrictTracks(x,z,model.paths)
-    field.soil.verges(x,z,model.paths)
+    field.soil.verges(x,z,model.paths,model.dirtYards)
     mesh.count=0
     reserveInstances(mesh,model.pieces.length)
     for(const part of model.pieces){

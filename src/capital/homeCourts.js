@@ -1,3 +1,5 @@
+import {elevations,fittedPorch} from './southwestRooms.js'
+import {fittedProfile,fittedProfiles} from './fittedProfiles.js'
 import {edgeBays} from './homeCourtEdges.js'
 import {facing} from './bearing.js'
 import {homeRange} from './homeRanges.js'
@@ -119,17 +121,40 @@ export function courtPlans(type,[w,d,f]){
   return result
 }
 
+// The fitted frontages keep the original room dividers and rear furniture.
+// A changed bearing, plan or doorway must fall back to the ordinary kit.
+let samples
+export function fittedCourts(form){
+  if(samples)return samples
+  const plans=courtPlans(5,form)
+  samples=new Map(fittedProfiles.map(({x,z,side,bearing,bay,front,ward})=>[
+    [x,z,5,side,bearing,bay].join('/'),{...plans[bay],front,ward,elevation:elevations[front],posts:elevations[front].posts}
+  ]))
+  return samples
+}
+
 export function homeCourt(lot,form){
-  if(lot.courtBay!==undefined&&courtCandidate(lot))return courtPlans(lot.type,form)[lot.courtBay]
+  if(lot.courtBay===undefined||!courtCandidate(lot))return
+  if(lot.group==='terrace'&&fittedProfile(lot.type,lot.x,lot.z)){
+    const fitted=fittedCourts(form).get(courtEdgeKey(lot))
+    if(fitted)return fitted
+  }
+  return courtPlans(lot.type,form)[lot.courtBay]
 }
 
 // Emit one solid for each connected collision span. The joinery follows
 // the same extents, including the beam soffit and the projecting sill.
-export function courtStructure(plan,[,d,f],eave,threshold,rise,emit){
+export function courtStructure(plan,[,d,f],eave,threshold,rise,emit,street=false){
+  // The entrance beside the elbow needs room for the widest folded
+  // leaf. Keep the short return joined to the transverse screen.
+  const shift=street&&plan.type!==2&&(plan.type===15?plan.index===0:plan.index===2)?.35:0
   for(const [level,x,z,u,v] of plan.walls){
     const y=threshold+level*rise,top=level===f-1?eave-.116:y+rise-.205
-    emit('screen',(x+u)/2,(z+v)/2,u-x||.16,v-z||.16,top,y)
+    const start=x+(level?0:shift),end=u+(level||x!==u?0:shift)
+    emit('screen',(start+end)/2,(z+v)/2,end-start||.16,v-z||.16,top,y)
   }
+  if(street)return
+  if(plan.elevation)return fittedPorch(plan,emit)
   const {index,posts}=plan,b=d/2,z=b+.89,l=posts[0],r=posts.at(-1)
   const top=f>1?3.61:[3.06,3.24,3.14,3.33][index]
   for(const x of posts)emit('post',x,z,.22,.22,top,.084)

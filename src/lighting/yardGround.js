@@ -1,3 +1,5 @@
+import {rowSoil} from './rowSoil.js'
+import {southwestSoil} from './southwestSoil.js'
 import {addressKey} from '../capital/trades.js'
 import {yardWear} from './yardWear.js'
 import {extents,facing,flat} from '../capital/bearing.js'
@@ -24,7 +26,7 @@ export function yardGround(center,n,clip={left:0,top:0,right:n,bottom:n}){
       a[k]=Math.max(a[k],Math.round(255*weight*f*f))
     }
   }
-  function stamp(lot){
+  function stamp(lot,workshop){
     const {x,z,type,yard}=lot
     const box=(...p)=>mark(...p,lot.axis)
     if(type<0){
@@ -34,7 +36,9 @@ export function yardGround(center,n,clip={left:0,top:0,right:n,bottom:n}){
     }
     // Three overlapping footprints describe a widening entrance, the worn
     // diagonal to the road and a sheltered patch along one end of the eave.
-    if(lot.roof){
+    if(lot.annexes)southwestSoil(lot,mark)
+    else if(lot.roof?.rowStyle!==undefined)rowSoil(lot,mark,workshop)
+    else if(lot.roof){
       const k=addressKey(x,z),[c,s]=facing(lot)
       const half=lot.side%2?lot.d:lot.w,depth=lot.side%2?lot.w:lot.d
       const sign=k&1?1:-1,skew=sign*(.09+(k>>>4)%26*.01)
@@ -64,7 +68,12 @@ export function yardGround(center,n,clip={left:0,top:0,right:n,bottom:n}){
       box(x,z,w*.81,d*.81,3,.76,.79)
       box(x,z,w,d,2,1.08,.73)
     }
-    for(const item of lot.stoops??[]){
+    if(!workshop&&lot.curb){
+      const {x,z,w,d,kind}=lot.curb
+      box(x,z,w*.87,d*.78,3,.31,.93)
+      box(x,z,w,d,kind==='water'||kind==='seedling'?1:0,.75,.78)
+    }
+    if(!workshop)for(const item of lot.stoops??[]){
       const {x,z,w,d,id}=item
       box(x,z,w*.91,d*.89,3,.54,id===4?.84:.62)
       box(x,z,w,d,0,1.53,.86)

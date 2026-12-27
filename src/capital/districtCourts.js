@@ -58,6 +58,9 @@ import {mixedCourtLots,mixedCourtPaths,mixedCourtWalls,mixedCourtDaylight,mixedC
 
 import {academyWardLots,academyWardPaths,academyWardWalls,academyWardDaylight,academyWardClearing} from './academyWardPlan.js'
 import {bridgeBackstreetLots,bridgeBackstreetPaths,bridgeBackstreetWalls,bridgeBackstreetDaylight,bridgeBackstreetClearing} from './bridgeBackstreetPlan.js'
+import {fishClearing} from '../fish/ground.js'
+import {guestClearing} from '../guest/ground.js'
+import {lotusClearing} from '../lotus/ground.js'
 
 import {dyeStreetLots,dyeStreetPaths,dyeStreetWalls,dyeStreetDaylight,dyeStreetClearing} from './dyeStreetPlan.js'
 import {fuelWardLots,fuelWardPaths,fuelWardWalls,fuelWardDaylight,fuelWardClearing} from './fuelWardPlan.js'
@@ -201,6 +204,9 @@ for(const [x,z,width,depth,pad] of [...eastGroveClear,...westGalleryClear]){
   reserve({x,z,w,d},x,z,w,d)
 }
 export function courtClearing(x,z){
+  if(fishClearing(x,z))return true
+  if(guestClearing(x,z))return true
+  if(lotusClearing(x,z))return true
   const local=clearances.get(key(cell(x),cell(z)))
   if(!local)return false
   for(const o of local){

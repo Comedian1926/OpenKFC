@@ -88,16 +88,18 @@ function verge(m,gable,a,hd,peak){
   m.lathe(0,h+.12,z,[[.162,0],[.15,.168],[.078,.203],[.119,.31],[0,.501]],0x786649,'stone',8)
 }
 
+export const gableBoard={offset:.016,lift:.021,width:.176,depth:.213}
 export function gableEnd(m,shape,y,a,hd,over){
   const {rise,gable}=shape,z=a-over+.063
-  const peak=t=>y+rise*t*(.53+.47*t)
+  const peak=t=>y+rise*t*(.53+.47*t)+(shape.rowGable?
+    shape.wing*(1-t)**2+ridgeLift(shape,a,a,t):0)
   const finish=gable==='brick'?'stone':'lime'
   const tint=gable==='round'?0xe3d8bd:gable==='brick'?0x8e7964:0xc7ae8a
   if(shape.local){
     // A simpler timber verge for the secondary lanes, following the exact tile courses.
     for(const s of [-1,1])for(let i=0;i<8;i++){
-      const end=t=>[s*hd*(1-t),peak(t)+.021,a+.016]
-      m.beam(end(i/8),end((i+1)/8),.176,.213,gable==='brick'?ash:cedar,gable==='brick'?'stone':'wood',true)
+      const end=t=>[s*hd*(1-t),peak(t)+gableBoard.lift,a+gableBoard.offset]
+      m.beam(end(i/8),end((i+1)/8),gableBoard.width,gableBoard.depth,gable==='brick'?ash:cedar,gable==='brick'?'stone':'wood',true)
     }
   }else verge(m,gable,a,hd,peak)
   const u=hd-over

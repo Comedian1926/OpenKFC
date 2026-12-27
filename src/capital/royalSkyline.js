@@ -7,7 +7,7 @@ import {gallery,standard,fin,gateSilk} from './royalSkylineKits.js'
 // Mount beside the palace, outside the archive and static city bake.
 // The south street and all four courts share the flat royal datum.
 // Keep each court's paired returns and standards together at range.
-export function royalSkyline(scene,court,low,solid){
+export function royalSkyline(scene,court,low,solid,xuande=false,daqing=false){
   const root=new Group(),contacts=[],groups=[],view=wardView(),last=new Vector3()
   root.name='宫城·仪廊与旌幢'
   root.visible=false
@@ -16,8 +16,9 @@ export function royalSkyline(scene,court,low,solid){
     const m=meshWriter(court.library),n=meshWriter(court.library)
     for(const lot of royalGalleries)if(lot.court===host.court)gallery(m,n,contacts,lot,low)
     for(const pole of royalStandards)if(pole.court===host.court)standard(m,contacts,pole)
-    fin(m,contacts,host)
-    if(host.court==='宣德门')gateSilk(m,host)
+    // The replacement roof carries its own ceramic ridge and end fins.
+    if(!(xuande&&host.court==='宣德门'||daqing&&host.court==='大庆殿'))fin(m,contacts,host)
+    if(host.court==='宣德门')gateSilk(m,host,xuande)
     const body=m.finish(host.court+'·列仗'),trim=n.finish(host.court+'·檐下彩作')
     // The roof writer marks the dense ceramic end discs separately.
     for(const part of body.children.slice())if(part.userData.nearDetail)trim.add(part)

@@ -1,3 +1,9 @@
+import {parasolHeight} from '../capital/rowProps.js'
+import {streetBody} from '../capital/rowVolumes.js'
+import {streetHome} from '../capital/rowHouses.js'
+import {passageLevel} from '../capital/rowPassages.js'
+import {awningLevel,awningWidth,basketShade} from '../capital/rowShades.js'
+import {daylight,elevations} from '../capital/southwestRooms.js'
 import {westCornerBody,cornerForm} from '../capital/westCornerHome.js'
 import {cornerLamps} from '../capital/westCornerHomeRooms.js'
 import {occupiedHome,garrisonAt,garrisonPlans} from '../capital/garrisonRoomsPlan.js'
@@ -11,6 +17,9 @@ import {pitch,datum} from '../capital/relief.js'
 import {extents,flat,facing,within} from '../capital/bearing.js'
 import {stampWindows} from './rooms.js'
 import {yardGround} from './yardGround.js'
+import {fishSoil} from '../fish/ground.js'
+import {guestSoil} from '../guest/ground.js'
+import {lotusSoil} from '../lotus/ground.js'
 import * as T from 'three'
 import {span,forms} from '../capital/compounds.js'
 import {shopTypes} from '../capital/trades.js'
@@ -20,7 +29,7 @@ const pendants=forms.map(([w,d,f])=>homeLamps(w,d,f))
 // Half-metre texels snapped to world space. R stores lamp falloff, G facade
 // proximity, B shelter height in decimetres, A the depth beneath a shop canopy.
 // Read the same lots used for walking, never the camera-culled render list.
-export function wardField(pages,fixtures){
+export function wardField(pages,fixtures,workshops){
   const n=256,half=n/4,data=new Uint8Array(n*n*4*4)
   const map=new T.DataTexture(data,n,n*4)
   map.magFilter=map.minFilter=T.LinearFilter
@@ -29,31 +38,37 @@ export function wardField(pages,fixtures){
   const clip={left:0,top:0,right:n,bottom:n}
   const ground=yardGround(center,n,clip)
   let ready=false
-  function stamp(lot){
+  function stamp(lot,workshop){
     const corner=westCornerBody(lot)
-    const {type,side,x,z,w,d,roof,stand,wallType,h,axis}=corner??lot
+    const {type,side,x,z,w,d,roof,stand,wallType,h,axis}=corner??streetBody(lot)
     if(type<0)return
     const [width,depth,floors]=corner?cornerForm:forms[type]
     const hall=garrisonPlans[garrisonAt(lot)?.use]
+    const elevation=lot.annexes?elevations[roof.front]:streetHome(lot,forms[type])
     const gallery=openGallery(lot),home=occupiedHome(lot),door=home?homeEntry(type,width):0
     const shop=shopTypes.has(type),lamp=shop||type===6
     const rear=yardShop(lot)
-    const reach=stand?.detached?8:lamp?8:2
+    const cover=workshop?.shelter
+    const link=roof?.passage,shade=!workshop&&basketShade(lot)
+    const reach=stand?.detached||lamp?8:cover?3.6:link?link.w+.25:shade?2.71:2
     const [c,s]=facing(lot),[a,b]=axis??flat,[rx,rz]=extents(w,d,axis)
     const ox=x-center.x+half,oz=z-center.y+half
     if(floors)stampWindows(data,n,ox,oz,x,z,side,width,depth,floors,hall?.seed??type%3,
-      shop||hall?.arcade,clip,axis,rear,gallery,hall?.skipRoom)
+      shop||hall?.arcade,clip,axis,rear,gallery,hall?.skipRoom,elevation?.lightFaces??elevation?.lights,elevation?.highFaces)
     const x0=Math.max(clip.left,Math.floor((ox-rx-reach)*2)),x1=Math.min(clip.right,Math.ceil((ox+rx+reach)*2))
     const z0=Math.max(clip.top,Math.floor((oz-rz-reach)*2)),z1=Math.min(clip.bottom,Math.ceil((oz+rz+reach)*2))
     const canopy=gallery?(width>11?6.92:6.53):floors>1?3.56:shop?3.34:2.86
     for(let j=z0;j<z1;j++)for(let i=x0;i<x1;i++){
       const dx=i*.5+.25-ox,dz=j*.5+.25-oz,k=(j*n+i)*4
       const u=Math.abs(c*dx-s*dz),v=s*dx+c*dz-depth*.5
-      const gap=Math.max(Math.abs(dx*a+dz*b)-w,Math.abs(dz*a-dx*b)-d,0)
-      const inside=(home||hall)&&u<width/2&&v<0&&v> -depth
+      let gap=Math.max(Math.abs(dx*a+dz*b)-w,Math.abs(dz*a-dx*b)-d,0)
+      const localX=c*dx-s*dz
+      const entry=elevation?.inset&&localX<elevation.cut?elevation.inset:0
+      if(entry)gap=Math.max(gap,Math.min(entry+v,elevation.cut-localX))
+      const inside=(home||hall)&&u<width/2&&v< -entry&&v> -depth
       if(inside){
-        const localX=c*dx-s*dz,localZ=v+depth*.5
-        for(const [px,py,pz,storey] of corner?cornerLamps:hall?.lamps??pendants[type]){
+        const localZ=v+depth*.5
+        for(const [px,py,pz,storey] of corner?cornerLamps:hall?.lamps??elevation?.lamps??pendants[type]){
           const du=px-localX,dv=pz-localZ,r=du*du+dv*dv
           if(r>=18)continue
           const flux=Math.round(182*(1-r/18)**2/(1+.156*r)),p=k+(storey+1)*4*n*n
@@ -64,13 +79,32 @@ export function wardField(pages,fixtures){
           data[p+3]=flux
         }
         const dist=hall?.through?Math.min(-v,depth+v):-v
-        const aperture=Math.max(0,1-dist/4.5)*Math.max(0,1-Math.abs(localX-door)/((hall?.opening??1.3)+.37*dist))
+        const aperture=elevation?daylight(elevation,localX,dist-entry):Math.max(0,1-dist/4.5)*Math.max(0,1-Math.abs(localX-door)/((hall?.opening??1.3)+.37*dist))
         data[k+3]=Math.max(data[k+3],Math.round(255*aperture))
       }
       const under=lamp&&u<width/2+.28&&v>-.5&&v<(shop?2.04:1.17)
-      const y=gap<.48?(roof?.tier?.eave??roof?.eave??(wallType||type>=24?h:2.5)):under?canopy:0
-      data[k+1]=Math.max(data[k+1],Math.round(255*(inside?Math.max(.14,1-.62*Math.min(width/2-u,-v,depth+v)):Math.max(0,1-gap*.64)**2)))
-      data[k+2]=Math.max(data[k+2],Math.round(y*10))
+      const building=elevation?.volume?.ceiling??roof?.tier?.eave??roof?.eave??(wallType||type>=24?h:2.5)
+      const y=gap<.48||entry&&elevation.mass===1&&v<.5?building:under?canopy:0
+      data[k+1]=Math.max(data[k+1],Math.round(255*(inside?Math.max(.14,1-.62*Math.min(width/2-u,-v-entry,depth+v)):Math.max(0,1-gap*.64)**2)))
+      if(cover){
+        const a=i+2*(center.x-half)-cover.x,b=j+2*(center.y-half)-cover.z
+        if(a>=0&&b>=0&&a<cover.w&&b<cover.d)
+          data[k+2]=Math.max(data[k+2],cover.heights[b*cover.w+a])
+      }else data[k+2]=Math.max(data[k+2],Math.round(y*10))
+      if(link){
+        const across=(localX-link.x)*2/link.w,along=(v+depth*.5-link.z)*2/link.d
+        if(Math.abs(across)<=1&&Math.abs(along)<=1){
+          data[k+2]=Math.max(data[k+2],Math.round(10*passageLevel(across,along)))
+          data[k+3]=Math.max(data[k+3],Math.round(95+81*(1-Math.abs(along))))
+        }
+      }
+      if(shade){
+        const across=(localX-shade.x)*2/awningWidth,t=.5+(v+depth*.5-shade.z)/shade.d
+        if(Math.abs(across)<=1&&t>=0&&t<=1){
+          data[k+2]=Math.max(data[k+2],Math.round(10*awningLevel(across,t)))
+          data[k+3]=Math.max(data[k+3],Math.round(168-95*t))
+        }
+      }
       if(under)data[k+3]=Math.max(data[k+3],Math.round(255*Math.min(1,1.13-v*.37)))
       if(stand?.parts[1]){
         const sign=stand.side===1?1:-1
@@ -135,6 +169,16 @@ export function wardField(pages,fixtures){
         }
       }
   }
+  function lineLamps({lamps}){
+    for(const lamp of lamps){
+      const u=lamp.x-center.x+half,v=lamp.z-center.y+half
+      for(let j=Math.max(clip.top,Math.floor(2*v-9));j<Math.min(clip.bottom,2*v+9);j++)
+        for(let i=Math.max(clip.left,Math.floor(2*u-9));i<Math.min(clip.right,2*u+9);i++){
+          const r=(i*.5+.25-u)**2+(j*.5+.25-v)**2,k=4*(j*n+i)
+          if(r<16)data[k]=Math.max(data[k],Math.round(208*lamp.size*(1-r/16)**2/(1+.267*r)))
+        }
+    }
+  }
   function arbor(item){
     const {x,z,scale,w,d}=item,[c,s]=facing(item),[co,si]=item.axis??flat
     const u=x-center.x+half,v=z-center.y+half
@@ -144,7 +188,13 @@ export function wardField(pages,fixtures){
         const dx=i*.5+.25,dz=j*.5+.25,k=4*(j*n+i)
         const r=(dx-a)**2+(dz-b)**2
         if(r<12)data[k]=Math.max(data[k],Math.round(186*(1-r/12)**2/(1+.57*r)))
-        if(Math.abs((dx-u)*co+(dz-v)*si)<w&&Math.abs((dz-v)*co-(dx-u)*si)<d){
+        if(item.parasol){
+          const p=item.parasol,q=Math.hypot(dx+center.x-half-p.x,dz+center.y-half-p.z)
+          if(q<=p.w){
+            data[k+2]=Math.max(data[k+2],Math.round(10*parasolHeight(q)))
+            data[k+3]=Math.max(data[k+3],139)
+          }
+        }else if(Math.abs((dx-u)*co+(dz-v)*si)<w&&Math.abs((dz-v)*co-(dx-u)*si)<d){
           data[k+2]=Math.max(data[k+2],24)
           data[k+3]=Math.max(data[k+3],94)
         }
@@ -182,8 +232,23 @@ export function wardField(pages,fixtures){
       else for(let base=0;base<a.length;base+=4*n*n)
         for(let j=top;j<bottom;j++)a.fill(0,base+4*(j*n+left),base+4*(j*n+right))
     }
+    // Free-standing cloth roofs have no lot wall to stamp. Only the
+    // part inside this update strip needs to be copied after a move.
+    for(const {shelter:g} of workshops?.courts??[]){
+      if(!g)continue
+      const u=g.x-2*(x-half),v=g.z-2*(z-half)
+      for(let j=Math.max(v,top);j<Math.min(v+g.d,bottom);j++){
+        for(let i=Math.max(u,left);i<Math.min(u+g.w,right);i++){
+          const k=4*(j*n+i)+2
+          data[k]=Math.max(data[k],g.heights[(j-v)*g.w+i-u])
+        }
+      }
+    }
     // The street trees are placed outside the lot generator. Stamp their
     // roots in the same clipped soil channels as trees on ordinary lots.
+    fishSoil(x,z,half,ground.mark)
+    guestSoil(x,z,half,ground.mark)
+    lotusSoil(x,z,half,ground.mark)
     if(x>=marketWest-half-2&&x<=marketEast+half+2&&Math.abs(z-marketZ)<=half+10){
       for(const tree of marketTrees)if(tree!==courtTree){
         const {x:tx,z:tz,width}=tree
@@ -194,6 +259,7 @@ export function wardField(pages,fixtures){
     for(let i=Math.floor((x-half-10)/span);i<=Math.floor((x+half+10)/span);i++)
       for(let j=Math.floor((z-half-10)/span);j<=Math.floor((z+half+10)/span);j++){
         for(const path of pages.alleys?.(i,j)??[])ground.alley(path)
+        workshops?.soil(i,j,ground.mark)
         for(const g of soilPages(i,j)){
           for(const m of g.marks)ground.mark(m.x,m.z,m.w,m.d,m.ch,m.spread,m.strength,m.axis)
           for(const o of g.solids)if(o.roof){
@@ -210,10 +276,12 @@ export function wardField(pages,fixtures){
           }
         }
         for(const lot of pages.get(i,j)){
-          stamp(lot)
-          ground.stamp(westCornerBody(lot)??lot)
+          const workshop=workshops?.at(lot)
+          stamp(lot,workshop)
+          ground.stamp(westCornerBody(lot)??lot,workshop)
           if(lot.service?.k===3||lot.service?.k===5)leanRoof(lot.service,true)
-          if(lot.stoops)for(const item of lot.stoops)if(item.id===2)arbor(item)
+          if(lot.strand)lineLamps(lot.strand)
+          if(!workshop&&lot.stoops)for(const item of lot.stoops)if(item.id===2)arbor(item)
           if(lot.yard){
             portal(lot.yard[0])
             for(const part of lot.yard){

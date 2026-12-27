@@ -31,11 +31,11 @@ export function wickPower(seed){
   return seed<.31?0:.26+.74*(seed-.31)/.69
 }
 
-export function roomPaper(paper){
+export function roomPaper(paper,wholeSheet=false){
   const room=paper.clone()
   room.name='里坊·透灯窗纸'
-  room.userData.glow=1
-  room.customProgramCacheKey=()=>'ward-room-paper'
+  room.userData.glow=wholeSheet?.76:1
+  room.customProgramCacheKey=()=>wholeSheet?'ward-room-fibre':'ward-room-paper'
   room.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 roomUV;\n'+shader.vertexShader.replace('#include <batching_vertex>',`
       #include <batching_vertex>
@@ -48,11 +48,11 @@ export function roomPaper(paper){
       float slot=floor(uv.x*.5);
       float key=mod(dot(floor(house),vec2(73.,157.))+slot*43.+2000000.,251.);
       float wick=mod(key*key*17.+key*23.+11.,251.)/251.;
-      roomUV=vec3(uv.x-slot*2.,fract(uv.y*4.),wick);
-      // Keep the original day colour, but take the transmittance from the
-      // least shaded quarter of the shared lattice atlas.
+      // Only the lattice atlas stores separate rows for the day colour
+      // and the less shaded paper used to filter the light.
+      roomUV=vec3(uv.x-slot*2.,${wholeSheet?'uv.y':'fract(uv.y*4.)'},wick);
       vMapUv.x=roomUV.x;
-      vEmissiveMapUv=vec2(roomUV.x,roomUV.y*.25);
+      vEmissiveMapUv=vec2(roomUV.x,roomUV.y*${wholeSheet?'1.':'.25'});
     `)
     shader.fragmentShader='varying vec3 roomUV;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
       #include <emissivemap_fragment>
@@ -72,36 +72,39 @@ export function roomPaper(paper){
 // Three height bands share the existing half-metre ward atlas. Each texel
 // keeps the dominant aperture so opposing lights cannot cancel their vectors.
 // RGB stores the offset to the emitter, A its horizontal irradiance.
-export function stampWindows(data,n,ox,oz,x,z,side,width,depth,floors,seed,shop,clip,axis,rear=false,gallery=false,skipRoom=-1){
+export function stampWindows(data,n,ox,oz,x,z,side,width,depth,floors,seed,shop,clip,axis,rear=false,gallery=false,skipRoom=-1,lights,upper){
   if(ox<clip.left/2-16||oz<clip.top/2-16||ox>clip.right/2+16||oz>clip.bottom/2+16)return
   for(let face=0;face<4;face++){
     const [c,s]=facing({side,axis},face)
     const w=face%2?depth:width,d=(face%2?width:depth)/2+.039
-    for(let j=0;j<floors;j++)for(let k=0;k<(w>8?3:2);k++){
-      if(rear&&face===2&&!j&&k===(w>8?2:1))continue
-      const room=roomAt(w,seed,face,j,k,shop)
-      if(!room||room.id===skipRoom||gallery&&room.id===13)continue
-      const fire=wickPower(wickSeed(x,z,room.id))
-      if(!fire)continue
-      const cx=ox+room.x*c+d*s,cz=oz-room.x*s+d*c
-      const x0=Math.max(clip.left,Math.floor(2*cx-10)),x1=Math.min(clip.right,Math.ceil(2*cx+10))
-      const z0=Math.max(clip.top,Math.floor(2*cz-10)),z1=Math.min(clip.bottom,Math.ceil(2*cz+10))
-      const e=fire*Math.min(1,.36*room.w*room.h+.23)
-      for(let v=z0;v<z1;v++)for(let u=x0;u<x1;u++){
-        const dx=.5*u+.25-cx,dz=.5*v+.25-cz
-        const out=s*dx+c*dz
-        if(out<-.32||out>4.9)continue
-        const across=Math.abs(c*dx-s*dz)
-        const t=Math.max(0,across-room.w*.42)
-        const r=out*out+2.3*t*t
-        if(r>=24)continue
-        const flux=Math.round(255*e*(1-r/24)**2/(1+.135*r))
-        const p=4*((j+1)*n*n+v*n+u)
-        if(data[p+3]>=flux)continue
-        data[p]=Math.round(128-25*dx)
-        data[p+1]=Math.round(128-25*dz)
-        data[p+2]=Math.round((room.y-4*j)*64)
-        data[p+3]=flux
+    for(let j=0;j<floors;j++){
+      const slots=(j?upper:lights)?.[face]
+      for(let k=0;k<(slots?.length??(w>8?3:2));k++){
+        if(rear&&face===2&&!j&&k===(w>8?2:1))continue
+        const room=slots?slots[k]:roomAt(w,seed,face,j,k,shop)
+        if(!room||room.id===skipRoom||gallery&&room.id===13)continue
+        const fire=wickPower(wickSeed(x,z,room.id))
+        if(!fire)continue
+        const cx=ox+room.x*c+d*s,cz=oz-room.x*s+d*c
+        const x0=Math.max(clip.left,Math.floor(2*cx-10)),x1=Math.min(clip.right,Math.ceil(2*cx+10))
+        const z0=Math.max(clip.top,Math.floor(2*cz-10)),z1=Math.min(clip.bottom,Math.ceil(2*cz+10))
+        const e=fire*Math.min(1,.36*room.w*room.h+.23)
+        for(let v=z0;v<z1;v++)for(let u=x0;u<x1;u++){
+          const dx=.5*u+.25-cx,dz=.5*v+.25-cz
+          const out=s*dx+c*dz
+          if(out<-.32||out>4.9)continue
+          const across=Math.abs(c*dx-s*dz)
+          const t=Math.max(0,across-room.w*.42)
+          const r=out*out+2.3*t*t
+          if(r>=24)continue
+          const flux=Math.round(255*e*(1-r/24)**2/(1+.135*r))
+          const p=4*((j+1)*n*n+v*n+u)
+          if(data[p+3]>=flux)continue
+          data[p]=Math.round(128-25*dx)
+          data[p+1]=Math.round(128-25*dz)
+          data[p+2]=Math.round((room.y-4*j)*64)
+          data[p+3]=flux
+        }
       }
     }
   }
