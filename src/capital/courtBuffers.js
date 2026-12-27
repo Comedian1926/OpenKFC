@@ -16,8 +16,9 @@ function immutable(a){
 function same(a,b){
   if(a===b)return true
   if(a.constructor!==b.constructor||a.length!==b.length)return false
-  const x=new Uint8Array(a.buffer,a.byteOffset,a.byteLength)
-  const y=new Uint8Array(b.buffer,b.byteOffset,b.byteLength)
+  const View=(a.byteOffset|b.byteOffset|a.byteLength)&3?Uint8Array:Uint32Array
+  const x=new View(a.buffer,a.byteOffset,a.byteLength/View.BYTES_PER_ELEMENT)
+  const y=new View(b.buffer,b.byteOffset,b.byteLength/View.BYTES_PER_ELEMENT)
   for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false
   return true
 }
@@ -34,6 +35,28 @@ function share(pool,key,a){
 
 function rigid(g){
   return !g.attributes.windBind&&!g.attributes.drop&&!Object.keys(g.morphAttributes).length
+}
+
+// Keep the BufferAttributes independent for Three's upload and disposal
+// lifecycle. Only their immutable, fully owned CPU arrays can be shared.
+export function shareFixedStreams(pool,g){
+  if(!rigid(g)||g.attributes.rollSlot||g.isInstancedBufferGeometry)return
+  const n=g.attributes.normal
+  // Beyond blockDraws' 12k vertex limit a narrower layout cannot split
+  // a batch. Axis-only normals decode identically in snorm8 and snorm16.
+  if(n?.count>12000&&n.itemSize===3&&n.normalized&&n.array instanceof Int16Array&&immutable(n)){
+    const src=n.array
+    let i=0
+    while(i<src.length&&(src[i]===0||src[i]===32767||src[i]===-32767))i++
+    if(i===src.length){
+      const dst=new Int8Array(i)
+      for(let j=0;j<i;j++)dst[j]=src[j]===0?0:src[j]>0?127:-127
+      n.array=dst
+    }
+  }
+  share(pool,'normal',n)
+  share(pool,'uv',g.attributes.uv)
+  share(pool,'color',g.attributes.color)
 }
 
 // After finishCityStreams, before first upload. Keep each BufferAttribute,

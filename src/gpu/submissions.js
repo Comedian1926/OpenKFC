@@ -321,7 +321,7 @@ export class CityRenderer extends WebGPURenderer{
 // Three admits a batch by one enclosing sphere. Test from the last address
 // back to the first visible one. Clipping just the tail keeps instance IDs,
 // tint, draw order and the existing GPU buffers unchanged.
-function visiblePrefix(occlusion){
+function visiblePrefix(occlusion,native=false){
   const projection=new Matrix4(),view=new Matrix4(),clip=new Matrix4(),model=new Matrix4()
   const frustum=new Frustum(),box=new Box3(),identity=new Matrix4()
   const bounds=new WeakMap()
@@ -329,7 +329,10 @@ function visiblePrefix(occlusion){
   return (o,c,g,m,proxy,opening)=>{
     const count=proxy?o.count:1
     const extent=m.positionNode&&fabricBounds.get(m.positionNode)
-    if(!o.frustumCulled||!c.isPerspectiveCamera||c.isArrayCamera||(m.positionNode&&!extent)||
+    // Skyline lists deliberately disable the shared cloud sphere. Each
+    // individual roof still has a valid local box on the native path.
+    if((!o.frustumCulled&&!(native&&o.userData.skylineBatch))||
+      !c.isPerspectiveCamera||c.isArrayCamera||(m.positionNode&&!extent)||
       m.vertexNode||m.displacementMap||o.morphTargetInfluences||o.isSkinnedMesh||
       o.isBatchedMesh||g.isInstancedBufferGeometry||g.indirect||o.isInstancedMesh&&!proxy)return count
     if(!g.boundingBox){
@@ -346,7 +349,7 @@ function visiblePrefix(occlusion){
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(projection,view),system,reversed)
       sourceWindow=undefined
     }
-    const current=!extent&&shopWindow(c)
+    const current=!native&&!extent&&shopWindow(c)
     if(current&&current!==sourceWindow){
       sourceWindow=current
       framed=framedWindow(current,frustum)
@@ -455,6 +458,9 @@ export function citySubmissions(renderer,scene,view,shared=null){
     }
   }
   const prefix=visiblePrefix(shared?.occlusion)
+  // WebGL skyline and the original gate meshes retain native instancing.
+  // Only frustum tests apply here. Do not import street occlusion state.
+  const nativePrefix=visiblePrefix(null,true)
   if(shared&&renderer.cityOptions?.blocks){
     shared.blocks=blockDraws(scene,renderer,shared.camera,prefix,!!shared.reflection)
     stats.blocks=shared.blocks.stats
@@ -484,6 +490,22 @@ export function citySubmissions(renderer,scene,view,shared=null){
       if(opening?.rejects(c,o))return
       const select=ranges.get(o)
       const proxy=rigidDraw(o)
+      if(!proxy&&o.isInstancedMesh&&o.material===m&&
+        (o.userData.skylineBatch||o.parent?.name==='两坊院门')&&
+        o.onBeforeRender===Object3D.prototype.onBeforeRender&&o.onAfterRender===Object3D.prototype.onAfterRender&&
+        !m.positionNode&&!m.vertexNode&&!m.geometryNode&&!m.displacementMap&&!o.morphTexture){
+        const full=o.count
+        const count=nativePrefix(o,c,g,m,true)
+        stats.trimmed+=full-count
+        if(!count){stats.skipped++;return}
+        // Three r185 sizes instance buffers from attribute capacity, but
+        // reads mesh.count for draw submission. Restore before another
+        // camera, shadow pass or streaming update can observe this trim.
+        o.count=count
+        try{renderer.renderObject(o,s,c,g,m,group,lights,clipping,id)}
+        finally{o.count=full}
+        return
+      }
       if(o.isMesh&&o.material===m&&(proxy||select||o.onBeforeRender===Object3D.prototype.onBeforeRender)){
         const count=prefix(o,c,g,m,proxy,opening)
         if(proxy)stats.trimmed+=o.count-count

@@ -10,7 +10,8 @@ import {shareRenderBindings} from './renderBindings.js'
 import {bankGraphs} from './bankGraphs.js'
 import {byBank} from '../capital/grove.js'
 import {fabricPosition} from './fabric.js'
-import {fabricSurfaces} from '../windCloth.js'
+import {fabricSurfaces,retireRigidWind} from '../windCloth.js'
+import {boundTimber} from '../capital/passBounds.js'
 import {wharfWake,pileGain,shoal} from './quayWater.js'
 import {reflectionRange} from './riverWindow.js'
 import {waterRange} from '../capital/waterSight.js'
@@ -394,8 +395,9 @@ export function cityPass(renderer,scene,camera,city,low,weather,probes,light,ant
     return m
   }
   function prepareMaterials(root){
-    root.traverse(o=>{
+    retireRigidWind(root,o=>{
       if(o.material)o.material=Array.isArray(o.material)?o.material.map(m=>convert(m)):convert(o.material,clay?null:courtProfile(o))
+      if(o.geometry?.attributes.windBind)boundTimber(o)
     })
   }
   prepareMaterials(scene)

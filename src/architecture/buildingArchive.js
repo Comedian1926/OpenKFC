@@ -25,8 +25,9 @@ export async function readBuildings(input,createWorker,stats={hits:0,pages:0,byt
     stats.deferredOnly=0
   }
   let queue,packed,lastPage,lastSource
-  if(cells&&data.length===start&&input.pages?.has(0)){
-    const available=Math.min(...layout.pages.map(p=>Object.values(p.parts[0].attrs)[0][0][2]))
+  if(data.length===start&&input.pages?.has(0)){
+    const available=cells?Math.min(...layout.pages.map(p=>Object.values(p.parts[0].attrs)[0][0][2])):
+      Math.max(...Array.from(input.pages,([offset,page])=>offset+page.length))
     packed=buildingPages(entries,available)
     for(const page of packed.pages){
       page.chunk=input.pages.get(page.first)

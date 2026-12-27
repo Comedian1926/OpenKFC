@@ -61,6 +61,9 @@ export async function expand(response){
       at+=size
     }
     if(at!==buffer.byteLength)throw Error('Bad district size')
+    // Palace quality supplements contain only pages. Their layout and
+    // fixed geometry live in the common bundle.
+    if(!view.getUint32(4,true))return {pages}
     const boot=await inflate(source.slice(begin,begin+view.getUint32(4,true)),buffer.slice(begin,begin+view.getUint32(4,true)))
     return {raw:unpack(boot),pages}
   }

@@ -1,4 +1,6 @@
 import {BufferAttribute,DataUtils,Float16BufferAttribute,StaticDrawUsage} from 'three'
+import {fixedGroups} from './fixedLayout.js'
+import {shareFixedStreams} from './courtBuffers.js'
 
 // Only compact geometry owned by the final renderer. Authoring prototypes
 // may be merged again in another district and need their original layout.
@@ -59,11 +61,16 @@ function exactUV(g){
 // Keep aliases (including the far roof) on a single attribute dictionary.
 export function finishCityStreams(root){
   const seen=new Set()
+  let pool
   root.traverse(o=>{
     const g=o.geometry
     if(!o.isMesh||o.isSkinnedMesh||o.morphTargetInfluences||!g||seen.has(g.attributes)||
       !eligible(g.attributes.position)||g.attributes.position.count<64)return
     seen.add(g.attributes)
+    // Only the legacy GLSL patina shader consumes the edge distances.
+    // Node surfaces use world coordinates on both rendering backends.
+    if(typeof __BLADE_NODE_SURFACES__!=='undefined'&&__BLADE_NODE_SURFACES__&&g.attributes.cut)
+      g.deleteAttribute('cut')
     // Only the matte ward kits opt in. Keep the original precision of
     // colour gradients, UVs, emissives, and glossy surfaces elsewhere.
     if(o.userData.wardSnorm8===true){
@@ -71,5 +78,9 @@ export function finishCityStreams(root){
       narrow(g,'color',false)
     }else compactStatic(g)
     exactUV(g)
+    // Baked city blocks are immutable. Exclude the dynamically repacked
+    // instance layers and keep the lookup local to this assembly pass.
+    if(fixedGroups.get(o.parent)?.instanceLayer===false&&!o.isInstancedMesh&&!o.isBatchedMesh)
+      shareFixedStreams(pool??=new Map(),g)
   })
 }

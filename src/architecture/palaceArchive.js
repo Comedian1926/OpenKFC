@@ -61,12 +61,29 @@ export async function readPalace(input,low,createWorker,daqing=false){
   return {cells,merged,restore}
 }
 
+export async function palaceData(source,low){
+  async function load(url){
+    const response=await fetch(url)
+    if(!response.ok)throw Error('HTTP '+response.status)
+    return expand(response)
+  }
+  // Development uses the original single archive. Production replaces
+  // the URL with content-addressed common, low and high URLs at build time.
+  if(!source.common)return load(source)
+  const [base,detail]=await Promise.all([load(source.common),load(low?source.low:source.high)])
+  if(!base.raw||!base.pages||!detail.pages||detail.raw)throw Error('Invalid palace bundles')
+  for(const [offset,page] of detail.pages){
+    if(base.pages.has(offset))throw Error('Duplicate palace page')
+    base.pages.set(offset,page)
+  }
+  return base
+}
+
 export async function loadPalace(low,createWorker,landmarks){
   if(!codec.supported)return
   try{
-    const response=await fetch(new URL('./palace.bin',import.meta.url))
-    if(!response.ok)throw Error('HTTP '+response.status)
-    const [data,models]=await Promise.all([expand(response),landmarks])
+    const source=new URL('./palace.bin',import.meta.url)
+    const [data,models]=await Promise.all([palaceData(source,low),landmarks])
     return await readPalace(data,low,createWorker,!!models?.status('daqing'))
   }catch(error){
     console.warn('宫城预建读取失败，使用本地建模',error.message)

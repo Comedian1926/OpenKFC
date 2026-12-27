@@ -76,6 +76,7 @@ export function fineBounds(index,position){
 export function coarseBounds(index,position){
   const fine=fineBounds(index,position)
   const result=Object.create(RunBounds.prototype)
+  result.fine=fine
   result.length=Math.ceil(fine.length/4)
   const src=fine.values,dst=result.values=new src.constructor(result.length*6)
   for(let i=0,k=0;i<src.length;i+=24,k+=6){

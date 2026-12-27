@@ -127,6 +127,23 @@ const motion=`
 // Only this legacy depth hook injects GLSL with onBeforeCompile. Three's
 // node renderer never executes it, even when using its WebGL 2 backend.
 export const glslClothDepths=new WeakSet(),fabricSurfaces=new WeakSet()
+// Classify once per source binding. Keep rigid pendulum data until all
+// meshes sharing the attribute dictionary have installed their view hooks.
+const rigidBindings=new WeakSet()
+export function retireRigidWind(root,prepare){
+  const unused=new Set(),needed=new Set()
+  root.traverse(o=>{
+    prepare(o)
+    const attrs=o.geometry?.attributes
+    if(!attrs||!rigidBindings.has(attrs.windBind))return
+    const m=o.material
+    if(!m?.isNodeMaterial||m.positionNode||m.vertexNode||m.geometryNode||
+      m.displacementMap||!glslClothDepths.has(o.customDepthMaterial))needed.add(attrs)
+    else unused.add(attrs)
+  })
+  for(const attrs of unused)if(!needed.has(attrs))delete attrs.windBind
+}
+
 export function streetCloth(scene){
   const field=clothField()
   const uniforms={uClothField:{value:field.map},uClothPower:{value:1},uClothClock:{value:0}}
@@ -157,20 +174,22 @@ export function streetCloth(scene){
   glslClothDepths.add(depth)
   scene.traverse(o=>{
     if(!o.isMesh||!o.geometry.attributes.windBind)return
-    // Quantize once after all merges. Half floats retain sub-millimetre
-    // precision at lamp scale without streaming per-vertex data each frame.
     const binding=o.geometry.attributes.windBind
-    if(!binding.isFloat16BufferAttribute){
-      const packed=new T.Float16BufferAttribute(binding.array.length,4)
-      for(let i=0;i<binding.array.length;i++)packed.array[i]=T.DataUtils.toHalfFloat(binding.array[i])
-      o.geometry.setAttribute('windBind',packed)
-    }
     const base=o.material
     // A single base material can occur on both banners and pendulums.
     // Do not make a whole street deform because a different mesh bends.
     let variants=rigid
-    for(let i=0;i<binding.count;i++){
+    if(!rigidBindings.has(binding))for(let i=0;i<binding.count;i++){
       if(binding.getY(i)>0&&binding.getX(i)>0){variants=loose;break}
+    }
+    // Node fabric reads positive lengths only. Avoid building a half-float
+    // copy of an entire street just for the legacy GLSL pendulum hook.
+    if(variants===rigid&&typeof __BLADE_NODE_SURFACES__!=='undefined'&&__BLADE_NODE_SURFACES__)
+      rigidBindings.add(binding)
+    else if(!binding.isFloat16BufferAttribute){
+      const packed=new T.Float16BufferAttribute(binding.array.length,4)
+      for(let i=0;i<binding.array.length;i++)packed.array[i]=T.DataUtils.toHalfFloat(binding.array[i])
+      o.geometry.setAttribute('windBind',packed)
     }
     if(!variants.has(base))variants.set(base,attach(base.clone(),base))
     o.material=variants.get(base)
