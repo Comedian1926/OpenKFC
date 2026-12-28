@@ -58,6 +58,12 @@ export function reviewImages(report,supplement=false,patch=''){
     for(const path of ['before','play','control']){
       const step=report[path].trace.at(-1)?.step
       assert.ok(Number.isInteger(step)&&step>=1&&step<=32,'缺少世界回放终点')
+      const steps=plan[path==='before'?'play':path]
+      for(let i=0;i<step;i++){
+        if(!steps[i]?.expect?.inputStatus)continue
+        frames.add(path+'-'+(i+1)+'-input.jpg')
+        frames.add(path+'-'+(i+1)+'.jpg')
+      }
       // The last screen can be a journal or a closed dialog. Include the
       // changed interaction itself alongside the terminal observations.
       if(path!=='before'&&plan[path][mismatch-1]?.expect)frames.add(path+'-'+mismatch+'.jpg')
@@ -129,6 +135,7 @@ function prompt({report,images},patch,publishing,request,retries){
       report.supplement?.checks.includes('bridge')?'decks 按 bridges 顺序从左到右逐行列出七座桥，右下格为州桥侧面。':'',
       '核对附图，区分原有差异、实际变化和未覆盖部分。'
     ].join(''):'',
+    Object.keys(images).some(f=>f.endsWith('-input.jpg'))?'-input.jpg 只记录输入后的即时提示。位置和行为须核对正常绘帧后的实测轨迹。':'',
     '附图顺序 '+JSON.stringify(Object.keys(images)),'独立复验报告 '+JSON.stringify(report),'完整补丁',patch
   ].join('\n')
 }

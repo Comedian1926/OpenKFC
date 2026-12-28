@@ -33,7 +33,7 @@ export function resumePlay(dir,root=resolve('artifacts/playtests')){
 
 export function replayBuild(web){
   const hash=createHash('sha256')
-  for(const file of ['replay.mjs','worldReplay.mjs'])
+  for(const file of ['replay.mjs','worldReplay.mjs','worldPlan.mjs'])
     hash.update(readFileSync(new URL(file,import.meta.url)))
   for(const name of readdirSync(web,{recursive:true}).sort()){
     const file=join(web,name)
@@ -51,9 +51,11 @@ export function routeDigest(build,plan,name,result,out){
   for(const [i,row] of result.trace.entries()){
     if(row.step!==i+1||!steps[i]||!row.observed)return
     if(!steps[i].expect&&!row.failed)continue
-    const path=join(out,name+'-'+row.step+'.jpg')
-    if(!existsSync(path))return
-    images.push(sha(readFileSync(path)))
+    for(const suffix of steps[i].expect?.inputStatus?['-input','']:['']){
+      const path=join(out,name+'-'+row.step+suffix+'.jpg')
+      if(!existsSync(path))return
+      images.push(sha(readFileSync(path)))
+    }
   }
   return sha(JSON.stringify([build,plan,name,result,images]))
 }

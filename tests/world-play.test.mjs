@@ -4,12 +4,14 @@ import {execFileSync} from 'node:child_process'
 import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {buildSync} from 'esbuild'
 import {candidateFile,designPrompt,patchFiles,playPlan} from '../evolution/playPlan.mjs'
 import {gameChecks} from '../evolution/verification.mjs'
 import {acceptancePlan,verifyAcceptance} from '../evolution/acceptance.mjs'
 import {gamePath} from '../evolution/worldPlan.mjs'
 import {originals,worldChanges,worldPrompt,applyWorld,worldPatch} from '../evolution/worldCandidate.mjs'
-import {drawWorld,mismatch,observeWorld,trackPlace,verifyWorld,worldReplay} from '../evolution/worldReplay.mjs'
+import {drawWorld,mismatch,observeWorld,trackPlace,verifyBaseline,verifyWorld,worldReplay} from '../evolution/worldReplay.mjs'
 import {checkRail,checkSail,checkWalk,crossings,geoFile,geoImage,geoViews,geographyImages,geographyProfile,
   geographyScope,geographySummary,streets,verifyGeography} from '../evolution/geography.mjs'
 import {frameSample,presentedView,stableFrame} from '../evolution/geographyReplay.mjs'
@@ -17,6 +19,7 @@ import {cityViews,compareFrames,verifyView} from '../evolution/viewReplay.mjs'
 import {sha} from '../evolution/iteration.mjs'
 import {worldDecision} from '../evolution/worldDecision.mjs'
 import {resumePlay,replayBuild,routeDigest} from '../evolution/playRun.mjs'
+import {reviewImages} from '../evolution/agentReview.mjs'
 import {saveReport} from '../evolution/model.mjs'
 
 const files=['src/controls.js','src/game/fishing.js','src/game/fishing.css','index.html']
@@ -375,6 +378,104 @@ test('回放拒绝可执行断言、任意选择器、越界操作和单纯文�
   assert.doesNotThrow(()=>validate({play:[{tap:'垂钓'},{wait:100,expect:{at:[0,8,1],ride:false}}]}))
 })
 
+test('整帧预检按路径逐次取整，计入每次移动，列出首次超限和完整分项',()=>{
+  const end={move:500,expect:{motion:'still'}}
+  const exact=[{wait:101},{wait:11600},{hold:['w',20]},end]
+  assert.doesNotThrow(()=>validate({play:exact,control:[{wait:11900},{move:1,expect:{coins:0}}]}))
+  for(const path of ['play','control']){
+    const over=[{wait:101},{wait:11601},{hold:['w',50]},end,{wait:300,expect:{coins:0}}]
+    assert.throws(()=>validate({[path]:over}),error=>{
+      assert.match(error.message,new RegExp(path+' 第4步 move.*121.*124.*120'))
+      const detail=error.replayError
+      assert.deepEqual([detail.kind,detail.path,detail.step,detail.limit,detail.frames],['budget',path,4,120,124])
+      assert.deepEqual(detail.charges.map(c=>[c.action,c.frames,c.total]),[
+        ['wait',2,2],['wait',117,119],['hold',1,120],['move',1,121],['wait',3,124]])
+      return true
+    })
+  }
+  assert.throws(()=>validate({play:[{wait:1,expect:{coins:0}},{key:'z'}]}),/play 第2步缺少终点检查/)
+  assert.throws(()=>validate({control:[{key:'z'},{key:'x',expect:{dialog:false,touring:false}}]}),/control 缺少世界状态/)
+  assert.throws(()=>validate({play:[{key:'z'},{wait:12001,expect:{coins:0}}]}),/play 第2步 wait.*121/)
+  const holds=Array.from({length:9},()=>({hold:['a',500],expect:{motion:'moving'}}))
+  const over=[{wait:11900},...holds]
+  assert.throws(()=>validate({control:over}),/control 第3步 hold.*121.*128.*120/)
+  assert.equal(over[0].wait,11900)
+  assert.equal(over.length,10)
+})
+
+test('预检区分菜单、游览与手动控制，不把未观测的接手当成事实',()=>{
+  const start={key:'g',expect:{dialog:false,touring:true}}
+  const take={key:'w',expect:{dialog:false,touring:false}}
+  const walk={hold:['w',1000],expect:{motion:'moving'}}
+  const coast={move:200,expect:{motion:'still'}}
+  assert.doesNotThrow(()=>validate({play:[start,{wait:500,expect:{touring:true}},take,walk,coast]}))
+  assert.throws(()=>validate({play:[start,coast]}),/play 第2步 move.*游览/)
+  assert.throws(()=>validate({control:[start,{face:'北'},walk]}),/control 第2步 face.*游览/)
+  assert.throws(()=>validate({play:[{key:'m',expect:{dialog:true}},coast]}),/菜单仍打开/)
+  for(const tourSearch of ['','  ','路\n亭','x'.repeat(81),false,{}])
+    assert.throws(()=>validate({play:[{tourSearch},walk]}),/检索词/)
+  assert.throws(()=>validate({play:[{key:'m',expect:{touring:1}},walk]}),/touring/)
+  assert.throws(()=>validate({play:[{wait:20,expect:{inputStatus:'出发'}},walk]}),/inputStatus/)
+  assert.throws(()=>validate({play:[{key:'g'},{key:'g',expect:{inputStatus:'出发'}}]}),/世界状态/)
+})
+
+test('新生成方案预先绑定原版差异，方向键须查运动，旧计划的内容保持原样',()=>{
+  const fresh=changes=>playPlan({...plan,...changes},places,[],[],{},{generated:true})
+  assert.throws(()=>fresh({}),/difference/)
+  assert.deepEqual(validate({}),plan)
+  const difference={step:3,field:'text'}
+  assert.deepEqual(fresh({difference}),{...plan,difference})
+  assert.doesNotThrow(()=>fresh({difference:{step:2,field:'button'}}))
+  for(const bad of [null,{step:0,field:'text'},{step:4,field:'motion'},{step:1,field:'button'},
+    {step:2,field:'track'},{step:3,field:'text',extra:true},{step:3,field:'unknown'}])
+    assert.throws(()=>fresh({difference:bad}),/原版差异/)
+  const label={step:2,field:'location'}
+  const hold=expect=>({hold:['ArrowUp',600],expect})
+  assert.throws(()=>fresh({play:[{key:'c'},hold({location:'河岸',motion:'moving'})],difference:label}),/at/)
+  assert.throws(()=>fresh({play:[{key:'c'},hold({location:'河岸',at:[1,2,1]})],difference:label}),/motion/)
+  assert.throws(()=>fresh({control:[{hold:['d',900]},...plan.control],difference}),/control 第1步.*motion/)
+  assert.doesNotThrow(()=>fresh({control:[{hold:['Space',600]},...plan.control],difference}))
+  assert.throws(()=>validate({...scene,place:'zhouqiao',play:undefined,control:undefined,difference}),/画面对照/)
+})
+
+test('仅在到达目标且其他条件满足时认可原版差异，复验重算三路检查点',()=>{
+  const proposal=validate({difference:{step:2,field:'location'},
+    play:[{face:'北',expect:{at:[0,4,.2]}},
+      {hold:['w',1500],expect:{location:'北岸',at:[0,2,.2],motion:'moving',flight:false}},
+      {hold:['s',1500],expect:{motion:'moving',at:[0,4,.2]}}],
+    control:[{face:'东'},{hold:['w',1500],expect:{motion:'moving',at:[2,4,.2]}}]})
+  const origin={x:0,y:0,z:4,flight:false,touring:false}
+  const row=(step,patch={},failed)=>({step,frames:step-1,observed:{...origin,...patch},failed})
+  const before={passed:false,origin,trace:[row(1),row(2,{z:2,location:'旧名'},'location')]}
+  const play={passed:true,origin,trace:[row(1),row(2,{z:2,location:'北岸'}),row(3)]}
+  const control={passed:true,origin,trace:[row(1),row(2,{x:2})]}
+  const report={plan:proposal,before,play,control}
+  verifyBaseline(proposal,before)
+  verifyWorld(report)
+  for(const corrupt of [
+    r=>r.before.trace[0].observed.z=10,
+    r=>r.before.trace[1].observed.z=4,
+    r=>r.before.trace[1].observed.flight=true,
+    r=>r.before.trace[1].observed.location='北岸',
+    r=>delete r.before.trace[1].observed.location,
+    r=>r.before.trace[1].failed='at',
+    r=>r.before.trace[1].fault={},
+    r=>r.before.trace[1].frames=0,
+    r=>r.play.trace[1].observed.y=null,
+    r=>r.play.trace[1].observed.location='旧名',
+    r=>r.play.trace.pop(),
+    r=>r.control.trace[1].observed.x=0,
+    r=>r.control.trace[0].frames=1,
+    r=>r.control.origin={...origin,touring:true}
+  ]){
+    const copy=structuredClone(report)
+    corrupt(copy)
+    assert.throws(()=>verifyWorld(copy))
+  }
+  const stopped={...row(1,{z:3.9},'at'),stall:{fromMs:0,toMs:1000}}
+  assert.throws(()=>verifyBaseline(proposal,{...before,trace:[stopped]}),/before 第1步 at.*3.90.*停滞.*第2步 location/)
+})
+
 test('观测值同时检查世界位置、位移、余额和界面反馈',()=>{
   const a={x:30,z:-12.6,onPunt:false,coins:0,text:'州桥东埠 乘船'}
   const b={...a,x:29,onPunt:true,text:'直接靠岸'}
@@ -499,6 +600,145 @@ async function launch(t){
   t.after(()=>browser.close())
   return browser
 }
+
+// Like launch() above, only a missing local browser may skip a fixture.
+// The actual acceptance runner always requires Chromium.
+function browserScenario(name,run){
+  test(name,async t=>{
+    try{await run(t)}
+    catch(error){
+      if(!error.message.startsWith("browserType.launch: Executable doesn't exist"))throw error
+      t.skip('本机没有 Chromium')
+    }
+  })
+}
+
+// The real search UI, two synthetic routes and an instrumented controller.
+// No saved proposal, public Issue, production build or queue is involved.
+function tourFixture(t,first='茶舍至雨亭'){
+  const dir=mkdtempSync(join(tmpdir(),'openkfc-tour-ui-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const source=fileURLToPath(new URL('../src/tourMenu.js',import.meta.url))
+  const menu=buildSync({entryPoints:[source],bundle:true,write:false,format:'iife',globalName:'Tours'})
+  writeFileSync(join(dir,'menu.js'),menu.outputFiles[0].contents)
+  writeFileSync(join(dir,'index.html'),'<!doctype html><meta charset="utf-8">'+
+    '<style>body{overflow:hidden}#guide{height:140px;overflow:auto}#walks{margin-top:160px}</style>'+
+    '<div id="note" role="status"></div>'+
+    '<div id="location">茶舍</div><dialog id="guide"><details id="tourGuide" open>'+
+    '<summary>游线</summary><div id="walks"></div></details></dialog><script src="menu.js"></script>'+
+    '<script>('+function(name){
+      const guide=document.querySelector('#guide'),p={x:0,y:0,z:0},walk={active:false}
+      const note=document.querySelector('#note')
+      const state={p,flight:false,air:false}
+      let held=false,time=0
+      Tours.mountTourMenu(document.querySelector('#walks'),[{name},{name:'南园至小渡'}],i=>{
+        guide.close()
+        walk.active=true
+        p.x=i+1
+        note.textContent='出发去'+(i?'小渡':'雨亭')
+        note.style.opacity='1'
+      })
+      document.addEventListener('keydown',e=>{
+        if(e.key==='m')guide.showModal()
+        if(e.key==='w'){walk.active=false;held=true}
+      })
+      document.addEventListener('keyup',e=>{if(e.key==='w')held=false})
+      window.__blade={walk,travel:{state,move(dt){
+        if(walk.active||guide.open)throw Error('越权推进')
+        if(held)p.z=Math.max(-2,p.z-dt)
+      }},navigationPending:()=>false,game:()=>({inventory:{coins:0}}),frame(now){
+        note.style.opacity='0'
+        if(now-time>100)throw Error('单帧时长越界')
+        if(walk.active)p.z-=(now-time)/1000
+        time=now
+      }}
+    }.toString()+')('+JSON.stringify(first)+')</script>')
+  return dir
+}
+
+const chooseTour=[{key:'m'},{tourSearch:'南园',expect:{text:'南园至小渡',absent:'茶舍至雨亭'}},
+  {tourSearch:'雨亭',expect:{text:'茶舍至雨亭',absent:'南园至小渡'}},
+  {key:'Enter',expect:{inputStatus:'出发去雨亭',dialog:false,touring:true,at:[1,0,.01]}}]
+
+browserScenario('游线用可见检索框替换中文，完整帧随行，真实按键接手后手动前进',async t=>{
+  const dir=tourFixture(t),original=tourFixture(t,'茶舍沿岸去雨亭')
+  const play=[...chooseTour,{wait:250,expect:{motion:'moving',touring:true,at:[1,-.25,.01]}},
+    {key:'w',expect:{dialog:false,touring:false}},{hold:['w',500],expect:{motion:'moving',at:[1,-.75,.01]}},
+    {move:100,expect:{motion:'still',touring:false}}]
+  const control=[{key:'m'},{tourSearch:'2',expect:{text:'南园至小渡'}},
+    {key:'Enter',expect:{touring:true,at:[2,0,.01]}},{wait:100,expect:{touring:true,at:[2,-.1,.01]}}]
+  const proposal=validate({play,control,difference:{step:3,field:'text'}})
+  const before=await worldReplay(original,dir,proposal,'before',play)
+  verifyBaseline(proposal,before)
+  const run=await worldReplay(dir,dir,proposal,'play',play)
+  const other=await worldReplay(dir,dir,proposal,'control',control)
+  verifyWorld({plan:proposal,before,play:run,control:other})
+  assert.equal(run.passed,true)
+  assert.deepEqual(run.trace.map(r=>r.frames),[0,0,0,0,3,3,4,5])
+  assert.deepEqual(run.trace.map(r=>r.observed.touring),[false,false,false,true,true,false,false,false])
+  assert.ok(run.trace[2].observed.visibleText.includes('茶舍至雨亭'))
+  const started=run.trace[3].observed
+  assert.deepEqual(started.inputStatuses,['出发去雨亭'])
+  assert.deepEqual(started.statuses,[])
+  assert.equal(mismatch({status:'出发去雨亭'},started),'status')
+  assert.equal(mismatch({inputStatus:'雨亭'},started),'inputStatus')
+  const report={plan:proposal,before,play:run,control:other}
+  assert.deepEqual(reviewImages(report).filter(s=>s.endsWith('-input.jpg')),['play-4-input.jpg'])
+  assert.ok(reviewImages(report).includes('play-4.jpg'))
+  const signature=()=>routeDigest('ui',proposal,'play',run,dir)
+  const valid=signature(),photo=join(dir,'play-4-input.jpg')
+  assert.ok(valid&&readFileSync(photo).length>100)
+  writeFileSync(photo,'changed')
+  assert.notEqual(signature(),valid)
+  rmSync(photo)
+  assert.equal(signature(),undefined)
+  delete run.trace[3].observed.inputStatuses
+  assert.throws(()=>verifyWorld(report),/即时提示/)
+  delete before.trace[2].observed.visibleText
+  assert.throws(()=>verifyBaseline(proposal,before),/可见文字/)
+})
+
+browserScenario('菜单、游览或检索入口错误中断取证，不能当成原版未达目标',async t=>{
+  const dir=tourFixture(t)
+  const choose=[{key:'m'},{tourSearch:'2'},{key:'Enter'}]
+  for(const [steps,reason] of [
+    [[{key:'m'},{move:50}],/菜单仍打开/],
+    [[...choose,{move:500}],/游览仍在进行/],
+    [[...choose,{face:'东'}],/游览期间/],
+    [[...choose,{hold:['Shift',500]}],/游览仍在进行/],
+    [[{tourSearch:'小渡'}],/查找导览框/]
+  ]){
+    await assert.rejects(worldReplay(dir,dir,plan,'before',steps),e=>{
+      if(!e.replayError)throw e
+      assert.match(e.message,reason)
+      const row=JSON.parse(readFileSync(join(dir,'steps.jsonl'),'utf8').trim().split('\n').at(-1))
+      assert.deepEqual(row.fault,e.replayError)
+      assert.equal(row.fault.kind,'execution')
+      assert.equal(row.fault.path,'before')
+      assert.equal(row.fault.step,steps.length)
+      assert.equal(row.failed,undefined)
+      assert.equal(row.observed,undefined)
+      return true
+    })
+  }
+})
+
+browserScenario('方向键持续受阻时记录首个停滞区间，保留原断言且不自动越障',async t=>{
+  const dir=tourFixture(t)
+  const play=[{hold:['w',4000],expect:{motion:'moving'}},{hold:['w',1200],expect:{motion:'moving'}},
+    {move:200,expect:{at:[0,-5,.5],location:'小渡'}}]
+  const proposal=validate({play,difference:{step:3,field:'location'}})
+  const run=await worldReplay(dir,dir,proposal,'before',play)
+  assert.equal(run.passed,false)
+  assert.equal(run.trace.length,2)
+  const [first,stopped]=run.trace
+  assert.equal(first.stall.z,-2)
+  assert.ok(first.stall.fromMs>=1900&&first.stall.toMs<=3100)
+  assert.equal(stopped.failed,'motion')
+  assert.equal(stopped.observed.z,-2)
+  assert.ok(existsSync(join(dir,'before-2.jpg')))
+  assert.throws(()=>verifyBaseline(proposal,run),/before 第2步 motion.*第1步.*停滞/)
+})
 
 test('浏览器解码截图，只计算指定区域内可见的像素差异',async t=>{
   const browser=await launch(t)
@@ -643,6 +883,32 @@ test('离开弹窗后等待 HUD 恢复可见，真正隐藏的状态仍不可用
   assert.deepEqual((await page.evaluate(observeWorld)).statuses,[])
 })
 
+test('视口外、滚动裁剪和透明的文字不能充当可见证据，固定界面可以',async t=>{
+  const browser=await launch(t)
+  if(!browser)return
+  const page=await browser.newPage()
+  await page.setContent(`<!doctype html><style>body{margin:0;overflow:hidden}
+    #hud{position:fixed;inset:0}section{height:54px;overflow:auto}</style>
+    <div id="hud"><div id="location">东岸</div>
+      <section><div style="height:140px">岸上</div><div role="status">看到渡口</div></section>
+      <span style="opacity:0">过桥</span><span style="position:absolute;top:120vh">出城</span>
+    </div>`)
+  await page.evaluate(()=>{
+    window.__blade={travel:{state:{p:{x:0,y:0,z:0}}},game:()=>({inventory:{coins:0}})}
+  })
+  const now=await page.evaluate(observeWorld)
+  assert.equal(now.location,'东岸')
+  assert.equal(mismatch({text:'岸上'},now),undefined)
+  for(const text of ['看到渡口','过桥','出城']){
+    assert.ok(now.text.includes(text))
+    assert.equal(mismatch({text},now),'text')
+    assert.equal(mismatch({absent:text},now),'absent')
+  }
+  assert.equal(mismatch({status:'看到渡口'},now),'status')
+  await page.getByRole('status').scrollIntoViewIfNeeded()
+  assert.equal(mismatch({status:'看到渡口',text:'渡口'},await page.evaluate(observeWorld)),undefined)
+})
+
 test('非弹窗操作须等 HUD 与独立提示淡入，淡出后仍有文字也不能通过',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'openkfc-hud-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
@@ -661,7 +927,7 @@ test('非弹窗操作须等 HUD 与独立提示淡入，淡出后仍有文字也
         document.getElementById('note').classList.toggle('on')
       })
     </script>`)
-  const show={key:'g',expect:{status:'已停止游览',location:'西大街'}}
+  const show={key:'g',expect:{status:'已停止游览',location:'西大街',text:'已停止游览'}}
   let run
   try{run=await worldReplay(dir,dir,plan,'control',[show,show])}catch(error){
     if(!error.message.includes("Executable doesn't exist"))throw error
@@ -673,6 +939,8 @@ test('非弹窗操作须等 HUD 与独立提示淡入，淡出后仍有文字也
   assert.equal(shown.observed.location,'西大街')
   assert.equal(hidden.failed,'status')
   assert.match(hidden.observed.text,/已停止游览/)
+  assert.equal(mismatch({text:'已停止游览'},hidden.observed),'text')
+  assert.equal(mismatch({absent:'已停止游览'},hidden.observed),'absent')
   assert.deepEqual(hidden.observed.statuses,[])
   assert.equal(hidden.observed.location,null)
   assert.equal(run.passed,false)

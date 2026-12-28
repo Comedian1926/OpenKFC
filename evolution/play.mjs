@@ -19,7 +19,7 @@ import {sha} from './iteration.mjs'
 import {copyGame,gameChecks} from './verification.mjs'
 import {gamePath} from './worldPlan.mjs'
 import {applyWorld,originals,source,worldChanges,worldPatch,worldPrompt} from './worldCandidate.mjs'
-import {worldReplay} from './worldReplay.mjs'
+import {verifyBaseline,worldReplay} from './worldReplay.mjs'
 import {geographyScope,verifyGeography} from './geography.mjs'
 import {replayGeography,restoreLegacy} from './geographyReplay.mjs'
 import {replay as replaySession} from './replay.mjs'
@@ -219,6 +219,7 @@ async function world(plan,supplied){
     console.log('Chromium WebGL 2',name)
     report[name]=await worldReplay(web,out,plan,name,steps,values.supplement)
     report.routes[name]=routeDigest(build,plan,name,report[name],out)
+    assert.ok(report.routes[name],name+' 回放记录或截图不完整')
     saveReport(out,report)
   }
   if(plan.frame){
@@ -229,7 +230,7 @@ async function world(plan,supplied){
     saveReport(out,report)
   }else{
     await replay('before',plan.play,beforeBuildId)
-    assert.ok(!report.before.passed,'原版已满足行为目标')
+    verifyBaseline(plan,report.before)
   }
   if(route){
     report.geography=route
@@ -279,7 +280,7 @@ try{
       assert.ok(input.reason,'缺少选题依据')
       if(input.kind!=='world')assert.ok(Object.hasOwn(input,'limit'),'未声明首局步数上限')
     }
-    const plan=playPlan(input,places,installed,prior,views)
+    const plan=playPlan(input,places,installed,prior,views,{generated:fresh})
     if(report.request)checkRequest(report.request,plan)
     const targets=plan.files??[activityFile(plan.id)]
     assert.ok(!targets.some(f=>values.exclude.includes(f)),'选题涉及已有待审或暂停的文件')
@@ -304,6 +305,7 @@ try{
 }catch(error){
   report.status='unverified'
   report.error=error.message
+  if(error.replayError)report.replayError=error.replayError
   throw error
 }finally{
   rmSync(dirname(work),{recursive:true,force:true})

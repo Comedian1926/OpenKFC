@@ -15,7 +15,7 @@ export function patchFiles({scenario,plan,files}){
 
 // Validate the goal and evidence independently of the supplied implementation.
 // The host validates the requested scope and owns the replay implementation.
-export function playPlan(input,places,installed,prior=[],views={}){
+export function playPlan(input,places,installed,prior=[],views={},options){
   const {id,title,place,goal,rules,win,lose}=input
   assert.ok(typeof id==='string'&&/^[a-z][a-z0-9-]{1,39}$/.test(id),'非法改进编号')
   assert.ok(!installed.includes(id),'已有同名模块')
@@ -29,7 +29,7 @@ export function playPlan(input,places,installed,prior=[],views={}){
     assert.ok(typeof input.reason==='string'&&input.reason.trim()&&input.reason.length<=500,'选题依据无效')
     plan.reason=input.reason
   }
-  if(input.kind==='world')return {...plan,...worldPlan(input)}
+  if(input.kind==='world')return {...plan,...worldPlan(input,options)}
   assert.ok((input.kind===undefined||input.kind==='pastime')&&input.frame===undefined,'未知验证方式')
   const {limit,extra=[]}=input
   assert.ok(Array.isArray(extra)&&extra.length<=3,'至多三条补充回放')
