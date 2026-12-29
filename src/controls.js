@@ -58,6 +58,27 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
   const pointers=new Map()
   const fronts=city.structures.map(b=>b.frontage).filter(Boolean)
   const pharmacyStreet=pharmacyStreetRange(city.structures)
+  // 西斗棚的棚心采用游戏内点位，屋身宽深和朝向与舆图共用。
+  function shedFootprint(x,z){
+    const building=city.structures.find(b=>b.x===x&&b.z===z)
+    if(building){
+      const angle=building.angle??0
+      return {x,z,w:building.w/2,d:building.d/2,axis:[Math.cos(angle),-Math.sin(angle)]}
+    }
+    // 分件建造的棚可由棚心上方的实际顶盖取得平面范围。
+    const hit={}
+    travel.height(x,z,Infinity,0,1.84,hit)
+    const cover=hit.lot
+    return cover&&(cover.roof||cover.min>=1.84)?cover:null
+  }
+  const westShed=shedFootprint(119,106)
+  function insideWestShed(x,z){
+    if(!westShed)return false
+    const a=x-westShed.x,b=z-westShed.z
+    const [u,v]=westShed.axis??[1,0]
+    // 留出步行碰撞体的半径，经过棚外巷道时沿用街名。
+    return Math.abs(a*u+b*v)+.24<=westShed.w&&Math.abs(b*u-a*v)+.24<=westShed.d
+  }
   const shops=city.structures.filter(b=>b.south)
   const letter=$('letter'),read=$('read')
   let merchant=null,log,calendar,trade
@@ -261,9 +282,11 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
   if(log)log.book.onclose=viewFocus
   windGuide(guide,game)
   const wind=windCompass(state,destinations,game,{open:openGamePanel,toast,focus:viewFocus})
+  // 游艺继续使用原街区或渡船名，局部辨名只影响当前位置标题。
+  let activityPlace=$('location').textContent
   const pastimes=pastimePanel({
     open:openGamePanel,focus:viewFocus,
-    context:()=>({place:$('location').textContent,time:$('period').textContent,weather:$('weather').textContent.trim()})
+    context:()=>({place:activityPlace,time:$('period').textContent,weather:$('weather').textContent.trim()})
   })
   $('openPastimes').onclick=pastimes.show
   const boats=boatPanel(travel,{
@@ -454,8 +477,11 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
       if(merchant)read.querySelector('span').textContent=merchant.heading?merchant.name+' · 坊巷志':merchant.ward?(merchant.trade||'人家')+' · '+merchant.ward+'坊志':merchant+' · '+notes[merchant][0]
     }
     // 濠桥通行面相对当地地形的高度为零，飞越及站在桥栏上时沿用原门区提示。
-    const atGrade=state.p.y===0&&!state.air&&!state.flight&&!state.swimming&&!state.onPunt
-    const where=state.ferry||district(x,z,pharmacyStreet,atGrade)
+    const grounded=!state.air&&!state.flight&&!state.swimming&&!state.onPunt
+    const atGrade=state.p.y===0&&grounded
+    activityPlace=state.ferry||district(x,z,pharmacyStreet,atGrade)
+    const onFoot=grounded&&!state.ferry&&!state.ride&&!state.ragdoll&&!walk.active
+    const where=onFoot&&Math.abs(state.p.y)<=.45&&insideWestShed(x,z)?'广盈仓西斗棚':activityPlace
     if($('location').textContent!==where)$('location').textContent=where
     if(state.splash)sound.step(state.splash)
     calendar?.update()
