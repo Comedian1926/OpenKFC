@@ -173,7 +173,7 @@ export const district=(x,z,pharmacyStreet=null,atGrade=true)=>{
   }
   if(x>=232&&x<=288&&z>=-382&&z<=-297)return '五丈河军院'
   if(z< -267)return '五丈河'
-  if(z< -224&&x<100&&x> -90)return x<10?'延福宫':'艮岳'
+  if(z< -224&&x<100&&x> -90&&Math.abs(x)>8)return x<10?'延福宫':'艮岳'
   if(x>136&&z< -153)return '开宝寺'
   if(x>132&&z>133)return '繁塔'
   if(z< -110&&x>48&&x<122){
