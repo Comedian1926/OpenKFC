@@ -2,6 +2,7 @@ import {cornerWatches} from './capital/cornerPlan.js'
 import {onGateBridge} from './capital/moatPlan.js'
 import {countryVillages} from './capital/roadVillages.js'
 import {lakeLoop,lakeGround} from './capital/jinmingPlan.js'
+import {immortalHeight} from './capital/immortalBridge.js'
 import {marketEntry,onMarket} from './capital/stoneMarketPlan.js'
 import {rainbow} from './capital/bridgeMarket.js'
 import {courtDistrict} from './capital/courtPlan.js'
@@ -81,6 +82,10 @@ export function pharmacyStreetRange(structures){
     south:Math.min(south,Math.max(...shops.map(b=>b.z+b.d/2)))
   }
 }
+// 只有当前步行者的实际落点可以细分桥面地名。
+let playerOnDeck
+export function bindDistrictFooting(query){playerOnDeck=query}
+
 export const district=(x,z,pharmacyStreet=null,atGrade=true)=>{
   if(Math.abs(x+32)<2&&z>20.5&&z<24.5)return '听雨楼正门'
   if(Math.abs(x-28.2)<9&&z> -61&&z< -48.5)return '寺市素茶铺'
@@ -126,7 +131,16 @@ export const district=(x,z,pharmacyStreet=null,atGrade=true)=>{
   if(z>=-191&&z<=-176&&x>8&&x<63)return '潘楼西街'
   if(x< -4680&&x> -4835&&z<44&&z> -181)return '西郊渡口'
   if(x< -3750&&x> -4330&&z<20&&z> -68&&
-    (Math.abs(x+4000)<31&&Math.abs(z+28)<43||contains(lakeLoop,x,z)||lakeGround(x,z)))return '金明池'
+    (Math.abs(x+4000)<31&&Math.abs(z+28)<43||contains(lakeLoop,x,z)||lakeGround(x,z))){
+    // 桥轴与棂星门、旧岛共线。门础内缘只作横向初筛。
+    const axisX=-4000
+    if(Math.abs(x-axisX)<3.55-.60/2){
+      // 游戏落脚点向北16米为桥心，三虹共用连续纵断面。
+      const level=immortalHeight(z+6)
+      if(level>0&&playerOnDeck?.(x,z,axisX,level))return '金明池·仙桥'
+    }
+    return '金明池'
+  }
   // 琼林苑楼心在金明池落点东4米、南43米。按既有20×12米楼身判名，含抬高的北门槛和楼板。
   if(Math.abs(x+3996)<=10&&Math.abs(z-53)<=6)return '琼林苑'
   if(z<=-97&&z> -137&&x>12&&x<73)return '相国寺北书市'

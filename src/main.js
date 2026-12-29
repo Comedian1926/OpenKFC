@@ -115,7 +115,7 @@ import {buildOverFrames} from './loading/schedule.js'
 import {loadTingyu} from './gpu/tingyu.js'
 import {cityRecipe} from './city.js'
 import {createHorizon,times} from './horizon.js'
-import {destinations} from './layout.js'
+import {destinations,bindDistrictFooting} from './layout.js'
 import {marketEntry,teaCourt} from './capital/stoneMarketPlan.js'
 import {bindBoatCrew} from './capital/boatCrew.js'
 import {ferryPassengers} from './capital/ferryPassengers.js'
@@ -461,6 +461,15 @@ async function start(){
   const navigation=destinationLoader(destinations,viewFor,cells,prefetch,wardBounce)
   const candidate=game&&interactionTargets(game,travel,named.actors,camera)
   const hud=controls(travel,city,time,setTime,photo,weather,setWeather,navigation,setSeason,game,candidate)
+  bindDistrictFooting((x,z,axisX,level)=>{
+    const {p}=state
+    if(p.x!==x||p.z!==z||hud.walk.active||state.lensHeight!=null||
+      state.air||state.flight||state.ride||state.swimming||state.ragdoll||state.onPunt||state.ferry)return false
+    // p.y 与步行支撑均按当地地形基准计。先核对拱面，再排除横向的栏顶和投盏台。
+    if(p.y<=0||Math.abs(p.y-level)>.45)return false
+    const middle=travel.height(axisX,z,p.y)
+    return middle>0&&Math.abs(p.y-middle)<=.04
+  })
   if(game)window.addEventListener('pagehide',e=>{
     if(!e.persisted){named.dispose();game.dispose()}
   })
