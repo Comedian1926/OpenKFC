@@ -42,7 +42,7 @@ export function grandWalks(walks){
   // The legacy lake court walk has no ID. Use the original route.
   const saddle=lakeCourtWalks.find(w=>w.name==='穿饮马廊回望东堤')
   return [
-    tour('south','南郊畅游 · 御街到蔡河田埂',1800,[
+    tour('south','南郊畅游 · 御街南行，从宣德门前经州桥、朱雀门、南薰门到蔡河田埂',1800,[
       ...avenue,...country('market','redbird','silk','rice'),
       route('south-avenue/walk/gate'),...country('cloud'),
       route('nanxun/walk/avenue'),route('nanxun/walk/axis'),route('nanxun/walk/fair'),...country('fields')
