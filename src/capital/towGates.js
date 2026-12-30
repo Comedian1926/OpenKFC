@@ -16,7 +16,45 @@ function roller(m,n,x){
   for(let i=0;i<4;i++)n.lathe(x,.57+i*.074,edge,[[.128,0],[.159,.024],[.159,.046],[.128,.07]],rope,'reed',10)
 }
 
-function bents(m,n,hit,start,end){
+// The two pedestrian frames are a game interpretation. The wall's
+// positive normal points into town on both banks. The raised grille
+// extends 7.02 m from its hinge towards town.
+function eastWalkFrame(m,n,post,hinge,posts){
+  const {gate,u,v}=post
+  const s=Math.sin(gate.yaw),c=Math.cos(gate.yaw)
+  const inward=u*s+v*c,across=u*c-v*s
+  let pier,nearest=Infinity
+  for(const a of posts){
+    const depth=(a-hinge)*inward
+    if(depth>=7.02+.42&&depth<nearest){
+      pier=a
+      nearest=depth
+    }
+  }
+  if(pier===undefined)return
+
+  // Follow the actual wall across the skew deck. Carry the river jamb
+  // on an existing iron-capped post, leaving its rope and lashings intact.
+  const bank=-.24,red=0xb65737
+  const x=b=>pier+(edge-b)*across/inward
+  const point=(b,y)=>[x(b),y,b]
+  m.box(x(bank),.145,bank,.31,.35,.24,0xb9ae99,'stone')
+  n.box(x(bank),.365,bank,.246,.09,.218,iron,'iron')
+  for(const [b,foot,dir] of [[bank,.32,1],[edge,1.15,-1]]){
+    const a=x(b)
+    m.box(a,(foot+3.18)/2,b,.196,3.18-foot,.19,red)
+    n.box(a,2.79,b,.226,.077,.214,iron,'iron')
+    m.box(a,3.22,b,.273,.16,.226,elm)
+    m.beam(point(b,2.86),point(b+dir*.46,3.36),.124,.126,elm)
+  }
+  const lintel=(y,overhang,w,h,tint)=>m.beam(
+    point(bank-overhang,y),point(edge+overhang,y),w,h,tint,'wood',true)
+  lintel(3.33,.07,.282,.08,0xd1a16a)
+  lintel(3.47,.096,.256,.21,red)
+  lintel(3.62,.126,.332,.1,tar)
+}
+
+function bents(m,n,hit,start,end,posts){
   const count=Math.ceil(Math.abs(end-start)/2.66),step=(end-start)/count
   for(let i=0;i<=count;i++){
     const x=start+step*i,guide=i===0||i===count
@@ -28,6 +66,7 @@ function bents(m,n,hit,start,end){
       roller(m,n,x)
       hit(x,edge,.52,.46,1.36)
     }else{
+      posts?.push(x)
       m.box(x,.614,edge,.164,1.07,.164,oak)
       n.box(x,1.14,edge,.209,.068,.209,iron,'iron')
       for(let j=0;j<3;j++)n.box(x,.886+j*.049,edge,.205,.043,.204,rope,'reed')
@@ -81,8 +120,10 @@ export function buildTowGates(root,props,art,solid){
     const a=first+.29,b=last-.29
     if(grate===undefined)bents(m,n,hit,x(a),x(b))
     else{
-      bents(m,n,hit,x(a),x(grate-.69))
-      bents(m,n,hit,x(grate+.69),x(b))
+      const posts=[]
+      bents(m,n,hit,x(a),x(grate-.69),posts)
+      bents(m,n,hit,x(grate+.69),x(b),posts)
+      if(post.name==='东水门')eastWalkFrame(m,n,post,x(grate),posts)
       // Flush iron sill under the grating, without any upright or rope
       // in the leaf's footprint. The movable contact belongs to eastSluice.
       m.box(x(grate-.12),.108,1.15,1.02,.052,2.545,iron,'iron')
