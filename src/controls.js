@@ -3,6 +3,7 @@ import {bianFishing} from './game/bianFishing.js'
 import {boatPanel} from './game/boatPanel.js'
 import {windGuide} from './game/windMenus.js'
 import {tourGateHint} from './capital/tourHours.js'
+import {northPalacePaths} from './capital/northPalacePlan.js'
 import {windCompass} from './game/windCompass.js'
 import {scrollHud} from './game/scrollHud.js'
 import {exchange} from './game/exchange.js'
@@ -58,6 +59,18 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
   const pointers=new Map()
   const fronts=city.structures.map(b=>b.frontage).filter(Boolean)
   const pharmacyStreet=pharmacyStreetRange(city.structures)
+  // 北苑为游戏推演。两条支路均从门前路肩向房门铺设，铺面宽度沿南北方向。
+  function gardenMouth(key){
+    const line=northPalacePaths.find(p=>p.id==='north-palace/path/'+key+'/1')
+    if(!line)return null
+    const [x,z,,,width]=line
+    return {x,north:z-width/2,south:z+width/2}
+  }
+  const seedMouth=gardenMouth('gate'),cloakMouth=gardenMouth('coat')
+  function onGongchenRoad(x,z){
+    return seedMouth&&cloakMouth&&x>seedMouth.x&&x<cloakMouth.x&&
+      z>=cloakMouth.north&&z<=seedMouth.south
+  }
   // 西斗棚的棚心采用游戏内点位，屋身宽深和朝向与舆图共用。
   function shedFootprint(x,z){
     const building=city.structures.find(b=>b.x===x&&b.z===z)
@@ -481,7 +494,11 @@ export function controls(travel,city,time,setTime,photo,weather,setWeather,navig
     const atGrade=state.p.y===0&&grounded
     activityPlace=state.ferry||district(x,z,pharmacyStreet,atGrade)
     const onFoot=grounded&&!state.ferry&&!state.ride&&!state.ragdoll&&!walk.active
-    const where=onFoot&&Math.abs(state.p.y)<=.45&&insideWestShed(x,z)?'广盈仓西斗棚':activityPlace
+    let where=activityPlace
+    if(onFoot&&Math.abs(state.p.y)<=.45){
+      if(insideWestShed(x,z))where='广盈仓西斗棚'
+      else if(activityPlace==='北厢'&&onGongchenRoad(x,z))where='拱宸门外·北苑'
+    }
     if($('location').textContent!==where)$('location').textContent=where
     if(state.splash)sound.step(state.splash)
     calendar?.update()
