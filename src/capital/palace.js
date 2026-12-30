@@ -54,6 +54,30 @@ export function buildPalace(context){
   pavilionTrestles(root,materials,context.obstacle)
   shenglongFrames(root,materials)
   mealGallery(root,materials,context.obstacle)
+  mingEastStair(root,materials,context.obstacle)
+}
+
+// The east stair is documented. Its spacing, width and step count are
+// inferred from the existing south-facing hall and its central flight.
+function mingEastStair(root,materials,obstacle){
+  const hall=halls.find(o=>o.name==='明堂'&&(o.side??0)===0)
+  if(!hall)return
+  const {x,z,w,d,h,bays}=hall
+  const front=z+(d+1.8)/2,mainHalf=Math.min(w*.53,5)/2
+  const left=mainHalf+1.2,width=Math.min(2.8,.72*w/bays,w/2-left)
+  const steps=Math.round(h/.18),tread=.38,edge=.17
+  if(!(width>2*edge&&steps>0))return
+  const center=x+left+width/2,m=meshWriter(materials)
+  // Keep the edge stones flush so the full tread shares one contact.
+  // The uppermost tread meets the original coping at exactly h.
+  for(let i=0;i<steps;i++){
+    const v=(steps-i-.5)*tread,top=h*((i+1)/steps)
+    m.box(0,top/2,v,width-2*edge,top,tread,i%2?stone:0xb6aa96,'stone')
+    for(const s of [-1,1])
+      m.box(s*(width-edge)/2,top/2,v,edge,top,tread,0xa59784,'stone')
+    obstacle(center,front+v+courtOffset,width,tread,top)
+  }
+  place(root,m.finish('明堂·东阶'),center,0,front)
 }
 
 // The gallery connection is conjectural. Its bays and eave joints are
