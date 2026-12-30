@@ -53,6 +53,129 @@ export function buildPalace(context){
   // Install the local additions after either court construction path.
   pavilionTrestles(root,materials,context.obstacle)
   shenglongFrames(root,materials)
+  mealGallery(root,materials,context.obstacle)
+}
+
+// The gallery connection is conjectural. Its bays and eave joints are
+// designed for the existing kitchen walk, whose coordinates are world metres.
+function mealGallery(root,materials,obstacle){
+  const street=120,routeZ=-1848,z=routeZ-courtOffset,gap=4.2
+  // Locate the opposing entrances from the two indoor walking points.
+  // Mirror dais() when finding the feet of the original stairs.
+  function entrance(inside,dir){
+    const hall=halls.find(h=>abs(h.x-inside)<h.d/2&&
+      abs(h.z-z)<h.w/(2*h.bays)&&Math.round(sin(h.side*PI/2))===dir)
+    if(!hall)return
+    const wall=hall.x-street+dir*hall.d/2
+    const toe=wall+dir*(.9+.38*Math.round(hall.h/.18))
+    return {wall,lip:wall+dir*.69,post:toe+dir*.46,head:hall.h+hall.eave,
+      half:abs(hall.z-z)+Math.min(hall.w*.53,5)/2}
+  }
+  const west=entrance(92,1),east=entrance(149,-1)
+  if(!west||!east||west.post>=-gap||east.post<=gap)return
+  const a=west.post,b=east.post,span=b-a,mid=(a+b)/2
+  const row=Math.max(west.half,east.half)+.38,edge=row+.62
+  const head=Math.max(west.head,east.head),slate=0x62766b
+  const m=meshWriter(materials),tile=materials.tiles?'tiles':'stone'
+  const block=(x,v,w,d,h,min=0)=>obstacle(street+x,routeZ+v,w,d,h,min)
+  const columns=[]
+  // One long open bay carries the roof over the north-south street.
+  for(const [l,r] of [[a,-gap],[gap,b]]){
+    const n=Math.ceil((r-l)/3.4)
+    for(let i=0;i<=n;i++)columns.push(l+(r-l)*i/n)
+  }
+
+  // A shallow curved section opens above the door tablets. At each end
+  // the roof returns to the actual hall eave without a low cross-lintel.
+  function point(x,t,lift=0){
+    const u=abs(t)
+    let y=head+.5-1.8*u+.38*u*u
+    if(x<a)y+=(west.head-.1-y)*(a-x)/(a-west.lip)
+    else if(x>b)y+=(east.head-.1-y)*(x-b)/(east.lip-b)
+    return [x,y+lift,edge*t]
+  }
+  const grid=[west.lip,...columns,east.lip]
+  for(let i=1;i<grid.length;i++){
+    const l=grid[i-1],r=grid[i],n=2*Math.max(1,Math.round((r-l)/.52))
+    for(let j=0;j<n;j++){
+      const x=l+(r-l)*j/n,u=l+(r-l)*(j+1)/n
+      for(let k=-3;k<3;k++){
+        const s=k/3,t=(k+1)/3
+        m.quad(tile,slate,point(x,t),point(u,t),point(u,s),point(x,s),
+          [x/1.92,-edge*t/1.92,u/1.92,-edge*s/1.92])
+        m.quad('wood',j%2?0x925334:0x985a39,
+          point(x,s,-.102),point(u,s,-.102),point(u,t,-.102),point(x,t,-.102),
+          [x*.48,edge*s,u*.48,edge*t])
+        m.beam(point(x,s,.009),point(x,t,.009),.068,.062,0x596d64,'stone')
+        if(j%2===0)m.beam(point(x,s,-.137),point(x,t,-.137),.087,.094,ox)
+      }
+    }
+  }
+  for(const [l,r,parts] of [[west.lip,a,3],[a,b,1],[b,east.lip,3]]){
+    m.beam(point(l,0,.055),point(r,0,.055),.235,.154,0x52645b,'stone',true)
+    for(let k=-3;k<=3;k++){
+      const t=k/3,rim=abs(k)===3,drop=rim?-.082:-.228
+      m.beam(point(l,t,drop),point(r,t,drop),rim?.164:.143,rim?.217:.145,rim?ox:ink,'wood',true)
+      if(rim)m.beam(point(l,t,.018),point(r,t,.018),.192,.074,slate,'stone',true)
+    }
+    // Follow the sloping cover with elevated contact bands. The original
+    // paving and stair contacts remain the only walking surfaces below.
+    const pitch=(r-l)/parts,strip=edge/4.5
+    for(let j=0;j<parts;j++)for(let k=-4;k<=4;k++){
+      const [x,y,v]=point(l+pitch*(j+.5),k/4.5)
+      let bottom=y-.45
+      if(parts===1&&abs(k)<=1)bottom=head-.46
+      if(parts===1&&abs(k)===4)bottom=head-1.36
+      block(x,v,pitch,strip,y+(k===0?.135:.035),bottom)
+    }
+  }
+  for(const end of [west,east]){
+    m.box(end.lip,end.head-.18,0,.13,.18,2*edge+.1,ox)
+    for(const s of [-1,1])m.beam([end.wall,end.head-.51,s*row],
+      [end.post,head-1.19,s*row],.208,.216,ox,'wood',true)
+  }
+
+  // Continuous side girders and short braces support the wider street bay.
+  for(const s of [-1,1]){
+    const v=s*row
+    m.box(mid,head-1.19,v,span+.28,.29,.3,green)
+    for(const h of [1.04,1.34])m.box(mid,head-h,v,span+.32,.041,.332,gold,'gilt')
+    for(const dir of [-1,1])m.beam([dir*gap,head-1.94,v],
+      [dir*(gap-1.52),head-1.19,v],.152,.166,red,'wood',true)
+  }
+  for(const face of [0,2]){
+    m.face(face,mid,0)
+    for(const v of [-row,row])m.panel('beamPaint',0,head-1.19,v+.158,
+      span,.213,0xf1d7ad,[0,0,Math.round(span/2.7),1])
+  }
+  m.face(0)
+  for(const x of columns){
+    // Raised central ties leave the tablet and the open doorway in view.
+    for(let k=-3;k<3;k++)m.beam(point(x,k/3,-.302),point(x,(k+1)/3,-.302),
+      .204,.176,ox,'wood',true)
+    m.box(x,head-.325,0,.228,.223,2*edge/3+.27,green)
+    m.box(x,head,0,.146,.51,.168,red)
+    for(const face of [1,3]){
+      m.face(face,x,0)
+      m.panel('beamPaint',0,head-.325,.122,2*edge/3,.163,0xf1d7ad)
+    }
+    m.face(0)
+    for(const s of [-1,1]){
+      const v=s*row
+      m.lathe(x,0,v,[[.22,0],[.22,.115],[.18,.162],[.202,.215],[.151,.27]],stone,'stone',10)
+      m.lathe(x,.25,v,[[.152,0],[.158,.26],[.134,head-1.78]],red,'wood',12)
+      for(const y of [.306,head-1.76])m.lathe(x,y,v,
+        [[.133,0],[.164,.011],[.164,.054],[.133,.065]],gold,'gilt',12)
+      m.box(x,head-1.52,v,.43,.17,.43,green)
+      m.box(x,head-1.405,v,.68,.145,.46,ox)
+      m.box(x,head-1.29,v+s*.18,.224,.163,.97,red)
+      m.box(x,head-1.159,v+s*.47,.62,.147,.3,blue)
+      m.beam([x,head-1.25,v],[x,head-.325,s*edge/3],.139,.15,red,'wood',true)
+      block(x,v,.44,.44,.24)
+      block(x,v,.316,.316,head-1.32)
+    }
+  }
+  place(root,m.finish('宣祐门内·进膳柱廊'),street,0,z)
 }
 
 // The supplied historical relationship identifies the two galleries.
