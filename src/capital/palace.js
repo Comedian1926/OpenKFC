@@ -16,7 +16,7 @@ import {rafterEnds} from '../architecture/joinery.js'
 import {courtGrounds,courtPaving} from './courtGrounds.js'
 import {place} from '../craft.js'
 import {Group} from 'three'
-import {courtOffset} from './scale.js'
+import {axis,courtOffset} from './scale.js'
 import {tabletOffset} from '../landmarks/palace.js'
 import {localHalls as halls,localGates as courtGates,garden,galleries,towers,processionalLights} from './courtPlan.js'
 
@@ -50,8 +50,86 @@ export function buildPalace(context){
   mountPassages(props,materials,context.obstacle)
   if(props!==root)for(const o of props.children.slice(start))o.position.z+=courtOffset
   for(const b of structures)context.structures.push({...b,z:b.z+courtOffset})
-  // Install one pair after either the archived or live court has been built.
+  // Install the local additions after either court construction path.
   pavilionTrestles(root,materials,context.obstacle)
+  shenglongFrames(root,materials)
+}
+
+// The supplied historical relationship identifies the two galleries.
+// The timberwork and roof proportions are a game interpretation.
+function shenglongFrames(root,materials){
+  const xuande=axis.宣德门-courtOffset,section=xuande-35
+  const daqing=courtGates.find(([name])=>name==='大庆门')
+  if(!daqing)return
+
+  // gallery() places its terminal posts at +/- half the run length.
+  // Read both bearings from the old runs, keeping their stone feet intact.
+  function opening(x){
+    let north=-Infinity,south=Infinity
+    for(const [u,z,w,side=0] of galleries){
+      if(u!==x||abs(side)%2!==1)continue
+      const lo=z-w/2,hi=z+w/2
+      if(hi<section)north=Math.max(north,hi)
+      else if(lo>section)south=Math.min(south,lo)
+      else return
+    }
+    // The old roof projects .61 m beyond each terminal post.
+    if(north>daqing[2]&&south<xuande&&south-north>1.22)return {north,south}
+  }
+  const lines=[-46,46]
+  const [west,east]=lines.map(opening)
+  if(!west||!east||west.north!==east.north||west.south!==east.south)return
+  const {north,south}=west
+  if(courtGates.some(([,x,z])=>lines.includes(x)&&z>=north&&z<=south))return
+
+  const span=south-north,center=(north+south)/2,row=1.05
+  const bays=Math.max(2,Math.ceil(span/2.7)),eave=4.78
+  const m=meshWriter(materials)
+  // Local X follows the gallery. Both ends sit on the old post heads.
+  // High returns receive the lower tiled eaves beneath the raised cap.
+  for(const t of [-1,1]){
+    const u=t*span/2
+    m.box(u,3.6,0,.33,.28,3.26,ox)
+    m.box(u,4.09,0,.24,.74,3.18,red)
+    m.box(u,4.56,0,.42,.25,4.24,green)
+  }
+  for(let j=1;j<bays;j++){
+    const u=span*(j/bays-.5)
+    m.box(u,4.54,0,.18,.19,4.36,ox)
+  }
+  m.box(0,eave-.085,0,span+1.12,.19,3.9,ink)
+
+  // Two finished elevations share an unobstructed east-west passage.
+  for(const face of [0,2]){
+    m.face(face)
+    m.box(0,3.56,row,span+.34,.26,.42,ox)
+    m.box(0,3.86,row,span+.2,.36,.36,green)
+    m.panel('beamPaint',0,3.86,row+.19,span-.5,.29,0xf1d7ad,[0,0,bays,1])
+    for(const y of [3.68,4.04])m.box(0,y,row,span+.36,.05,.44,gold,'gilt')
+    for(const t of [-1,1]){
+      const u=t*span/2
+      m.box(u,3.39,row,.51,.4,.54,red)
+      m.beam([u,3.24,row],[u-t*Math.min(1.12,span*.18),3.56,row],.18,.17,red,'wood',true)
+    }
+    // Four projecting lintel pins distinguish the gate from an ordinary bay.
+    for(const k of [-3,-1,1,3]){
+      const u=k*Math.min(.44,span/12)
+      m.box(u,3.55,row+.26,.17,.17,.2,red)
+      m.box(u,3.55,row+.37,.108,.108,.036,gold,'gilt')
+    }
+    for(let j=0;j<=bays;j++){
+      const u=span*(j/bays-.5)
+      m.box(u,4.13,row,.46,.18,.48,ox)
+      m.box(u,4.28,row+.33,.24,.18,1.12,red)
+      m.box(u,4.41,row+.64,.81,.14,.34,blue)
+    }
+    m.box(0,4.56,row+.64,span+1.04,.21,.38,ox)
+  }
+  m.face(0)
+  tiledRoof(m,span+2,5.38,1.75,'jade',eave)
+  const frame=m.finish('宫廊·升龙横门')
+  // Visual additions only. The original gallery owns all contacts.
+  for(const x of lines)place(root,frame.clone(),x,0,center,PI/2)
 }
 
 // The short runs, fork joints and dimensions are game interpretations.
