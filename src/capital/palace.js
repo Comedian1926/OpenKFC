@@ -55,6 +55,88 @@ export function buildPalace(context){
   shenglongFrames(root,materials)
   mealGallery(root,materials,context.obstacle)
   mingEastStair(root,materials,context.obstacle)
+  wendeCrossGallery(root,materials,context.obstacle)
+}
+
+// The gallery connection is a reconstruction. Its open span and eave
+// joints are inferred from the existing court geometry for this game.
+function wendeCrossGallery(root,materials,obstacle){
+  const northHall=halls.find(h=>h.name==='垂拱殿')
+  const southHall=halls.find(h=>h.name==='文德殿')
+  if(!northHall||!southHall)return
+  // Shared crossing of the council and cross-street walks, in world metres.
+  const street=-1686-courtOffset,walkX=-94
+  if(!(northHall.z<street&&street<southHall.z))return
+  const lines=new Map()
+  for(const [x,z,w,side=0,bays=Math.ceil(w/2.7)] of galleries){
+    if(abs(side)%2!==1||!(w>0&&bays>0))continue
+    if(abs(x-northHall.x)>northHall.w/2||abs(x-southHall.x)>southHall.w/2)continue
+    let line=lines.get(x)
+    if(!line){
+      line={x,north:-Infinity,south:Infinity}
+      lines.set(x,line)
+    }
+    const a=z-w/2,b=z+w/2
+    if(b<street){
+      if(b>line.north){line.north=b;line.northPitch=w/bays}
+    }else if(a>street){
+      if(a<line.south){line.south=a;line.southPitch=w/bays}
+    }else line.covered=true
+  }
+  const links=[...lines.values()].filter(({x,north,south,covered})=>
+    !covered&&north>northHall.z+northHall.d/2&&south<southHall.z-southHall.d/2&&
+    north+.61<street&&street<south-.61&&
+    !courtGates.some(([,u,z])=>u===x&&z>=north&&z<=south))
+  const link=links.find(l=>l.x===walkX)??(links.length===1?links[0]:null)
+  if(!link)return
+  const {x,north,south,northPitch,southPitch}=link
+  const span=south-north,center=(north+south)/2,half=span/2
+  // gallery() extends the old roofs .61 m past their terminal posts.
+  const opening=span-1.22,row=1.05
+  if(opening<=0)return
+  const bays=Math.max(1,Math.round(2*span/(northPitch+southPitch)))
+  const m=meshWriter(materials)
+  // One clear street bay. The existing four terminal columns retain their
+  // feet and contacts. Repeated overhead ties follow the adjoining rhythm.
+  for(const face of [0,2]){
+    m.face(face)
+    // Stop at the projecting ends of the original painted lintels.
+    m.box(0,3.17,row,span-.37,.49,.26,green)
+    m.panel('beamPaint',0,3.17,row+.14,span,.39,0xf1d7ad,[0,0,bays,1])
+    for(const y of [2.92,3.41])m.box(0,y,row,span-.39,.058,.31,gold,'gilt')
+    m.box(0,3.526,row,span-.18,.207,.39,ox)
+    m.box(0,3.565,1.65,opening+.26,.174,.19,ink)
+    for(const s of [-1,1]){
+      const u=s*(half-.16),reach=Math.min(1.65,span*.23)
+      m.box(u,3.318,row,.32,.218,.46,red)
+      m.beam([u,3.035,row+.185],[s*(half-reach),3.525,row+.185],
+        .145,.139,red,'wood',true)
+    }
+    for(let i=1;i<bays;i++){
+      const u=span*(i/bays-.5)
+      m.box(u,3.433,row,.435,.154,.45,ox)
+      m.box(u,3.504,row+.29,.218,.149,.88,red)
+      m.box(u,3.583,row+.55,.56,.122,.29,blue)
+    }
+  }
+  m.face(0)
+  // A lined underside and short transverse bearers close the two joints.
+  m.box(0,3.635,0,opening+.2,.132,3.42,0x75412d)
+  for(let i=0;i<=bays;i++){
+    const u=(span-.22)*(i/bays-.5)
+    m.box(u,3.502,0,.182,.177,3.48,ox)
+  }
+  for(const s of [-1,1]){
+    m.box(s*opening/2,3.618,0,.236,.172,3.59,ox)
+    m.box(s*(half-.16),3.357,0,.235,.216,2.52,green)
+  }
+  // Lap each existing eave by .08 m. The small lift separates the tile
+  // skins while keeping the original 4.87 m ridge and 3.64 m roof width.
+  tiledRoof(m,opening+.16,3.64,1.17,'house',3.7)
+  place(root,m.finish('宫廊·文德通垂拱'),x,0,center,PI/2)
+  // Only the previously uncovered roof interval needs a high contact.
+  // The street surface and every existing post contact remain untouched.
+  obstacle(x,center+courtOffset,3.64,opening,4.87,2.83)
 }
 
 // The east stair is documented. Its spacing, width and step count are
