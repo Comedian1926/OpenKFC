@@ -12,6 +12,7 @@ const shelves=[
   ['里坊与宅院',[5,6,10,12,29,48,60,91,92,106,107,108,109,110]]
 ]
 const legacy=new Map(shelves.flatMap(([name,ids])=>ids.map(id=>[id,name])))
+const legacyAliases=new Map([[4,['宣德门','宣德楼']]])
 const directions={east:'东城',west:'西城',north:'北城',south:'南城'}
 function district(n,id){
   if(id.startsWith('trade/'))return '穿店环游'
@@ -27,7 +28,8 @@ export function tourIndex(walks){
     const number=i+1,original=area??district(number,id)
     const {group,hint,topics,tags}=tourDetails(walks[i],original)
     const location=id.startsWith('trade/')?directions[id.split('/')[1]]:''
-    return {name,number,group,hint,topics,tags:[name,tags,location,id].join(' ').toLowerCase()}
+    const aliases=legacyAliases.get(number)??[]
+    return {name,number,group,hint,topics,tags:[name,tags,location,id,...aliases].join(' ').toLowerCase()}
   })
 }
 
